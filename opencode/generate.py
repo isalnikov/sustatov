@@ -105,88 +105,95 @@ add({"id":"X10","surname":"Еделев","given_name":"Надежа","patronymic
 "sources":[SRC["demidov"]],"events":[{"type":"mention","date":"1643","note":""}]})
 
 # ===== Прямая линия =====
+add({"id":"D00","surname":"","given_name":"Савелий","patronymic":"","full_name":"Савелий (?)","sex":"M",
+"birth":{"date":"","place":"д. Сыресева?"},"death":{"date":"","place":"","cause":""},
+"status":"HYPOTHESIS","category":"direct","generation":0,"relation_to_direct_line":"отец Ивана Савельева (реконструкция по отчеству)",
+"social_estate":"ясачная/дворцовая мордва","occupation":"","religion":"","notes":"«Савельев» = сын Савелия; до крещения мог иметь эрзянское имя",
+"relationships":{"father":None,"mother":None,"spouses":[],"children":["D02"]},
+"sources":[SRC["rgada"]],"events":[]})
+
+add({"id":"D02","surname":"","given_name":"Иван","patronymic":"","full_name":"Иван Савельев","sex":"M",
+"birth":{"date":"","place":"дворцовая деревня Сыресева"},"death":{"date":"","place":"","cause":""},
+"status":"CONFIRMED","category":"direct","generation":0,"relation_to_direct_line":"отец Никиты Ивановича",
+"social_estate":"ясачная/дворцовая мордва","occupation":"","religion":"новокрещён","notes":"РС 1719 д. Сыресево: «новокрещен Иван Савельев — 85 (возраст завышен), сын его Никита — 5»",
+"relationships":{"father":"D00","mother":None,"spouses":[],"children":["D03"]},
+"sources":[SRC["rgada"]],"events":[]})
+
 add({"id":"D03","surname":"Сустатов","given_name":"Никита","patronymic":"Иванович","full_name":"Никита Иванович Сустатов","sex":"M",
-"birth":{"date":"~1715–1719","place":"дворцовая деревня Сыресева"},"death":{"date":"1773","place":"","cause":""},
+"birth":{"date":"~1714–1715","place":"дворцовая деревня Сыресева"},"death":{"date":"1773","place":"","cause":""},
 "status":"CONFIRMED","category":"direct","generation":1,"relation_to_direct_line":"прямой предок",
-"social_estate":"ясачная/дворцовая мордва","occupation":"","religion":"новокрещён","notes":"ревизии 1748 (29 л., «прибывшие из дворцовой д. Сыресевой»), 1763 (47/48), †1773 (по ревизии 1782)",
-"relationships":{"father":None,"mother":None,"spouses":["SP01"],"children":["D04","S13"]},
+"social_estate":"ясачная/дворцовая мордва","occupation":"","religion":"новокрещён","notes":"РС 1719 (5 л.), 1744 (29 л., «прибывшие из д. Сыресевой»), 1763 (48 л.), †1773 (РС 1782)",
+"relationships":{"father":"D02","mother":None,"spouses":["SP01"],"children":["D04","S13"]},
 "sources":[SRC["rgada"]],"events":[{"type":"migration","date":"~1724","note":"переселение из д. Сыресевой в Камкину (Кошелиху)"}]})
 
 add({"id":"D04","surname":"Сустатов","given_name":"Пётр","patronymic":"Никитич","full_name":"Пётр Никитич Сустатов","sex":"M",
-"birth":{"date":"~1737","place":"с. Кошелиха (Камкина)"},"death":{"date":"1819","place":"","cause":""},
+"birth":{"date":"~1736–1740","place":"с. Кошелиха (Камкина)"},"death":{"date":"1819","place":"","cause":""},
 "status":"CONFIRMED","category":"direct","generation":2,"relation_to_direct_line":"прямой предок",
-"social_estate":"государственный крестьянин","occupation":"","religion":"православие","notes":"ревизии 1763 (26/27), 1782; †1819 (зафиксировано ревизией 1834)",
-"relationships":{"father":"D03","mother":"SP01","spouses":["SP02"],"children":["D05","S14"]},
+"social_estate":"государственный крестьянин","occupation":"","religion":"православие","notes":"РС 1744 (8 л.), 1763 (27 л.), 1782 (45 л.); †1819 (РС 1834); жена Аксинья из с. Автодеево",
+"relationships":{"father":"D03","mother":"SP01","spouses":["SP02"],"children":["D05","S14","S15"]},
 "sources":[SRC["cano60"]],"events":[]})
 
 add({"id":"D05","surname":"Сустатов","given_name":"Андрей","patronymic":"Петрович","full_name":"Андрей Петрович Сустатов","sex":"M",
-"birth":{"date":"~1760","place":"с. Кошелиха (Камкина), Ардатовский уезд"},"death":{"date":"1811","place":"","cause":""},
+"birth":{"date":"~1761","place":"с. Кошелиха (Камкина), Ардатовский уезд"},"death":{"date":"1811","place":"","cause":""},
 "status":"CONFIRMED","category":"direct","generation":3,"relation_to_direct_line":"прямой предок",
-"social_estate":"государственный крестьянин","occupation":"","religion":"православие","notes":"ревизия 1811 (50 лет); жена Дарья; дети Лев, Иван, Кондратий, Василий",
-"relationships":{"father":"D04","mother":"SP02","spouses":["SP03"],"children":["D06","S01","S02","S03"]},
+"social_estate":"государственный крестьянин","occupation":"","religion":"православие","notes":"РС 1782 (21 л.), 1811 (50 л., †1811); жена Дарья Ермолаевна из д. Теряевы",
+"relationships":{"father":"D04","mother":"SP02","spouses":["SP03"],"children":["D06","S01","S02","C16"]},
 "sources":[SRC["cano60"]],"events":[]})
 
-add({"id":"D06","surname":"Сустатов","given_name":"Иван","patronymic":"Андреевич","full_name":"Иван Андреевич Сустатов","sex":"M",
-"birth":{"date":"~1793","place":"с. Кошелиха"},"death":{"date":"1833","place":"","cause":""},
-"status":"CONFIRMED","category":"direct","generation":4,"relation_to_direct_line":"прямой предок",
-"social_estate":"государственный крестьянин","occupation":"","religion":"православие","notes":"ревизия 1811 (18 л.), «достался по разделу с сёстрами в 1812»; †1833; жена Мавра",
-"relationships":{"father":"D05","mother":"SP03","spouses":["SP04"],"children":["D07"]},
+add({"id":"D06","surname":"Сустатов","given_name":"Василий","patronymic":"Андреевич","full_name":"Василий Андреевич Сустатов","sex":"M",
+"birth":{"date":"~1792","place":"с. Кошелиха"},"death":{"date":"","place":"","cause":""},
+"status":"CONFIRMED","category":"direct","generation":4,"relation_to_direct_line":"прямой предок (не Иван Андреевич!)",
+"social_estate":"государственный крестьянин","occupation":"","religion":"православие","notes":"РС 1811 (19 л.), 1816 (22 л.), 1834 (41 л.), 1851 (58 л.); жена Ульяна; сыновья Аким, Степан",
+"relationships":{"father":"D05","mother":"SP03","spouses":["SP14"],"children":["D07","C02"]},
 "sources":[SRC["cano60"]],"events":[]})
 
-add({"id":"D07","surname":"Сустатов","given_name":"Иван","patronymic":"Иванович","full_name":"Иван Иванович Сустатов","sex":"M",
-"birth":{"date":"~1815","place":"с. Кошелиха"},"death":{"date":"","place":"","cause":""},
+add({"id":"D07","surname":"Сустатов","given_name":"Степан","patronymic":"Васильевич","full_name":"Степан Васильевич Сустатов","sex":"M",
+"birth":{"date":"~1827","place":"с. Кошелиха"},"death":{"date":"","place":"","cause":""},
 "status":"CONFIRMED","category":"direct","generation":5,"relation_to_direct_line":"прямой предок",
-"social_estate":"государственный крестьянин","occupation":"","religion":"православие","notes":"ревизия 1858 (36/43); жена Матрёна Фёдоровна; сыновья Фёдор, Федот, Иван(1847), Иван(1851)",
-"relationships":{"father":"D06","mother":"SP04","spouses":["SP05"],"children":["D08","S04","S05"]},
-"sources":[SRC["cano60"]],"events":[]})
+"social_estate":"государственный крестьянин","occupation":"билетный солдат","religion":"православие","notes":"брак 09.11.1845 с Анной Тимофеевной; РС 1858; сыновья Иван (12.02.1866), Фёдор, Семён",
+"relationships":{"father":"D06","mother":"SP14","spouses":["SP15"],"children":["D08"]},
+"sources":[SRC["cano570"]],"events":[{"type":"marriage","date":"09.11.1845","note":"с Анной Тимофеевной, дочь рекрута Тимофея Логиновича"}]})
 
-add({"id":"D08","surname":"Сустатов","given_name":"Иван","patronymic":"Иванович","full_name":"Иван Иванович Сустатов","sex":"M",
-"birth":{"date":"~1847","place":"с. Кошелиха"},"death":{"date":"","place":"","cause":""},
+add({"id":"D08","surname":"Сустатов","given_name":"Иван","patronymic":"Стефанович","full_name":"Иван Стефанович Сустатов","sex":"M",
+"birth":{"date":"12.02.1866","place":"с. Кошелиха"},"death":{"date":"","place":"","cause":""},
 "status":"CONFIRMED","category":"direct","generation":6,"relation_to_direct_line":"прямой предок",
-"social_estate":"государственный крестьянин","occupation":"","religion":"православие","notes":"сын Ивана Ивановича (~1815) по ревизии 1858; ⚠️ разграничить от тёзки-брата Ивана (~1851)",
-"relationships":{"father":"D07","mother":"SP05","spouses":[],"children":["D09"]},
-"sources":[SRC["cano60"]],"events":[]})
+"social_estate":"крестьянин","occupation":"","religion":"православие","notes":"метрика 12.02.1866; брак 09.11.1883 с Анной Матвеевной Муяновой; кр.: Федосей Иванович + Матрона Филипповна",
+"relationships":{"father":"D07","mother":"SP15","spouses":["SP16"],"children":["D09"]},
+"sources":[SRC["cano570"]],"events":[{"type":"marriage","date":"09.11.1883","note":"с Анной Матвеевной Муяновой (16 л.)"}]})
 
-add({"id":"D09","surname":"Сустатов","given_name":"Иван","patronymic":"Иванович","full_name":"Иван Иванович Сустатов","sex":"M",
-"birth":{"date":"~1870","place":"с. Кошелиха"},"death":{"date":"","place":"","cause":""},
-"status":"PROBABLE","category":"direct","generation":7,"relation_to_direct_line":"отец Василия Ивановича (по отчеству «Иванович»)",
-"social_estate":"крестьянин","occupation":"","religion":"православие","notes":"недостающее звено; подтвердить метрикой",
-"relationships":{"father":"D08","mother":None,"spouses":[],"children":["D10"]},
-"sources":[SRC["cano570"]],"events":[]})
+add({"id":"D09","surname":"Сустатов","given_name":"Василий","patronymic":"Иванович","full_name":"Василий Иванович Сустатов","sex":"M",
+"birth":{"date":"30.12.1890","place":"с. Кошелиха, Ардатовский уезд"},"death":{"date":"1934","place":"","cause":""},
+"status":"CONFIRMED","category":"direct","generation":7,"relation_to_direct_line":"прямой предок",
+"social_estate":"крестьянин","occupation":"","religion":"православие","notes":"метрика 30.12.1890; брак 30.06.1908 с Параскевой Фёдоровной Королёвой; ПМВ: 3-й Заамурский полк, ранен 15.06.1916",
+"relationships":{"father":"D08","mother":"SP16","spouses":["SP06"],"children":["D10","S06","S07"]},
+"sources":[SRC["cano570"],SRC["vgd100"]],"events":[{"type":"marriage","date":"30.06.1908","note":"с Параскевой Фёдоровной Королёвой (17 л.)"},{"type":"military","date":"1916","note":"ранен, 3-й Заамурский пограничный полк"}]})
 
-add({"id":"D10","surname":"Сустатов","given_name":"Василий","patronymic":"Иванович","full_name":"Василий Иванович Сустатов","sex":"M",
-"birth":{"date":"~1890","place":"с. Кошелиха, Ардатовский уезд"},"death":{"date":"1934","place":"","cause":""},
-"status":"CONFIRMED","category":"direct","generation":8,"relation_to_direct_line":"прямой предок",
-"social_estate":"крестьянин","occupation":"","religion":"православие","notes":"брак 30.06.1908 (17½ л.) с Прасковьей Королёвой; ПМВ рядовой 3-го Заамурского полка, ранен 15.06.1916",
-"relationships":{"father":"D09","mother":None,"spouses":["SP06"],"children":["D11","S06","S07"]},
-"sources":[SRC["cano570"],SRC["vgd100"]],"events":[{"type":"marriage","date":"30.06.1908","note":"с Прасковьей Фёдоровной Королёвой"},{"type":"military","date":"1916","note":"ранен, 3-й Заамурский пограничный полк"}]})
-
-add({"id":"D11","surname":"Сустатов","given_name":"Григорий","patronymic":"Васильевич","full_name":"Григорий Васильевич Сустатов","sex":"M",
+add({"id":"D10","surname":"Сустатов","given_name":"Григорий","patronymic":"Васильевич","full_name":"Григорий Васильевич Сустатов","sex":"M",
 "birth":{"date":"19.01.1912","place":"с. Кошелиха, Горьковская обл."},"death":{"date":"10.03.1942","place":"с. Приколотное, Харьковская обл.","cause":"умер от ран (ВОВ)"},
-"status":"CONFIRMED","category":"direct","generation":9,"relation_to_direct_line":"прямой предок",
-"social_estate":"крестьянин","occupation":"столяр","religion":"православие","notes":"987 сп 226 сд, пулемётчик/санитар, вынес 40 раненых; подорвался на мине 07.03.1942; похоронен в братской могиле",
-"relationships":{"father":"D10","mother":"SP06","spouses":["SP07"],"children":["D12","S08","S09","S10","S11"]},
+"status":"CONFIRMED","category":"direct","generation":8,"relation_to_direct_line":"прямой предок",
+"social_estate":"крестьянин","occupation":"столяр","religion":"православие","notes":"листы рождения в приходских метриках утрачены — искать в консисторских ЦАНО; 987 сп 226 сд",
+"relationships":{"father":"D09","mother":"SP06","spouses":["SP07"],"children":["D11","S08","S09","S10","S11"]},
 "sources":[SRC["pamnar"],SRC["vgd20"]],"events":[{"type":"military","date":"1941","note":"призван из колхоза «Красный Октябрь»"},{"type":"death","date":"10.03.1942","note":"умер от ран в госпитале"}]})
 
-add({"id":"D12","surname":"Сустатов","given_name":"Василий","patronymic":"Григорьевич","full_name":"Василий Григорьевич Сустатов","sex":"M",
+add({"id":"D11","surname":"Сустатов","given_name":"Василий","patronymic":"Григорьевич","full_name":"Василий Григорьевич Сустатов","sex":"M",
 "birth":{"date":"24.01.1930","place":"с. Кошелиха, Первомайский р-н, Горьковская обл."},"death":{"date":"06.10.2004","place":"г. Калининград","cause":""},
-"status":"CONFIRMED","category":"direct","generation":10,"relation_to_direct_line":"прямой предок",
+"status":"CONFIRMED","category":"direct","generation":9,"relation_to_direct_line":"прямой предок",
 "social_estate":"","occupation":"","religion":"","notes":"прозвище «Кошка» (гулькомовцы); жена Александра Ковригина",
-"relationships":{"father":"D11","mother":"SP07","spouses":["SP08"],"children":["D13","S12"]},
+"relationships":{"father":"D10","mother":"SP07","spouses":["SP08"],"children":["D12","S12"]},
 "sources":[SRC["gedcom"],SRC["sarpust3"]],"events":[]})
 
-add({"id":"D13","surname":"Сустатов","given_name":"Григорий","patronymic":"Васильевич","full_name":"Григорий Васильевич Сустатов","sex":"M",
+add({"id":"D12","surname":"Сустатов","given_name":"Григорий","patronymic":"Васильевич","full_name":"Григорий Васильевич Сустатов","sex":"M",
 "birth":{"date":"30.08.1954","place":""},"death":{"date":"24.12.2020","place":"г. Калининград","cause":"COVID-19"},
-"status":"CONFIRMED","category":"direct","generation":11,"relation_to_direct_line":"прямая линия",
+"status":"CONFIRMED","category":"direct","generation":10,"relation_to_direct_line":"прямая линия",
 "social_estate":"","occupation":"","religion":"","notes":"похоронен: военно-мемориальное кладбище «Курган Славы»; жёны Ольга Сальникова, Людмила Эдуардовна",
-"relationships":{"father":"D12","mother":"SP08","spouses":["SP09","SP10"],"children":["D14"]},
+"relationships":{"father":"D11","mother":"SP08","spouses":["SP09","SP10"],"children":["D13"]},
 "sources":[SRC["gedcom"]],"events":[]})
 
-add({"id":"D14","surname":"Сальников","given_name":"Игорь","patronymic":"","full_name":"Игорь Сальников","sex":"M",
+add({"id":"D13","surname":"Сальников","given_name":"Игорь","patronymic":"","full_name":"Игорь Сальников","sex":"M",
 "birth":{"date":"16.12.1982","place":"г. Ленинград"},"death":{"date":"","place":"","cause":""},
-"status":"CONFIRMED","category":"direct","generation":12,"relation_to_direct_line":"сын Григория 1954",
+"status":"CONFIRMED","category":"direct","generation":11,"relation_to_direct_line":"сын Григория 1954",
 "social_estate":"","occupation":"","religion":"","notes":"автор GEDCOM; фамилия по матери Ольге Сальниковой",
-"relationships":{"father":"D13","mother":"SP09","spouses":[],"children":[]},
+"relationships":{"father":"D12","mother":"SP09","spouses":[],"children":[]},
 "sources":[SRC["gedcom"]],"events":[]})
 
 # ===== Братья/сёстры прямой линии =====
@@ -206,86 +213,86 @@ add({"id":"S14","surname":"Сустатов","given_name":"Михаил","patron
 
 add({"id":"S01","surname":"Сустатов","given_name":"Лев","patronymic":"Андреевич","full_name":"Лев Андреевич Сустатов","sex":"M",
 "birth":{"date":"","place":"с. Кошелиха"},"death":{"date":"","place":"","cause":""},
-"status":"CONFIRMED","category":"sibling","generation":4,"relation_to_direct_line":"брат Ивана Андреевича",
+"status":"CONFIRMED","category":"sibling","generation":4,"relation_to_direct_line":"брат Василия Андреевича (не прямая линия)",
 "social_estate":"государственный крестьянин","occupation":"","religion":"","notes":"ревизии 1851/1858 (52/69, 69/76); жена Варвара Васильевна",
 "relationships":{"father":"D05","mother":"SP03","spouses":[],"children":[]},
 "sources":[SRC["vgd140"]],"events":[]})
 
 add({"id":"S02","surname":"Сустатов","given_name":"Кондратий","patronymic":"Андреевич","full_name":"Кондратий Андреевич Сустатов","sex":"M",
 "birth":{"date":"","place":"с. Кошелиха"},"death":{"date":"1847","place":"","cause":""},
-"status":"CONFIRMED","category":"sibling","generation":4,"relation_to_direct_line":"брат Ивана Андреевича",
+"status":"CONFIRMED","category":"sibling","generation":4,"relation_to_direct_line":"брат Василия Андреевича (не прямая линия)",
 "social_estate":"государственный крестьянин","occupation":"","religion":"","notes":"брак 08.11.1807; жена Анна Филипповна; ревизия 1851 «42 / умер 1847»",
 "relationships":{"father":"D05","mother":"SP03","spouses":["SP13"],"children":["C01"]},
 "sources":[SRC["vgd140"],SRC["vgd160"]],"events":[{"type":"marriage","date":"08.11.1807","note":"сын Андрея Петровича"}]})
 
-add({"id":"S03","surname":"Сустатов","given_name":"Василий","patronymic":"Андреевич","full_name":"Василий Андреевич Сустатов","sex":"M",
-"birth":{"date":"~1817","place":"с. Кошелиха"},"death":{"date":"","place":"","cause":""},
-"status":"CONFIRMED","category":"sibling","generation":4,"relation_to_direct_line":"брат Ивана Андреевича",
-"social_estate":"государственный крестьянин","occupation":"","religion":"","notes":"ревизия 1858 (58/65); сын Аким",
-"relationships":{"father":"D05","mother":"SP03","spouses":[],"children":["C02"]},
-"sources":[SRC["vgd140"]],"events":[]})
+add({"id":"S15","surname":"Сустатова","given_name":"Марфа","patronymic":"Петровна","full_name":"Марфа Петровна","sex":"F",
+"birth":{"date":"~1774","place":""},"death":{"date":"","place":"","cause":""},
+"status":"CONFIRMED","category":"sibling","generation":3,"relation_to_direct_line":"сестра Андрея Петровича (дочь Петра)",
+"social_estate":"","occupation":"","religion":"","notes":"дочь Петра Никитича (РС 1782, 8 л.)",
+"relationships":{"father":"D04","mother":"SP02","spouses":[],"children":[]},
+"sources":[SRC["cano60"]],"events":[]})
 
 add({"id":"S04","surname":"Сустатов","given_name":"Фёдор","patronymic":"Иванович","full_name":"Фёдор Иванович Сустатов","sex":"M",
 "birth":{"date":"~1842","place":"с. Кошелиха"},"death":{"date":"","place":"","cause":""},
-"status":"CONFIRMED","category":"sibling","generation":6,"relation_to_direct_line":"брат Ивана Ивановича (~1847)",
+"status":"CONFIRMED","category":"sibling","generation":6,"relation_to_direct_line":"брат Ивана Ивановича (~1847); боковая ветвь",
 "social_estate":"государственный крестьянин","occupation":"","religion":"","notes":"сын Ивана Ивановича (~1815), ревизия 1858",
-"relationships":{"father":"D07","mother":"SP05","spouses":[],"children":["C03"]},
+"relationships":{"father":"C17","mother":"SP05","spouses":[],"children":["C03"]},
 "sources":[SRC["cano60"],SRC["vgd140"]],"events":[]})
 
 add({"id":"S05","surname":"Сустатов","given_name":"Федот","patronymic":"Иванович","full_name":"Федот Иванович Сустатов","sex":"M",
 "birth":{"date":"","place":"с. Кошелиха"},"death":{"date":"","place":"","cause":""},
-"status":"CONFIRMED","category":"sibling","generation":6,"relation_to_direct_line":"брат Ивана Ивановича (~1847)",
+"status":"CONFIRMED","category":"sibling","generation":6,"relation_to_direct_line":"брат Ивана Ивановича (~1847); боковая ветвь",
 "social_estate":"государственный крестьянин","occupation":"","religion":"","notes":"сын Ивана Ивановича (~1815), ревизия 1858",
-"relationships":{"father":"D07","mother":"SP05","spouses":[],"children":["C05"]},
+"relationships":{"father":"C17","mother":"SP05","spouses":[],"children":["C05"]},
 "sources":[SRC["cano60"]],"events":[]})
 
 add({"id":"S06","surname":"Сустатов","given_name":"Алексей","patronymic":"Васильевич","full_name":"Алексей Васильевич Сустатов","sex":"M",
 "birth":{"date":"1913","place":"с. Кошелиха"},"death":{"date":"","place":"","cause":""},
 "status":"CONFIRMED","category":"sibling","generation":9,"relation_to_direct_line":"брат Григория 1912",
 "social_estate":"","occupation":"","religion":"","notes":"рядовой; прибыл 20.09.1944 на Горьковский ВПП, убыл 03.10.1944 п/п 55390 г. Муром",
-"relationships":{"father":"D10","mother":"SP06","spouses":[],"children":[]},
+"relationships":{"father":"D09","mother":"SP06","spouses":[],"children":[]},
 "sources":[SRC["vgd170"]],"events":[{"type":"military","date":"1944","note":"ВПП"}]})
 
 add({"id":"S07","surname":"Сустатов","given_name":"Максим","patronymic":"Васильевич","full_name":"Максим Васильевич Сустатов","sex":"M",
 "birth":{"date":"1917","place":"с. Кошелиха"},"death":{"date":"","place":"","cause":""},
 "status":"CONFIRMED","category":"sibling","generation":9,"relation_to_direct_line":"брат Григория 1912",
 "social_estate":"","occupation":"","religion":"","notes":"рядовой; ВПП 1943–1944; орден Отечественной войны II (1985)",
-"relationships":{"father":"D10","mother":"SP06","spouses":[],"children":[]},
+"relationships":{"father":"D09","mother":"SP06","spouses":[],"children":[]},
 "sources":[SRC["vgd170"],SRC["vgd20"]],"events":[{"type":"military","date":"1943–1944","note":"ВПП"}]})
 
 add({"id":"S08","surname":"Сустатова","given_name":"Татьяна","patronymic":"","full_name":"Татьяна Сустатова","sex":"F",
 "birth":{"date":"1932","place":""},"death":{"date":"","place":"","cause":""},
 "status":"CONFIRMED","category":"sibling","generation":10,"relation_to_direct_line":"сестра Василия 1930",
 "social_estate":"","occupation":"","religion":"","notes":"дочь Григория 1912",
-"relationships":{"father":"D11","mother":"SP07","spouses":[],"children":[]},
+"relationships":{"father":"D10","mother":"SP07","spouses":[],"children":[]},
 "sources":[SRC["gedcom"]],"events":[]})
 
 add({"id":"S09","surname":"Сустатова","given_name":"Анна","patronymic":"","full_name":"Анна Сустатова","sex":"F",
 "birth":{"date":"10.07.1934","place":""},"death":{"date":"23.08.1953","place":"","cause":""},
 "status":"CONFIRMED","category":"sibling","generation":10,"relation_to_direct_line":"сестра Василия 1930",
 "social_estate":"","occupation":"","religion":"","notes":"дочь Григория 1912; умерла в 19 лет",
-"relationships":{"father":"D11","mother":"SP07","spouses":[],"children":[]},
+"relationships":{"father":"D10","mother":"SP07","spouses":[],"children":[]},
 "sources":[SRC["gedcom"]],"events":[]})
 
 add({"id":"S10","surname":"Сустатов","given_name":"Николай","patronymic":"Григорьевич","full_name":"Николай Григорьевич Сустатов","sex":"M",
 "birth":{"date":"04.10.1936","place":"с. Кошелиха, Первомайский р-н, Горьковская обл."},"death":{"date":"29.10.2018","place":"","cause":""},
 "status":"CONFIRMED","category":"sibling","generation":10,"relation_to_direct_line":"брат Василия 1930",
 "social_estate":"","occupation":"мемуарист; ВНИИЭФ","religion":"","notes":"автор воспоминаний о Кошелихе; служил на флоте 1955-59; жена Нина",
-"relationships":{"father":"D11","mother":"SP07","spouses":["SP12"],"children":[]},
+"relationships":{"father":"D10","mother":"SP07","spouses":["SP12"],"children":[]},
 "sources":[SRC["sarpust1"],SRC["gedcom"]],"events":[]})
 
 add({"id":"S11","surname":"Сустатова","given_name":"Вера","patronymic":"","full_name":"Вера Сустатова","sex":"F",
 "birth":{"date":"07.10.1939","place":""},"death":{"date":"","place":"","cause":""},
 "status":"CONFIRMED","category":"sibling","generation":10,"relation_to_direct_line":"сестра Василия 1930",
 "social_estate":"","occupation":"","religion":"","notes":"дочь Григория 1912",
-"relationships":{"father":"D11","mother":"SP07","spouses":[],"children":[]},
+"relationships":{"father":"D10","mother":"SP07","spouses":[],"children":[]},
 "sources":[SRC["gedcom"]],"events":[]})
 
 add({"id":"S12","surname":"Сустатова","given_name":"Елена","patronymic":"","full_name":"Елена Сустатова (Ермолина)","sex":"F",
 "birth":{"date":"01.06.1959","place":""},"death":{"date":"","place":"","cause":""},
 "status":"CONFIRMED","category":"sibling","generation":11,"relation_to_direct_line":"сестра Григория 1954",
 "social_estate":"","occupation":"","religion":"","notes":"муж Дмитрий Ермолин; дети Никита (1982), Дарья (1987)",
-"relationships":{"father":"D12","mother":"SP08","spouses":["SP11"],"children":[]},
+"relationships":{"father":"D11","mother":"SP08","spouses":["SP11"],"children":[]},
 "sources":[SRC["gedcom"]],"events":[]})
 
 # ===== Двоюродные / потомки братьев =====
@@ -300,8 +307,36 @@ add({"id":"C02","surname":"Сустатов","given_name":"Аким","patronymic
 "birth":{"date":"","place":"с. Кошелиха"},"death":{"date":"","place":"","cause":""},
 "status":"CONFIRMED","category":"cousin","generation":5,"relation_to_direct_line":"двоюродный (сын Василия Андреевича)",
 "social_estate":"","occupation":"","religion":"","notes":"ревизия 1858 (38/45)",
-"relationships":{"father":"S03","mother":None,"spouses":[],"children":[]},
+"relationships":{"father":"D06","mother":None,"spouses":[],"children":[]},
 "sources":[SRC["vgd140"]],"events":[]})
+
+add({"id":"C16","surname":"Сустатов","given_name":"Иван","patronymic":"Андреевич","full_name":"Иван Андреевич Сустатов","sex":"M",
+"birth":{"date":"~1782","place":"с. Кошелиха"},"death":{"date":"1833","place":"","cause":""},
+"status":"CONFIRMED","category":"cousin","generation":4,"relation_to_direct_line":"брат Василия Андреевича; линия «Иванов» (не прямая)",
+"social_estate":"государственный крестьянин","occupation":"","religion":"","notes":"РС 1811 (29/33 л.), †1833; жена Мавра",
+"relationships":{"father":"D05","mother":"SP03","spouses":["SP04"],"children":["C17"]},
+"sources":[SRC["cano60"]],"events":[]})
+
+add({"id":"C17","surname":"Сустатов","given_name":"Иван","patronymic":"Иванович","full_name":"Иван Иванович Сустатов","sex":"M",
+"birth":{"date":"~1815","place":"с. Кошелиха"},"death":{"date":"","place":"","cause":""},
+"status":"CONFIRMED","category":"cousin","generation":5,"relation_to_direct_line":"боковая ветвь (не прямая линия)",
+"social_estate":"государственный крестьянин","occupation":"","religion":"","notes":"РС 1858 (36/43); жена Матрёна Фёдоровна",
+"relationships":{"father":"C16","mother":"SP04","spouses":["SP05"],"children":["S04","S05","C18","C19"]},
+"sources":[SRC["cano60"]],"events":[]})
+
+add({"id":"C18","surname":"Сустатов","given_name":"Иван","patronymic":"Иванович","full_name":"Иван Иванович Сустатов","sex":"M",
+"birth":{"date":"~1847","place":"с. Кошелиха"},"death":{"date":"","place":"","cause":""},
+"status":"CONFIRMED","category":"cousin","generation":6,"relation_to_direct_line":"боковая ветвь",
+"social_estate":"государственный крестьянин","occupation":"","religion":"","notes":"сын Ивана Ивановича (~1815), ревизия 1858",
+"relationships":{"father":"C17","mother":"SP05","spouses":[],"children":[]},
+"sources":[SRC["cano60"]],"events":[]})
+
+add({"id":"C19","surname":"Сустатов","given_name":"Иван","patronymic":"Иванович","full_name":"Иван Иванович Сустатов","sex":"M",
+"birth":{"date":"~1851","place":"с. Кошелиха"},"death":{"date":"","place":"","cause":""},
+"status":"CONFIRMED","category":"cousin","generation":6,"relation_to_direct_line":"боковая ветвь (тёзка-брат)",
+"social_estate":"государственный крестьянин","occupation":"","religion":"","notes":"сын Ивана Ивановича (~1815), ревизия 1858",
+"relationships":{"father":"C17","mother":"SP05","spouses":[],"children":[]},
+"sources":[SRC["cano60"]],"events":[]})
 
 add({"id":"C03","surname":"Сустатов","given_name":"Александр","patronymic":"Фёдорович","full_name":"Александр Фёдорович Сустатов","sex":"M",
 "birth":{"date":"~1870","place":"с. Кошелиха"},"death":{"date":"","place":"","cause":""},
@@ -355,14 +390,17 @@ def spouse(id,surname,given,patronymic,full,sex,dates,husband_wife,note,src):
 
 spouse("SP01","","Авдотья","Васильевна","Авдотья Васильевна","F",["~1715",""],"D03","жена Никиты Ивановича","rgada")
 spouse("SP02","","Аксинья","Алексеевна","Аксинья Алексеевна (Ивановна)","F",["~1740",""],"D04","жена Петра Никитича","rgada")
-spouse("SP03","","Дарья","","Дарья","F",["",""],"D05","жена Андрея Петровича","cano60")
-spouse("SP04","","Мавра","","Мавра","F",["",""],"D06","жена Ивана Андреевича","cano60")
-spouse("SP05","","Матрёна","Фёдоровна","Матрёна Фёдоровна","F",["~1824",""],"D07","жена Ивана Ивановича (~1815)","cano60")
-spouse("SP06","Королёва","Прасковья","Фёдоровна","Прасковья Фёдоровна Королёва","F",["1883","1969"],"D10","жена Василия Ивановича; брак 30.06.1908","cano570")
-spouse("SP07","Абрамова","Евдокия","","Евдокия Абрамова","F",["24.01.1911","25.01.1989"],"D11","жена Григория 1912","gedcom")
-spouse("SP08","Ковригина","Александра","","Александра Ковригина","F",["11.01.1931","07.02.2010"],"D12","жена Василия 1930; с. Б. Болдино","gedcom")
-spouse("SP09","Сальникова","Ольга","","Ольга Сальникова","F",["24.09.1956",""],"D13","жена Григория 1954 (развод); г. Остров Псковской обл.","gedcom")
-spouse("SP10","","Людмила","Эдуардовна","Людмила Эдуардовна","F",["",""],"D13","вторая жена Григория 1954","gedcom")
+spouse("SP03","","Дарья","Ермолаевна","Дарья Ермолаевна","F",["~1760",""],"D05","жена Андрея Петровича; из д. Теряевы","cano60")
+spouse("SP04","","Мавра","","Мавра","F",["",""],"C16","жена Ивана Андреевича (боковая ветвь)","cano60")
+spouse("SP05","","Матрёна","Фёдоровна","Матрёна Фёдоровна","F",["~1824",""],"C17","жена Ивана Ивановича (~1815), боковая ветвь","cano60")
+spouse("SP06","Королёва","Параскева","Фёдоровна","Параскева Фёдоровна Королёва","F",["12.10.1890","1969"],"D09","жена Василия Ивановича; брак 30.06.1908; р. 12.10.1890","cano570")
+spouse("SP07","Абрамова","Евдокия","","Евдокия Абрамова","F",["24.01.1911","25.01.1989"],"D10","жена Григория 1912","gedcom")
+spouse("SP08","Ковригина","Александра","","Александра Ковригина","F",["11.01.1931","07.02.2010"],"D11","жена Василия 1930; с. Б. Болдино","gedcom")
+spouse("SP09","Сальникова","Ольга","","Ольга Сальникова","F",["24.09.1956",""],"D12","жена Григория 1954 (развод); г. Остров Псковской обл.","gedcom")
+spouse("SP10","","Людмила","Эдуардовна","Людмила Эдуардовна","F",["",""],"D12","вторая жена Григория 1954","gedcom")
+spouse("SP14","","Ульяна","","Ульяна","F",["~1795",""],"D06","жена Василия Андреевича","cano60")
+spouse("SP15","","Анна","Тимофеевна","Анна Тимофеевна","F",["~1828",""],"D07","жена Степана Васильевича; дочь рекрута Тимофея Логиновича; брак 09.11.1845","cano570")
+spouse("SP16","Муянова","Анна","Матвеевна","Анна Матвеевна Муянова","F",["24.11.1866",""],"D08","жена Ивана Стефановича; брак 09.11.1883","cano570")
 spouse("SP11","Ермолин","Дмитрий","","Дмитрий Ермолин","M",["19.12.1956",""],"S12","муж Елены 1959","gedcom")
 spouse("SP12","","Нина","","Нина","F",["",""],"S10","жена Николая 1936","gedcom")
 spouse("SP13","","Анна","Филипповна","Анна Филипповна","F",["",""],"S02","жена Кондратия Андреевича","vgd140")
@@ -381,7 +419,7 @@ fam("F02","Ковригин","Иван","","Иван Ковригин",["1852","
 fam("F03","Ковригин","Максим","","Максим Ковригин",["",""],["F02"],"прадед Александры Ковригиной","gedcom")
 fam("F04","Дворникова","Евдокия","","Евдокия Дворникова",["14.03.1896","07.10.1978"],["SP08"],"мать Александры Ковригиной","gedcom")
 fam("F05","Дворников","Николай","","Николай Дворников",["",""],["F04"],"отец Евдокии Дворниковой","gedcom")
-fam("F06","Королёв","Фёдор","","Фёдор Королёв",["",""],["SP06"],"отец Прасковьи Королёвой","gedcom")
+fam("F06","Королёв","Фёдор","Сидорович","Фёдор Сидорович Королёв",["~1867",""],["SP06"],"отец Параскевы; брак 08.11.1885 с Анной Ильиничной Рыбаковой","cano570")
 fam("F07","Абрамов","Никита","","Никита Абрамов",["",""],["SP07"],"отец Евдокии Абрамовой","gedcom")
 fam("F08","Абрамов","Ермолай","","Ермолай Иванович Абрамов",["",""],["F07"],"дед Евдокии Абрамовой","gedcom")
 fam("F09","","Анна","","Анна",["","1948"],["SP07"],"мать Евдокии Абрамовой","gedcom")

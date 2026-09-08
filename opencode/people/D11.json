@@ -1,61 +1,47 @@
 {
   "id": "D11",
   "surname": "Сустатов",
-  "given_name": "Григорий",
-  "patronymic": "Васильевич",
-  "full_name": "Григорий Васильевич Сустатов",
+  "given_name": "Василий",
+  "patronymic": "Григорьевич",
+  "full_name": "Василий Григорьевич Сустатов",
   "sex": "M",
   "birth": {
-    "date": "19.01.1912",
-    "place": "с. Кошелиха, Горьковская обл."
+    "date": "24.01.1930",
+    "place": "с. Кошелиха, Первомайский р-н, Горьковская обл."
   },
   "death": {
-    "date": "10.03.1942",
-    "place": "с. Приколотное, Харьковская обл.",
-    "cause": "умер от ран (ВОВ)"
+    "date": "06.10.2004",
+    "place": "г. Калининград",
+    "cause": ""
   },
   "status": "CONFIRMED",
   "category": "direct",
   "generation": 9,
   "relation_to_direct_line": "прямой предок",
-  "social_estate": "крестьянин",
-  "occupation": "столяр",
-  "religion": "православие",
-  "notes": "987 сп 226 сд, пулемётчик/санитар, вынес 40 раненых; подорвался на мине 07.03.1942; похоронен в братской могиле",
+  "social_estate": "",
+  "occupation": "",
+  "religion": "",
+  "notes": "прозвище «Кошка» (гулькомовцы); жена Александра Ковригина",
   "relationships": {
     "father": "D10",
-    "mother": "SP06",
+    "mother": "SP07",
     "spouses": [
-      "SP07"
+      "SP08"
     ],
     "children": [
       "D12",
-      "S08",
-      "S09",
-      "S10",
-      "S11"
+      "S12"
     ]
   },
   "sources": [
     {
-      "type": "url",
-      "ref": "https://pamyat-naroda.ru/heroes/isp-chelovek_spisok2324860/"
+      "type": "file",
+      "ref": "MyHeritage GEDCOM"
     },
     {
-      "type": "forum",
-      "ref": "https://forum.vgd.ru/2339/86148/20.htm"
+      "type": "url",
+      "ref": "http://sarpust.ru/2015/02/vospominaniya-n-g-sustatova-chast-iii-dezertiry-i-gul-komovtsy/"
     }
   ],
-  "events": [
-    {
-      "type": "military",
-      "date": "1941",
-      "note": "призван из колхоза «Красный Октябрь»"
-    },
-    {
-      "type": "death",
-      "date": "10.03.1942",
-      "note": "умер от ран в госпитале"
-    }
-  ]
+  "events": []
 }

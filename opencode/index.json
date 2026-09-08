@@ -104,6 +104,41 @@
     "birth": "",
     "death": ""
   },
+  "C16": {
+    "full_name": "Иван Андреевич Сустатов",
+    "category": "cousin",
+    "status": "CONFIRMED",
+    "birth": "~1782",
+    "death": "1833"
+  },
+  "C17": {
+    "full_name": "Иван Иванович Сустатов",
+    "category": "cousin",
+    "status": "CONFIRMED",
+    "birth": "~1815",
+    "death": ""
+  },
+  "C18": {
+    "full_name": "Иван Иванович Сустатов",
+    "category": "cousin",
+    "status": "CONFIRMED",
+    "birth": "~1847",
+    "death": ""
+  },
+  "C19": {
+    "full_name": "Иван Иванович Сустатов",
+    "category": "cousin",
+    "status": "CONFIRMED",
+    "birth": "~1851",
+    "death": ""
+  },
+  "D00": {
+    "full_name": "Савелий (?)",
+    "category": "direct",
+    "status": "HYPOTHESIS",
+    "birth": "",
+    "death": ""
+  },
   "D02": {
     "full_name": "Иван (?)",
     "category": "direct",
@@ -115,80 +150,73 @@
     "full_name": "Никита Иванович Сустатов",
     "category": "direct",
     "status": "CONFIRMED",
-    "birth": "~1715–1719",
+    "birth": "~1714–1715",
     "death": "1773"
   },
   "D04": {
     "full_name": "Пётр Никитич Сустатов",
     "category": "direct",
     "status": "CONFIRMED",
-    "birth": "~1737",
+    "birth": "~1736–1740",
     "death": "1819"
   },
   "D05": {
     "full_name": "Андрей Петрович Сустатов",
     "category": "direct",
     "status": "CONFIRMED",
-    "birth": "~1760",
+    "birth": "~1761",
     "death": "1811"
   },
   "D06": {
-    "full_name": "Иван Андреевич Сустатов",
+    "full_name": "Василий Андреевич Сустатов",
     "category": "direct",
     "status": "CONFIRMED",
-    "birth": "~1793",
-    "death": "1833"
+    "birth": "~1792",
+    "death": ""
   },
   "D07": {
-    "full_name": "Иван Иванович Сустатов",
+    "full_name": "Степан Васильевич Сустатов",
     "category": "direct",
     "status": "CONFIRMED",
-    "birth": "~1815",
+    "birth": "~1827",
     "death": ""
   },
   "D08": {
-    "full_name": "Иван Иванович Сустатов",
+    "full_name": "Иван Стефанович Сустатов",
     "category": "direct",
     "status": "CONFIRMED",
-    "birth": "~1847",
+    "birth": "12.02.1866",
     "death": ""
   },
   "D09": {
-    "full_name": "Иван Иванович Сустатов",
-    "category": "direct",
-    "status": "PROBABLE",
-    "birth": "~1870",
-    "death": ""
-  },
-  "D10": {
     "full_name": "Василий Иванович Сустатов",
     "category": "direct",
     "status": "CONFIRMED",
-    "birth": "~1890",
+    "birth": "30.12.1890",
     "death": "1934"
   },
-  "D11": {
+  "D10": {
     "full_name": "Григорий Васильевич Сустатов",
     "category": "direct",
     "status": "CONFIRMED",
     "birth": "19.01.1912",
     "death": "10.03.1942"
   },
-  "D12": {
+  "D11": {
     "full_name": "Василий Григорьевич Сустатов",
     "category": "direct",
     "status": "CONFIRMED",
     "birth": "24.01.1930",
     "death": "06.10.2004"
   },
-  "D13": {
+  "D12": {
     "full_name": "Григорий Васильевич Сустатов",
     "category": "direct",
     "status": "CONFIRMED",
     "birth": "30.08.1954",
     "death": "24.12.2020"
   },
-  "D14": {
+  "D13": {
     "full_name": "Игорь Сальников",
     "category": "direct",
     "status": "CONFIRMED",
@@ -231,10 +259,10 @@
     "death": ""
   },
   "F06": {
-    "full_name": "Фёдор Королёв",
+    "full_name": "Фёдор Сидорович Королёв",
     "category": "spouse_family",
     "status": "CONFIRMED",
-    "birth": "",
+    "birth": "~1867",
     "death": ""
   },
   "F07": {
@@ -306,13 +334,6 @@
     "status": "CONFIRMED",
     "birth": "",
     "death": "1847"
-  },
-  "S03": {
-    "full_name": "Василий Андреевич Сустатов",
-    "category": "sibling",
-    "status": "CONFIRMED",
-    "birth": "~1817",
-    "death": ""
   },
   "S04": {
     "full_name": "Фёдор Иванович Сустатов",
@@ -391,6 +412,13 @@
     "birth": "~1752",
     "death": ""
   },
+  "S15": {
+    "full_name": "Марфа Петровна",
+    "category": "sibling",
+    "status": "CONFIRMED",
+    "birth": "~1774",
+    "death": ""
+  },
   "SP01": {
     "full_name": "Авдотья Васильевна",
     "category": "spouse",
@@ -406,10 +434,10 @@
     "death": ""
   },
   "SP03": {
-    "full_name": "Дарья",
+    "full_name": "Дарья Ермолаевна",
     "category": "spouse",
     "status": "CONFIRMED",
-    "birth": "",
+    "birth": "~1760",
     "death": ""
   },
   "SP04": {
@@ -427,10 +455,10 @@
     "death": ""
   },
   "SP06": {
-    "full_name": "Прасковья Фёдоровна Королёва",
+    "full_name": "Параскева Фёдоровна Королёва",
     "category": "spouse",
     "status": "CONFIRMED",
-    "birth": "1883",
+    "birth": "12.10.1890",
     "death": "1969"
   },
   "SP07": {
@@ -480,6 +508,27 @@
     "category": "spouse",
     "status": "CONFIRMED",
     "birth": "",
+    "death": ""
+  },
+  "SP14": {
+    "full_name": "Ульяна",
+    "category": "spouse",
+    "status": "CONFIRMED",
+    "birth": "~1795",
+    "death": ""
+  },
+  "SP15": {
+    "full_name": "Анна Тимофеевна",
+    "category": "spouse",
+    "status": "CONFIRMED",
+    "birth": "~1828",
+    "death": ""
+  },
+  "SP16": {
+    "full_name": "Анна Матвеевна Муянова",
+    "category": "spouse",
+    "status": "CONFIRMED",
+    "birth": "24.11.1866",
     "death": ""
   },
   "X01": {

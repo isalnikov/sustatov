@@ -1,46 +1,42 @@
 {
   "id": "D12",
   "surname": "Сустатов",
-  "given_name": "Василий",
-  "patronymic": "Григорьевич",
-  "full_name": "Василий Григорьевич Сустатов",
+  "given_name": "Григорий",
+  "patronymic": "Васильевич",
+  "full_name": "Григорий Васильевич Сустатов",
   "sex": "M",
   "birth": {
-    "date": "24.01.1930",
-    "place": "с. Кошелиха, Первомайский р-н, Горьковская обл."
+    "date": "30.08.1954",
+    "place": ""
   },
   "death": {
-    "date": "06.10.2004",
+    "date": "24.12.2020",
     "place": "г. Калининград",
-    "cause": ""
+    "cause": "COVID-19"
   },
   "status": "CONFIRMED",
   "category": "direct",
   "generation": 10,
-  "relation_to_direct_line": "прямой предок",
+  "relation_to_direct_line": "прямая линия",
   "social_estate": "",
   "occupation": "",
   "religion": "",
-  "notes": "прозвище «Кошка» (гулькомовцы); жена Александра Ковригина",
+  "notes": "похоронен: военно-мемориальное кладбище «Курган Славы»; жёны Ольга Сальникова, Людмила Эдуардовна",
   "relationships": {
     "father": "D11",
-    "mother": "SP07",
+    "mother": "SP08",
     "spouses": [
-      "SP08"
+      "SP09",
+      "SP10"
     ],
     "children": [
-      "D13",
-      "S12"
+      "D13"
     ]
   },
   "sources": [
     {
       "type": "file",
       "ref": "MyHeritage GEDCOM"
-    },
-    {
-      "type": "url",
-      "ref": "http://sarpust.ru/2015/02/vospominaniya-n-g-sustatova-chast-iii-dezertiry-i-gul-komovtsy/"
     }
   ],
   "events": []

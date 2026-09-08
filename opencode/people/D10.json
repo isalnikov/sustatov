@@ -1,59 +1,61 @@
 {
   "id": "D10",
   "surname": "Сустатов",
-  "given_name": "Василий",
-  "patronymic": "Иванович",
-  "full_name": "Василий Иванович Сустатов",
+  "given_name": "Григорий",
+  "patronymic": "Васильевич",
+  "full_name": "Григорий Васильевич Сустатов",
   "sex": "M",
   "birth": {
-    "date": "~1890",
-    "place": "с. Кошелиха, Ардатовский уезд"
+    "date": "19.01.1912",
+    "place": "с. Кошелиха, Горьковская обл."
   },
   "death": {
-    "date": "1934",
-    "place": "",
-    "cause": ""
+    "date": "10.03.1942",
+    "place": "с. Приколотное, Харьковская обл.",
+    "cause": "умер от ран (ВОВ)"
   },
   "status": "CONFIRMED",
   "category": "direct",
   "generation": 8,
   "relation_to_direct_line": "прямой предок",
   "social_estate": "крестьянин",
-  "occupation": "",
+  "occupation": "столяр",
   "religion": "православие",
-  "notes": "брак 30.06.1908 (17½ л.) с Прасковьей Королёвой; ПМВ рядовой 3-го Заамурского полка, ранен 15.06.1916",
+  "notes": "листы рождения в приходских метриках утрачены — искать в консисторских ЦАНО; 987 сп 226 сд",
   "relationships": {
     "father": "D09",
-    "mother": null,
+    "mother": "SP06",
     "spouses": [
-      "SP06"
+      "SP07"
     ],
     "children": [
       "D11",
-      "S06",
-      "S07"
+      "S08",
+      "S09",
+      "S10",
+      "S11"
     ]
   },
   "sources": [
     {
-      "type": "archive",
-      "ref": "ЦАНО, ф.570, оп.10, д.142–148"
+      "type": "url",
+      "ref": "https://pamyat-naroda.ru/heroes/isp-chelovek_spisok2324860/"
     },
     {
       "type": "forum",
-      "ref": "https://forum.vgd.ru/2339/86148/100.htm"
+      "ref": "https://forum.vgd.ru/2339/86148/20.htm"
     }
   ],
   "events": [
     {
-      "type": "marriage",
-      "date": "30.06.1908",
-      "note": "с Прасковьей Фёдоровной Королёвой"
+      "type": "military",
+      "date": "1941",
+      "note": "призван из колхоза «Красный Октябрь»"
     },
     {
-      "type": "military",
-      "date": "1916",
-      "note": "ранен, 3-й Заамурский пограничный полк"
+      "type": "death",
+      "date": "10.03.1942",
+      "note": "умер от ран в госпитале"
     }
   ]
 }

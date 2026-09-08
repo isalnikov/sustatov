@@ -21,12 +21,12 @@
   "social_estate": "",
   "occupation": "",
   "religion": "",
-  "notes": "жена Ивана Ивановича (~1815)",
+  "notes": "жена Ивана Ивановича (~1815), боковая ветвь",
   "relationships": {
     "father": null,
     "mother": null,
     "spouses": [
-      "D07"
+      "C17"
     ],
     "children": []
   },

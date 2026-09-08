@@ -2,11 +2,11 @@
   "id": "SP03",
   "surname": "",
   "given_name": "Дарья",
-  "patronymic": "",
-  "full_name": "Дарья",
+  "patronymic": "Ермолаевна",
+  "full_name": "Дарья Ермолаевна",
   "sex": "F",
   "birth": {
-    "date": "",
+    "date": "~1760",
     "place": ""
   },
   "death": {
@@ -21,7 +21,7 @@
   "social_estate": "",
   "occupation": "",
   "religion": "",
-  "notes": "жена Андрея Петровича",
+  "notes": "жена Андрея Петровича; из д. Теряевы",
   "relationships": {
     "father": null,
     "mother": null,

@@ -2,11 +2,11 @@
   "id": "F06",
   "surname": "Королёв",
   "given_name": "Фёдор",
-  "patronymic": "",
-  "full_name": "Фёдор Королёв",
+  "patronymic": "Сидорович",
+  "full_name": "Фёдор Сидорович Королёв",
   "sex": "M",
   "birth": {
-    "date": "",
+    "date": "~1867",
     "place": ""
   },
   "death": {
@@ -21,7 +21,7 @@
   "social_estate": "",
   "occupation": "",
   "religion": "",
-  "notes": "отец Прасковьи Королёвой",
+  "notes": "отец Параскевы; брак 08.11.1885 с Анной Ильиничной Рыбаковой",
   "relationships": {
     "father": null,
     "mother": null,
@@ -32,8 +32,8 @@
   },
   "sources": [
     {
-      "type": "file",
-      "ref": "MyHeritage GEDCOM"
+      "type": "archive",
+      "ref": "ЦАНО, ф.570, оп.10, д.142–148"
     }
   ],
   "events": []

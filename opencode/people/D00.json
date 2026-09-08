@@ -1,0 +1,40 @@
+{
+  "id": "D00",
+  "surname": "",
+  "given_name": "Савелий",
+  "patronymic": "",
+  "full_name": "Савелий (?)",
+  "sex": "M",
+  "birth": {
+    "date": "",
+    "place": "д. Сыресева?"
+  },
+  "death": {
+    "date": "",
+    "place": "",
+    "cause": ""
+  },
+  "status": "HYPOTHESIS",
+  "category": "direct",
+  "generation": 0,
+  "relation_to_direct_line": "отец Ивана Савельева (реконструкция по отчеству)",
+  "social_estate": "ясачная/дворцовая мордва",
+  "occupation": "",
+  "religion": "",
+  "notes": "«Савельев» = сын Савелия; до крещения мог иметь эрзянское имя",
+  "relationships": {
+    "father": null,
+    "mother": null,
+    "spouses": [],
+    "children": [
+      "D02"
+    ]
+  },
+  "sources": [
+    {
+      "type": "archive",
+      "ref": "РГАДА, ф.350, оп.2, д.114, лл.1262–1267"
+    }
+  ],
+  "events": []
+}

@@ -1,12 +1,12 @@
 {
   "id": "SP06",
   "surname": "Королёва",
-  "given_name": "Прасковья",
+  "given_name": "Параскева",
   "patronymic": "Фёдоровна",
-  "full_name": "Прасковья Фёдоровна Королёва",
+  "full_name": "Параскева Фёдоровна Королёва",
   "sex": "F",
   "birth": {
-    "date": "1883",
+    "date": "12.10.1890",
     "place": ""
   },
   "death": {
@@ -21,12 +21,12 @@
   "social_estate": "",
   "occupation": "",
   "religion": "",
-  "notes": "жена Василия Ивановича; брак 30.06.1908",
+  "notes": "жена Василия Ивановича; брак 30.06.1908; р. 12.10.1890",
   "relationships": {
     "father": null,
     "mother": null,
     "spouses": [
-      "D10"
+      "D09"
     ],
     "children": []
   },

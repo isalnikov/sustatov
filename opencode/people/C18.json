@@ -1,0 +1,38 @@
+{
+  "id": "C18",
+  "surname": "Сустатов",
+  "given_name": "Иван",
+  "patronymic": "Иванович",
+  "full_name": "Иван Иванович Сустатов",
+  "sex": "M",
+  "birth": {
+    "date": "~1847",
+    "place": "с. Кошелиха"
+  },
+  "death": {
+    "date": "",
+    "place": "",
+    "cause": ""
+  },
+  "status": "CONFIRMED",
+  "category": "cousin",
+  "generation": 6,
+  "relation_to_direct_line": "боковая ветвь",
+  "social_estate": "государственный крестьянин",
+  "occupation": "",
+  "religion": "",
+  "notes": "сын Ивана Ивановича (~1815), ревизия 1858",
+  "relationships": {
+    "father": "C17",
+    "mother": "SP05",
+    "spouses": [],
+    "children": []
+  },
+  "sources": [
+    {
+      "type": "archive",
+      "ref": "ЦАНО, ф.60, оп.239А, д.463, 599"
+    }
+  ],
+  "events": []
+}

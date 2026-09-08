@@ -1,40 +1,59 @@
 {
   "id": "D09",
   "surname": "Сустатов",
-  "given_name": "Иван",
+  "given_name": "Василий",
   "patronymic": "Иванович",
-  "full_name": "Иван Иванович Сустатов",
+  "full_name": "Василий Иванович Сустатов",
   "sex": "M",
   "birth": {
-    "date": "~1870",
-    "place": "с. Кошелиха"
+    "date": "30.12.1890",
+    "place": "с. Кошелиха, Ардатовский уезд"
   },
   "death": {
-    "date": "",
+    "date": "1934",
     "place": "",
     "cause": ""
   },
-  "status": "PROBABLE",
+  "status": "CONFIRMED",
   "category": "direct",
   "generation": 7,
-  "relation_to_direct_line": "отец Василия Ивановича (по отчеству «Иванович»)",
+  "relation_to_direct_line": "прямой предок",
   "social_estate": "крестьянин",
   "occupation": "",
   "religion": "православие",
-  "notes": "недостающее звено; подтвердить метрикой",
+  "notes": "метрика 30.12.1890; брак 30.06.1908 с Параскевой Фёдоровной Королёвой; ПМВ: 3-й Заамурский полк, ранен 15.06.1916",
   "relationships": {
     "father": "D08",
-    "mother": null,
-    "spouses": [],
+    "mother": "SP16",
+    "spouses": [
+      "SP06"
+    ],
     "children": [
-      "D10"
+      "D10",
+      "S06",
+      "S07"
     ]
   },
   "sources": [
     {
       "type": "archive",
       "ref": "ЦАНО, ф.570, оп.10, д.142–148"
+    },
+    {
+      "type": "forum",
+      "ref": "https://forum.vgd.ru/2339/86148/100.htm"
     }
   ],
-  "events": []
+  "events": [
+    {
+      "type": "marriage",
+      "date": "30.06.1908",
+      "note": "с Параскевой Фёдоровной Королёвой (17 л.)"
+    },
+    {
+      "type": "military",
+      "date": "1916",
+      "note": "ранен, 3-й Заамурский пограничный полк"
+    }
+  ]
 }

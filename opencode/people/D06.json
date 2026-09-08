@@ -1,35 +1,36 @@
 {
   "id": "D06",
   "surname": "Сустатов",
-  "given_name": "Иван",
+  "given_name": "Василий",
   "patronymic": "Андреевич",
-  "full_name": "Иван Андреевич Сустатов",
+  "full_name": "Василий Андреевич Сустатов",
   "sex": "M",
   "birth": {
-    "date": "~1793",
+    "date": "~1792",
     "place": "с. Кошелиха"
   },
   "death": {
-    "date": "1833",
+    "date": "",
     "place": "",
     "cause": ""
   },
   "status": "CONFIRMED",
   "category": "direct",
   "generation": 4,
-  "relation_to_direct_line": "прямой предок",
+  "relation_to_direct_line": "прямой предок (не Иван Андреевич!)",
   "social_estate": "государственный крестьянин",
   "occupation": "",
   "religion": "православие",
-  "notes": "ревизия 1811 (18 л.), «достался по разделу с сёстрами в 1812»; †1833; жена Мавра",
+  "notes": "РС 1811 (19 л.), 1816 (22 л.), 1834 (41 л.), 1851 (58 л.); жена Ульяна; сыновья Аким, Степан",
   "relationships": {
     "father": "D05",
     "mother": "SP03",
     "spouses": [
-      "SP04"
+      "SP14"
     ],
     "children": [
-      "D07"
+      "D07",
+      "C02"
     ]
   },
   "sources": [

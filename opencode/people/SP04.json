@@ -21,12 +21,12 @@
   "social_estate": "",
   "occupation": "",
   "religion": "",
-  "notes": "жена Ивана Андреевича",
+  "notes": "жена Ивана Андреевича (боковая ветвь)",
   "relationships": {
     "father": null,
     "mother": null,
     "spouses": [
-      "D06"
+      "C16"
     ],
     "children": []
   },
