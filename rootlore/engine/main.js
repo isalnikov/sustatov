@@ -1595,22 +1595,6 @@ export function boot() {
 
   tabs = buildTabs(state.view, activate);
 
-  // Загрузка GEDCOM: кнопка в шапке, drag&drop на всё приложение и отчёт.
-  const upload = mountUpload(app, {
-    onLoad: (next, report) => {
-      setDataset(pickupDataset(raw, {ok: true, model: next, report: report}));
-      toolbar.builtin.hidden = false;
-    },
-    onError: () => {
-      // Отчёт об ошибке уже показан в модалке загрузки, дерево не меняем.
-    },
-  });
-  toolbar.gedcom.addEventListener('click', () => upload.open());
-  toolbar.builtin.addEventListener('click', () => {
-    setDataset(builtinModel(window.__ROOTLORE__));
-    toolbar.builtin.hidden = true;
-  });
-
   const legend = buildLegend({
     persons: model.persons.size,
     families: model.families.size,
@@ -1629,6 +1613,24 @@ export function boot() {
   app.appendChild(filters.bar);
   app.appendChild(workspace);
   app.appendChild(legend.el);
+
+  // Загрузка GEDCOM: кнопка в шапке, drag&drop на всё приложение и отчёт.
+  // Монтируем после пересборки DOM: скрытое поле файла остаётся в разметке
+  // (сброс через app.textContent = '' иначе отцепил бы его).
+  const upload = mountUpload(app, {
+    onLoad: (next, report) => {
+      setDataset(pickupDataset(raw, {ok: true, model: next, report: report}));
+      toolbar.builtin.hidden = false;
+    },
+    onError: () => {
+      // Отчёт об ошибке уже показан в модалке загрузки, дерево не меняем.
+    },
+  });
+  toolbar.gedcom.addEventListener('click', () => upload.open());
+  toolbar.builtin.addEventListener('click', () => {
+    setDataset(builtinModel(window.__ROOTLORE__));
+    toolbar.builtin.hidden = true;
+  });
 
   if (state.privacy) {
     toolbar.publicMode.classList.add('is-active');
