@@ -206,16 +206,19 @@ export function renderMinimap(container, layout, viewport) {
   }
 
   let dragging = false;
-  container.addEventListener('pointerdown', (event) => {
+  // Слушатели вешаются на свежий <svg>, а не на переиспользуемый
+  // контейнер: при каждой отрисовке прежний svg удаляется вместе со
+  // своими слушателями, поэтому накопления не происходит.
+  svg.addEventListener('pointerdown', (event) => {
     event.preventDefault();
     event.stopPropagation();
     dragging = true;
-    if (container.setPointerCapture) {
-      container.setPointerCapture(event.pointerId);
+    if (svg.setPointerCapture) {
+      svg.setPointerCapture(event.pointerId);
     }
     move(event);
   });
-  container.addEventListener('pointermove', (event) => {
+  svg.addEventListener('pointermove', (event) => {
     if (!dragging) {
       return;
     }
@@ -233,14 +236,13 @@ export function renderMinimap(container, layout, viewport) {
       return;
     }
     dragging = false;
-    if (container.hasPointerCapture &&
-        container.hasPointerCapture(event.pointerId)) {
-      container.releasePointerCapture(event.pointerId);
+    if (svg.hasPointerCapture && svg.hasPointerCapture(event.pointerId)) {
+      svg.releasePointerCapture(event.pointerId);
     }
   }
-  container.addEventListener('pointerup', stop);
-  container.addEventListener('pointercancel', stop);
-  container.addEventListener('wheel', (event) => {
+  svg.addEventListener('pointerup', stop);
+  svg.addEventListener('pointercancel', stop);
+  svg.addEventListener('wheel', (event) => {
     event.stopPropagation();
   });
 

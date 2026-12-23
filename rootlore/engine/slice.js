@@ -56,6 +56,12 @@ export function aliveIn(model, year) {
     return ids;
   }
   for (const person of model.persons.values()) {
+    // Публичный режим скрывает даты живых и выставляет флаг `alive`:
+    // без известного года рождения такая персона всё равно жива.
+    if (person.alive === true) {
+      ids.push(person.id);
+      continue;
+    }
     const born = slBirthYear(person);
     if (born === null || born > at) {
       continue;

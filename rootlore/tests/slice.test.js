@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {normalize} from '../engine/dataset.js';
+import {applyPrivacy} from '../engine/privacy.js';
 import {aliveIn, yearRange} from '../engine/slice.js';
 
 // Фикстура «Среза»: у каждой персоны свой случай периода жизни.
@@ -78,4 +79,25 @@ test('срез: диапазон лет берётся из данных дер�
   for (const value of Object.values(range)) {
     assert.ok(Number.isFinite(value), 'граница диапазона не число');
   }
+});
+
+// Публичный режим скрывает даты живых и ставит флаг `alive`: «Срез» не
+// должен приглушать их — иначе живые выпадают из собственного года.
+test('срез: маскированные живые в публичном режиме считаются живыми', () => {
+  const raw = normalize({
+    persons: [
+      {id: 'LIVE', name: 'Живой Сустатов', sex: 'M', birth: '1980',
+        death: ''},
+      {id: 'DEAD', name: 'Умерший Сустатов', sex: 'M', birth: '1900',
+        death: '1950'},
+    ],
+    families: [],
+  });
+  const masked = applyPrivacy(raw, true);
+  assert.equal(masked.person('LIVE').alive, true, 'живой должен быть помечен');
+  assert.equal(masked.person('LIVE').birth, null, 'дата рождения скрыта');
+  const ids = new Set(aliveIn(masked, 2026));
+  assert.ok(ids.has('LIVE'),
+      'маскированный живой должен считаться живым в год среза');
+  assert.ok(!ids.has('DEAD'), 'умерший в 1950 не жив в 2026');
 });
