@@ -713,7 +713,7 @@
 1 _UID 5DDEA15416435B8C6ABA797F44054D60
 1 BIRT
 2 DATE 8 DEC 1985
-2 PLAC Сergiev Posad
+2 PLAC Сергиев Posad
 1 NOTE Статус: CONFIRMED | Роль: inlaw | Развод 2022
 1 REFN I500030
 1 SOUR GEDCOM @I500030@
@@ -1321,12 +1321,12 @@
 4 CONC 154 УР.
 2 EVEN Discovery
 2 CONC verflow-x: hidden; text-overflow: ellipsis; color: #333333; font-family: Roboto, sans-serif;"> <div class="b-veteranInfo__itemTitle" style="margin: 0px; padding: 0px; outline: 0px; background: transpa
-2 CONC rent; box-sizing: border-box; color: #9b8b7b;">Меcто рождения: с. Кошелиха, Горьковской обл. <div class="b-veteranInfo__card" style="margin: 0px 50px 0px
+2 CONC rent; box-sizing: border-box; color: #9b8b7b;">Место рождения: с. Кошелиха, Горьковской обл. <div class="b-veteranInfo__card" style="margin: 0px 50px 0px
 2 CONC 0px; padding: 0px; outline: 0px; background: #ffffff; box-sizing: border-box; color: #333333; font-family: Roboto, sans-serif; font-size: 14px;"> <div class="g-row" style="margin: 0px -26px; padding:
 2 CONC 0px; outline: 0px; background: transparent; box-sizing: border-box; font-size: 0px; line-height: 0;"> <div class="g-bs-5 g-sm-12" style="margin: 0px; padding: 0px 26px; outline: 0px; background: tran
 2 CONC sparent; box-sizing: border-box; width: 250.719px; min-height: 1px; font-size: 14px; line-height: 1.42857; vertical-align: top; display: inline-block;"> <div class="b-veteranInfo__item" style="margin:
 2 CONC 0px 50px 15px 0px; padding: 0px; outline: 0px; background: transparent; box-sizing: border-box; font-size: 0.93rem;"> <div class="b-veteranInfo__itemTitle" style="margin: 0px; padding: 0px; outline:
-2 CONC 0px; background: transparent; box-sizing: border-box; color: #9b8b7b;">Меcто призыва: кол. Красный Октябрь. с.Кошелиха, Горьковской обл.
+2 CONC 0px; background: transparent; box-sizing: border-box; color: #9b8b7b;">Место призыва: кол. Красный Октябрь. с.Кошелиха, Горьковской обл.
 2 CONC <div class="b-veteranInfo__itemTit
 2 CONC le" style="margin: 0px; padding: 0px; outline: 0px; background: transparent; box-sizing: border-box; color: #9b8b7b;">Звание, в котором закончил войну: рядовой<
 2 CONC /div> &nbsp; <div class="b-ve
@@ -1353,7 +1353,7 @@
 1 DEAT
 2 DATE 10 MAR 1942
 2 PLAC Кошелиха
-1 NOTE Статус: CONFIRMED | Роль: direct | 987 сп, 226 сd; с. Приколотное
+1 NOTE Статус: CONFIRMED | Роль: direct | 987 сп, 226 сд; с. Приколотное
 1 REFN I500071
 1 SOUR GEDCOM @I500071@
 1 SOUR https://forum.vgd.ru/post/2339/86148/p2516205.htm
@@ -1361,8 +1361,8 @@
 1 SOUR https://sarpust.ru/2015/02/vospominaniya-n-g-sustatova-chast-i-koshelihinskij-spirtzavod/
 2 PAGE https://sarpust.ru/2015/02/vospominaniya-n-g-sustatova-chast-i-koshelihinskij-spirtzavod/
 0 @I500072@ INDI
-1 NAME Евдокия Абрамova (Сустатовa) /Сустатов/
-2 GIVN Евдокия Абрамova (Сустатовa)
+1 NAME Евдокия Абрамова (Сустатова) /Сустатов/
+2 GIVN Евдокия Абрамова (Сустатова)
 2 SURN Сустатов
 1 SEX F
 1 BIRT
@@ -2687,7 +2687,7 @@
 1 SEX M
 1 BIRT
 2 DATE 1789
-1 NOTE Статус: CONFIRMED | Роль: side | Брат Ивана Андreevicha
+1 NOTE Статус: CONFIRMED | Роль: side | Брат Ивана Андреевича
 1 REFN side-008
 1 SOUR VGD 140.htm
 1 FAMC @F900004@
@@ -3096,7 +3096,7 @@
 1 DEAT
 2 DATE 1879
 2 PLAC Кошелиха
-1 NOTE Статус: PROBABLE | Роль: direct | Солдат; вдova Анисья 1879
+1 NOTE Статус: PROBABLE | Роль: direct | Солдат; вдова Анисья 1879
 1 REFN sust-ii-1847
 1 SOUR VGD рев.1858
 1 SOUR https://forum.vgd.ru/2339/86148/140.htm

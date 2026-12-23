@@ -48,7 +48,7 @@ RELATED_SURNAMES = {
     "Абрамов", "Абрамова", "Порунов", "Порунова",
     "Королёв", "Королева", "Королёва", "Маюков", "Маюкова",
     "Клейменов", "Клейменова", "Маркин", "Маркина",
-    "Ермолин", "Ермолина", "Ермолинa",
+    "Ермолин", "Ермолина", "Ермолина",
 }
 
 SETTLEMENT_HISTORY = """
@@ -59,7 +59,7 @@ SETTLEMENT_HISTORY = """
 Ключевые вехи (по теме ВГД №86148):
 • ~1724 — переселение части семей из д. Сыресева (Утишный стан) в Камкину из-за утайки при переписи 1721.
 • 1748 — в ревизии Камкины зафиксирован «прибылой из д. Сыресева» Никита Иванов (29) с сыном Петром (8) — предок рода Сустатовых.
-• До 1855 — приход ц. Михаила Архангела с. Павловское; затем Пokrovская ц. Кошелихи.
+• До 1855 — приход ц. Михаила Архангела с. Павловское; затем Покровская ц. Кошелихи.
 • XIX–XX вв. — крестьянский род Сустатовых; метрики ЦАНО ф.570; ревизии ф.60 оп.239А.
 • 1910-е — спиртзавод, колхоз «Красный Октябрь»; родственные связи с Абрамовыми, Поруновыми, Королёвыми, Маюковыми.
 """.strip()
@@ -411,7 +411,7 @@ def indi_to_person(indi: Indi, indis: dict[str, Indi], fams: dict[str, Fam], xre
 
     # Secret names from notes
     if "Кошка" in indi.note or "Кошка" in indi.name:
-        p["identification"]["secretNames"] = ["Кoshka"]
+        p["identification"]["secretNames"] = ["Кошка"]
     for src in indi.sources:
         if "кошка" in src.lower():
             p["identification"]["secretNames"] = ["Кошка"]
@@ -768,10 +768,10 @@ def main() -> None:
     attach_vgd_snippets(persons)
     vgd_meta = merge_vgd_extract(persons, template)
 
-    # Fix Кoshka typo
+    # Fix Кошка typo
     for p in persons.values():
         sn = p.get("identification", {}).get("secretNames", [])
-        p["identification"]["secretNames"] = ["Кошка" if x in ("Кoshka", "Koshka") else x for x in sn]
+        p["identification"]["secretNames"] = ["Кошка" if x in ("Кошка", "Koshka") else x for x in sn]
 
     collection = {
         "$schema": "./schemas/person.schema.json",

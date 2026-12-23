@@ -202,7 +202,7 @@
         "secretNames": {
           "type": "array",
           "items": { "type": "string" },
-          "description": "Прозвища, домашние имена (напр. «Кoshka»)"
+          "description": "Прозвища, домашние имена (напр. «Кошка»)"
         }
       }
     },
@@ -298,7 +298,7 @@
             "full": {
               "type": "array",
               "items": { "type": "string" },
-              "description": "Родные (единокровные и единoутробные)"
+              "description": "Родные (единокровные и единоутробные)"
             },
             "halfByFather": {
               "type": "array",
@@ -308,7 +308,7 @@
             "halfByMother": {
               "type": "array",
               "items": { "type": "string" },
-              "description": "Единoутробные (общая мать)"
+              "description": "Единоутробные (общая мать)"
             },
             "step": {
               "type": "array",

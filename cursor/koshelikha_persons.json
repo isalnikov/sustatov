@@ -29,7 +29,7 @@
         "note": "ф.350 оп.2 — ревизии Сыресева/Камкины"
       }
     ],
-    "settlementHistory": "Село Кошелиха (до XIX в. — Камкина / Камкина Мордовская) — мордовское (эрзянское) село\nКременковской волости Ардатовского уезда Нижегородской губернии.\nСовременно: Первомайский муниципальный округ, Нижегородская область.\n\nКлючевые вехи (по теме ВГД №86148):\n• ~1724 — переселение части семей из д. Сыресева (Утишный стан) в Камкину из-за утайки при переписи 1721.\n• 1748 — в ревизии Камкины зафиксирован «прибылой из д. Сыресева» Никита Иванов (29) с сыном Петром (8) — предок рода Сустатовых.\n• До 1855 — приход ц. Михаила Архангела с. Павловское; затем Пokrovская ц. Кошелихи.\n• XIX–XX вв. — крестьянский род Сустатовых; метрики ЦАНО ф.570; ревизии ф.60 оп.239А.\n• 1910-е — спиртзавод, колхоз «Красный Октябрь»; родственные связи с Абрамовыми, Поруновыми, Королёвыми, Маюковыми.",
+    "settlementHistory": "Село Кошелиха (до XIX в. — Камкина / Камкина Мордовская) — мордовское (эрзянское) село\nКременковской волости Ардатовского уезда Нижегородской губернии.\nСовременно: Первомайский муниципальный округ, Нижегородская область.\n\nКлючевые вехи (по теме ВГД №86148):\n• ~1724 — переселение части семей из д. Сыресева (Утишный стан) в Камкину из-за утайки при переписи 1721.\n• 1748 — в ревизии Камкины зафиксирован «прибылой из д. Сыресева» Никита Иванов (29) с сыном Петром (8) — предок рода Сустатовых.\n• До 1855 — приход ц. Михаила Архангела с. Павловское; затем Покровская ц. Кошелихи.\n• XIX–XX вв. — крестьянский род Сустатовых; метрики ЦАНО ф.570; ревизии ф.60 оп.239А.\n• 1910-е — спиртзавод, колхоз «Красный Октябрь»; родственные связи с Абрамовыми, Поруновыми, Королёвыми, Маюковыми.",
     "personCount": 199,
     "vgdMeta": {
       "thread_url": "https://forum.vgd.ru/2339/86148/",
@@ -59,30 +59,30 @@
     },
     "villageFacts": [
       {
-        "fact": "Село Кошелиха (Кamkina Мordovskaya), Ардatovский уезд",
+        "fact": "Село Кошелиха (Камкина Мордовская), Ардатовский уезд",
         "confidence": "confirmed"
       },
       {
-        "fact": "Остатки сахарного завода помещика Михаила Соймонова (сер. XIX в.) на территории спиртзavoda",
+        "fact": "Остатки сахарного завода помещика Михаила Соймонова (сер. XIX в.) на территории спиртзавода",
         "source_url": "https://forum.vgd.ru/post/2339/86148/p5743171.htm#pp5743171"
       },
       {
-        "fact": "Ф.66 оп.12 т.2 д.6685 — освобождение Ф. Сустатova с братьями от рекрутской повинности (1867)",
+        "fact": "Ф.66 оп.12 т.2 д.6685 — освобождение Ф. Сустатова с братьями от рекрутской повинности (1867)",
         "source_url": "https://forum.vgd.ru/post/2339/86148/p3730673.htm#pp3730673",
         "confidence": "confirmed_document"
       },
       {
-        "fact": "Сустатov V.I. — ранен 15.06.1916, 3-й Зaamurskiy погranpolk",
+        "fact": "Сустатов V.I. — ранен 15.06.1916, 3-й Заамурский погранполк",
         "source_url": "https://forum.vgd.ru/post/2339/86148/p2584613.htm#pp2584613",
         "confidence": "confirmed_document"
       },
       {
-        "fact": "Гипотеза связи с мурзой Сыreсь Сустатovым — не подтверждена",
+        "fact": "Гипотеза связи с мурзой Сыресь Сустатовым — не подтверждена",
         "source_url": "https://forum.vgd.ru/post/2339/86148/p5797917.htm#pp5797917",
         "confidence": "hypothesis"
       },
       {
-        "fact": "Церковный староста Пavel Karasev; подписанты метрик: Roman Mayukov и др.",
+        "fact": "Церковный староста Павел Karasev; подписанты метрик: Roman Mayukov и др.",
         "source_url": "https://forum.vgd.ru/post/2339/86148/p2925910.htm#pp2925910",
         "confidence": "confirmed_metric"
       }
@@ -4022,7 +4022,7 @@
             "governorate": "Нижегородская губерния",
             "district": "Ардатовский уезд",
             "volost": "Кременковская",
-            "settlement": "Сergiev Posad",
+            "settlement": "Сергиев Posad",
             "modernName": "Кошелиха, Первомайский р-н, Нижегородская обл.",
             "note": null
           },
@@ -5009,7 +5009,7 @@
           "note": null
         },
         "biography": null,
-        "notes": "Статус: CONFIRMED | Роль: direct | 987 сп, 226 сd; с. Приколотное | Калининград; COVID-19 | столяр, колхоз «Красный Октябрь»; ВОВ"
+        "notes": "Статус: CONFIRMED | Роль: direct | 987 сп, 226 сд; с. Приколотное | Калининград; COVID-19 | столяр, колхоз «Красный Октябрь»; ВОВ"
       },
       "meta": {
         "createdAt": "2026-09-01T07:47:02.938317+00:00",
@@ -5029,9 +5029,9 @@
           "married": null,
           "variants": []
         },
-        "givenName": "Евдокия Абрамova",
-        "patronymic": "(Сустатовa)",
-        "displayName": "Евдокия Абрамova (Сустатовa)",
+        "givenName": "Евдокия Абрамова",
+        "patronymic": "(Сустатова)",
+        "displayName": "Евдокия Абрамова (Сустатова)",
         "secretNames": []
       },
       "lifeCycle": {
@@ -11855,25 +11855,25 @@
             "title": "VGD №86148",
             "reference": "https://forum.vgd.ru/post/2339/86148/p2584613.htm#pp2584613",
             "confidence": "reliable",
-            "note": "Старшина, 854 sp 277 sd; награды за миномётный взвод; бой 14.08.1945 Мanchzhuriya"
+            "note": "Старшина, 854 sp 277 sd; награды за миномётный взвод; бой 14.08.1945 Маньчжурия"
           },
           {
             "title": "VGD №86148",
             "reference": "https://forum.vgd.ru/post/2339/86148/p5335751.htm#pp5335751",
             "confidence": "reliable",
-            "note": "Кирpichnik; учёт 1930-31"
+            "note": "Кирпичник; учёт 1930-31"
           }
         ],
         "vgdPosts": [
           {
             "page": null,
             "url": "https://forum.vgd.ru/post/2339/86148/p2584613.htm#pp2584613",
-            "excerpt": "Старшина, 854 sp 277 sd; награды за миномётный взвод; бой 14.08.1945 Мanchzhuriya"
+            "excerpt": "Старшина, 854 sp 277 sd; награды за миномётный взвод; бой 14.08.1945 Маньчжурия"
           },
           {
             "page": null,
             "url": "https://forum.vgd.ru/post/2339/86148/p5335751.htm#pp5335751",
-            "excerpt": "Кирpichnik; учёт 1930-31"
+            "excerpt": "Кирпичник; учёт 1930-31"
           }
         ]
       },
@@ -11887,7 +11887,7 @@
           "note": null
         },
         "biography": null,
-        "notes": "Старшина, 854 sp 277 sd; награды за миномётный взвод; бой 14.08.1945 Мanchzhuriya | 110 tbr 18 tk | VPP records also in p3053716 | Ст. сержант, 27 zenproj 3 zenprojd | WWI: 3-й Zaamurskiy погranpolk, ранен 15.06.1916 у д. Chertovets | Кирpichnik; учёт 1930-31 | Рабочий лесопильного завода | Портная | Портной"
+        "notes": "Старшина, 854 sp 277 sd; награды за миномётный взвод; бой 14.08.1945 Маньчжурия | 110 tbr 18 tk | VPP records also in p3053716 | Ст. сержант, 27 zenproj 3 zenprojd | WWI: 3-й Zaamurskiy погранполк, ранен 15.06.1916 у д. Chertovets | Кирпичник; учёт 1930-31 | Рабочий лесопильного завода | Портная | Портной"
       },
       "meta": {
         "createdAt": "2026-09-01T07:47:02.943361+00:00",
@@ -19100,7 +19100,7 @@
           "note": null
         },
         "biography": null,
-        "notes": "Статус: CONFIRMED | Роль: side | Брат Ивана Андreevicha | Ревизия: 52 / 69 | Ревизия: 69 / 76"
+        "notes": "Статус: CONFIRMED | Роль: side | Брат Ивана Андреевича | Ревизия: 52 / 69 | Ревизия: 69 / 76"
       },
       "meta": {
         "createdAt": "2026-09-01T07:47:02.948140+00:00",
@@ -23747,7 +23747,7 @@
           "note": null
         },
         "biography": null,
-        "notes": "Статус: PROBABLE | Роль: direct | Солдат; вдova Анисья 1879"
+        "notes": "Статус: PROBABLE | Роль: direct | Солдат; вдова Анисья 1879"
       },
       "meta": {
         "createdAt": "2026-09-01T07:47:02.950888+00:00",
@@ -27342,13 +27342,13 @@
       "role": "inlaw",
       "identification": {
         "surname": {
-          "primary": "Королёva",
+          "primary": "Королёва",
           "married": null,
           "variants": []
         },
         "givenName": "Прасковья",
         "patronymic": "Фёдоровна",
-        "displayName": "Королёva Прасковья Фёдоровна",
+        "displayName": "Королёва Прасковья Фёдоровна",
         "secretNames": []
       },
       "lifeCycle": {
@@ -27509,7 +27509,7 @@
           {
             "page": null,
             "url": "https://forum.vgd.ru/post/2339/86148/p5797917.htm#pp5797917",
-            "excerpt": "Королёva Прасковья Фёдоровна"
+            "excerpt": "Королёва Прасковья Фёдоровна"
           }
         ]
       },
@@ -27539,13 +27539,13 @@
       "role": "inlaw",
       "identification": {
         "surname": {
-          "primary": "Абрамov",
+          "primary": "Абрамов",
           "married": null,
           "variants": []
         },
         "givenName": "Ермолай",
         "patronymic": "Иванович",
-        "displayName": "Абрамov Ермолай Иванович",
+        "displayName": "Абрамов Ермолай Иванович",
         "secretNames": []
       },
       "lifeCycle": {
@@ -27691,13 +27691,13 @@
       "role": "inlaw",
       "identification": {
         "surname": {
-          "primary": "Сустatов",
+          "primary": "Сустатов",
           "married": null,
           "variants": []
         },
         "givenName": "Борис",
         "patronymic": "Семёнович",
-        "displayName": "Сустatов Борис Семёнович",
+        "displayName": "Сустатов Борис Семёнович",
         "secretNames": []
       },
       "lifeCycle": {
@@ -27843,13 +27843,13 @@
       "role": "inlaw",
       "identification": {
         "surname": {
-          "primary": "Сустatов",
+          "primary": "Сустатов",
           "married": null,
           "variants": []
         },
         "givenName": "Vasiliy",
         "patronymic": "Яковлевич",
-        "displayName": "Сустatов Vasiliy Яковлевич",
+        "displayName": "Сустатов Vasiliy Яковлевич",
         "secretNames": []
       },
       "lifeCycle": {
@@ -27946,7 +27946,7 @@
         "occupations": [],
         "militaryService": [
           {
-            "note": "Плен Кричev"
+            "note": "Плен Кричев"
           }
         ],
         "awards": [],
@@ -27962,14 +27962,14 @@
             "title": "VGD №86148",
             "reference": "https://forum.vgd.ru/post/2339/86148/p2502356.htm#pp2502356",
             "confidence": "reliable",
-            "note": "Плен Кричev"
+            "note": "Плен Кричев"
           }
         ],
         "vgdPosts": [
           {
             "page": null,
             "url": "https://forum.vgd.ru/post/2339/86148/p2502356.htm#pp2502356",
-            "excerpt": "Плен Кричev"
+            "excerpt": "Плен Кричев"
           }
         ]
       },
@@ -27983,7 +27983,7 @@
           "note": null
         },
         "biography": null,
-        "notes": "Плен Кричev"
+        "notes": "Плен Кричев"
       },
       "meta": {
         "createdAt": null,
@@ -27999,13 +27999,13 @@
       "role": "inlaw",
       "identification": {
         "surname": {
-          "primary": "Сустatов",
+          "primary": "Сустатов",
           "married": null,
           "variants": []
         },
         "givenName": "Григорий",
         "patronymic": "Васильевич",
-        "displayName": "Сустatов Григорий Васильевич",
+        "displayName": "Сустатов Григорий Васильевич",
         "secretNames": []
       },
       "lifeCycle": {
@@ -28151,13 +28151,13 @@
       "role": "inlaw",
       "identification": {
         "surname": {
-          "primary": "Сустatов",
+          "primary": "Сустатов",
           "married": null,
           "variants": []
         },
         "givenName": "Михаил",
         "patronymic": "Фёдорович",
-        "displayName": "Сустatов Михаил Фёдорович",
+        "displayName": "Сустатов Михаил Фёдорович",
         "secretNames": []
       },
       "lifeCycle": {
@@ -28303,13 +28303,13 @@
       "role": "inlaw",
       "identification": {
         "surname": {
-          "primary": "Сустatов",
+          "primary": "Сустатов",
           "married": null,
           "variants": []
         },
         "givenName": "Николай",
         "patronymic": "Яковлевич",
-        "displayName": "Сустatов Николай Яковлевич",
+        "displayName": "Сустатов Николай Яковлевич",
         "secretNames": []
       },
       "lifeCycle": {
@@ -28455,13 +28455,13 @@
       "role": "inlaw",
       "identification": {
         "surname": {
-          "primary": "Сустatов",
+          "primary": "Сустатов",
           "married": null,
           "variants": []
         },
         "givenName": "Степан",
         "patronymic": "Фёдорович",
-        "displayName": "Сустatов Степан Фёдорович",
+        "displayName": "Сустатов Степан Фёдорович",
         "secretNames": []
       },
       "lifeCycle": {
@@ -28607,13 +28607,13 @@
       "role": "inlaw",
       "identification": {
         "surname": {
-          "primary": "Сустatов",
+          "primary": "Сустатов",
           "married": null,
           "variants": []
         },
         "givenName": "Яков",
         "patronymic": "Фёдорович",
-        "displayName": "Сустatов Яков Фёдорович",
+        "displayName": "Сустатов Яков Фёдорович",
         "secretNames": []
       },
       "lifeCycle": {

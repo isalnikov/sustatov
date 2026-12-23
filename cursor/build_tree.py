@@ -7,23 +7,23 @@ ROOT = Path(__file__).parent
 data = json.loads((ROOT / "sustatov_tree_data.json").read_text(encoding="utf-8"))
 
 FIXES = {
-    "Сустatov": "Сустатов",
-    "Сустatova": "Сустатова",
-    "Korolёva": "Королёва",
-    "Fёdorovna": "Фёдоровна",
-    "Кamkina": "Кamkina",
-    "Сыreсеva": "Сыreсеva",
-    "Афтodеevo": "Афтodеevo",
-    "Сыresevoy": "Сыresevoy",
+    "Сустатов": "Сустатов",
+    "Сустатова": "Сустатова",
+    "Королёва": "Королёва",
+    "Фёдоровна": "Фёдоровна",
+    "Камкина": "Камкина",
+    "Сыресева": "Сыресева",
+    "Афтодеево": "Афтодеево",
+    "Сыресевой": "Сыресевой",
     "Vaskina": "Vaskina",
     "Sergiev Posad": "Sergiev Posad",
 }
 
 ID_NAMES = {
-    "sust-mavra": "Мavra",
-    "sust-darya-ap": "Дarya",
-    "sust-matrema": "Мatрёna Фёdorovna",
-    "I500074": "Праскovья Корolёva (Сустatova)",
+    "sust-mavra": "Мавра",
+    "sust-darya-ap": "Дарья",
+    "sust-matrema": "Матрёна Фёдоровна",
+    "I500074": "Прасковья Королёва (Сустатова)",
     "sust-avdotya": "Avdotya Vasilevna",
     "side-004a": "Anna Filippovna",
     "side-011a": "Anna Ivanovna",
@@ -33,16 +33,16 @@ ID_NAMES = {
     "side-015": "Fyodor Ivanovich",
     "side-016": "Fedot Ivanovich",
     "side-005": "Averian Kondratievich",
-    "side-008": "Lev Andreevich Сустatov",
-    "side-009": "Vasiliy Andreevich Сустatov",
-    "side-004": "Кondratiy Andreevich Сустatov",
+    "side-008": "Lev Andreevich Сустатов",
+    "side-009": "Vasiliy Andreevich Сустатов",
+    "side-004": "Кондратий Andreevich Сустатов",
     "side-011": "Ivan Ivanovich (младший)",
-    "sust-ni-1719": "Никита Ivanovich Сустatov",
-    "I500030": "Ольга Vaskina (Сальникova)",
-    "I500087": "Еlena Сustatova (Еrmolina)",
-    "I500088": "Дмитрий Еrmolin",
-    "I500089": "Никита Еrmolin",
-    "I500090": "Дarья Еrmolina",
+    "sust-ni-1719": "Никита Ivanovich Сустатов",
+    "I500030": "Ольга Vaskina (Сальникова)",
+    "I500087": "Елена Сустатова (Ермолина)",
+    "I500088": "Дмитрий Ермолин",
+    "I500089": "Никита Ермолин",
+    "I500090": "Дарья Ермолина",
 }
 
 def apply_fixes(text):
@@ -132,11 +132,11 @@ for n in sorted(data, key=lambda x: (x.get("gen") or 99, x["name"])):
     md.append("")
 
 md.append("\n## Ветвь Кондратия Андреевича (от Андрея Петровича)\n")
-md.append("**Цепочка (CONFIRMED):** Андрей Петрович → **Кondratiy Andreevich** (брак **08.11.1807** + Анна Филипповна) → Аverian / Maksim / Stepan + дочери Mavra, Agrafena.\n")
+md.append("**Цепочка (CONFIRMED):** Андрей Петрович → **Кондратий Andreevich** (брак **08.11.1807** + Анна Филипповна) → Аверьян / Maksim / Stepan + дочери Mavra, Agrafena.\n")
 md.append("\n| Период | Персона | Связь | Источник |")
 md.append("|--------|---------|-------|----------|")
 md.append("| **1807** | Кондратий Андреевич + Анна Филипповна | сын Андрея Петровича | [VGD браки](https://forum.vgd.ru/post/2339/86148/p2995932.htm) |")
-md.append("| **1835** | Аverian + Дарья Анисимовна | сын Кондратия | [VGD](https://forum.vgd.ru/post/2339/86148/p2995932.htm) |")
+md.append("| **1835** | Аверьян + Дарья Анисимовна | сын Кондратия | [VGD](https://forum.vgd.ru/post/2339/86148/p2995932.htm) |")
 md.append("| **1840** | Максим Кондратьевич † (~1811–1840) | сын Кондратия; без потомков | [VGD p2818326](https://forum.vgd.ru/post/2339/86148/p2818326.htm) |")
 md.append("| **1847** | Кондратий Андреевич † | — | [VGD p2818326](https://forum.vgd.ru/post/2339/86148/p2818326.htm) |")
 md.append("| **1851** | Степан Кондратьевич (~1834) + Анастасия Антоновна | сын Кондратия; рев. — 17 л. | [VGD p2995932](https://forum.vgd.ru/post/2339/86148/p2995932.htm) |")
@@ -152,25 +152,25 @@ md.append("| [Maksim](bc178248-4d82-4fd7-bced-1dbbde9e78f5) | **8/10** | ✓ п�
 md.append("| [Averian](057bb875-d00c-4035-b7f4-64a1fc95e555) | **6.5/10** | ⚠️ доработка: ЦАНО после 1860 |")
 md.append("| [Stepan](616f2bfc-b538-4472-bbb1-5bda07c9b8ee) | **6/10** | ⚠️ потомки NOT FOUND; collateral частично |")
 md.append("\n### Collateral: Василий Андреевич (брат Кондратия)\n")
-md.append("Жена **Ульяна**; сыновья **Аким**, **Степан Васильевич**; внуки **Степан Аkimovich**, **Никита** (р.1855); **Степан Степанович** (~1864, [p2820771](https://forum.vgd.ru/post/2339/86148/p2820771.htm)) — связь с прямой линией **не установлена**.\n")
+md.append("Жена **Ульяна**; сыновья **Аким**, **Степан Васильевич**; внуки **Степан Акимович**, **Никита** (р.1855); **Степан Степанович** (~1864, [p2820771](https://forum.vgd.ru/post/2339/86148/p2820771.htm)) — связь с прямой линией **не установлена**.\n")
 md.append("\n## Боковые ветви (сводка)\n")
 md.append("| Ветвь | Ключевые лица | Источник |")
 md.append("|-------|---------------|----------|")
 md.append("| Братья Андрея Петровича | Лев (~1789), Василий (~1800), Кондратий (1765–1847) | [VGD 140.htm](https://forum.vgd.ru/2339/86148/140.htm) |")
-md.append("| Линия Кондратия | Авериан Кondratievich (~1827) | VGD |")
-md.append("| Линия Михаила Петровича | Борис Михайловich (1805), Борис Семёnovich (1908–1938) | VGD, openlist |")
-md.append("| Двор №25 (1815) | Фёdor, Фedot, Ivan мл. (~1851) | Ревизия 1858 |")
-md.append("| Дети Григория 1912 | Татьяna, Анна, Вера, Николай 1936 | GEDCOM, sarpust |")
+md.append("| Линия Кондратия | Авериан Кондратиевич (~1827) | VGD |")
+md.append("| Линия Михаила Петровича | Борис Михайлович (1805), Борис Семёнович (1908–1938) | VGD, openlist |")
+md.append("| Двор №25 (1815) | Фёдор, Федот, Ivan мл. (~1851) | Ревизия 1858 |")
+md.append("| Дети Григория 1912 | Татьяна, Анна, Вера, Николай 1936 | GEDCOM, sarpust |")
 md.append("| Дяди Василия 1890 | Алексей (1913–1944), Максим (1917–1944) | VGD, GEDCOM |")
 md.append("\n## Открытые вопросы\n")
 md.append("1. **Иван — отец Никиты (~1719)** — NOT FOUND; искать в переписях д. Сыресево (VGD №75748, ЦАНО ф.570).")
-md.append("2. **Иван Иванovich ~1870** — PROBABLE; нужна метрика рождения Василия 1890 (ЦАНО).")
+md.append("2. **Иван Иванович ~1870** — PROBABLE; нужна метрика рождения Василия 1890 (ЦАНО).")
 md.append("3. **Потомки Николая Григорьевича (1936)** — в GEDCOM детей нет; мемуары sarpust.ru.")
-md.append("4. **Людмила Эдуардovna** — 2-й брак Григория 1954; биография не заполнена.")
+md.append("4. **Людмила Эдуардовна** — 2-й брак Григория 1954; биография не заполнена.")
 md.append("\n## Источники\n")
 md.append("- GEDCOM: `MyHeritage_GEDCOM_749073761_686021731_1_2025-02-02.ged`")
 md.append("- [VGD Кошелиха](https://forum.vgd.ru/2339/86148/)")
-md.append("- [VGD Сыreсеvo](https://forum.vgd.ru/2339/75748/)")
+md.append("- [VGD Сыресево](https://forum.vgd.ru/2339/75748/)")
 md.append("- [Мемуары Н.Г. Сустатова](https://sarpust.ru/memuary/)")
 md.append("- `todo.md`, `isustatov.html`")
 
@@ -318,7 +318,7 @@ tr:hover {{ background: rgba(255,255,255,.03); }}
   </section>
   <section id="panel-about" class="panel">
     <p>Данные: GEDCOM, VGD Кошелиха/Сыресево, мемуары sarpust.ru, <code>todo.md</code>.</p>
-    <p><strong>{len(data)} персон</strong>, включая ветвь <strong>Кondratiy Andreevich</strong> (1807→1858).</p>
+    <p><strong>{len(data)} персон</strong>, включая ветвь <strong>Кондратий Andreevich</strong> (1807→1858).</p>
     <p>Потомки Averian/Stepan после ~1860 — NOT FOUND в открытых базах; нужен ЦАНО.</p>
     <p>См. также <a href="sustatov_tree.md">sustatov_tree.md</a>, <a href="isustatov.html">isustatov.html</a>.</p>
   </section>

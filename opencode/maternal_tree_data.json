@@ -50,7 +50,7 @@
       "sources": [
         "VGD p4877905"
       ],
-      "notes": "NOT FOUND в Сыreсеve"
+      "notes": "NOT FOUND в Сыресеве"
     },
     {
       "id": "w-avdotya",
@@ -276,7 +276,7 @@
       "sources": [
         "VGD p2728935"
       ],
-      "notes": "1782: Дарья Ермолаevna; сыновья Ефим (4), Лев (1)"
+      "notes": "1782: Дарья Ермолаевна; сыновья Ефим (4), Лев (1)"
     },
     {
       "id": "pat-ermolay-darya",
@@ -643,7 +643,7 @@
     },
     {
       "id": "pat-fyodor-korolev",
-      "name": "Фёдор Корolёv",
+      "name": "Фёдор Королёв",
       "sex": "M",
       "born": null,
       "died": null,
@@ -682,7 +682,7 @@
     },
     {
       "id": "h-mikhail-korolev-bro",
-      "name": "Михаил Фёдорович Корolёv",
+      "name": "Михаил Фёдорович Королёв",
       "sex": "M",
       "born": null,
       "died": null,
@@ -725,7 +725,7 @@
     },
     {
       "id": "w-evdokia",
-      "name": "Евдокия Абрамova",
+      "name": "Евдокия Абрамова",
       "sex": "F",
       "born": "1911-01-24",
       "died": "1989-01-25",
@@ -749,7 +749,7 @@
     },
     {
       "id": "pat-nikita-abramov",
-      "name": "Никита Ермолаевич Абрамov",
+      "name": "Никита Ермолаевич Абрамов",
       "sex": "M",
       "born": null,
       "died": null,
@@ -815,7 +815,7 @@
     },
     {
       "id": "pat-ermolay-abramov",
-      "name": "Ермолай Иванович Абрамov",
+      "name": "Ермолай Иванович Абрамов",
       "sex": "M",
       "born": null,
       "died": null,
@@ -837,7 +837,7 @@
     },
     {
       "id": "h-fyodor-abram-uncle",
-      "name": "Фёдор Ермолаевич Абрамov",
+      "name": "Фёдор Ермолаевич Абрамов",
       "sex": "M",
       "born": null,
       "died": null,
@@ -852,11 +852,11 @@
       "sources": [
         "VGD: брак 1877"
       ],
-      "notes": "Дядя Евдokии"
+      "notes": "Дядя Евдокии"
     },
     {
       "id": "h-ivan-abram-uncle",
-      "name": "Иван Ермолаевич Абрамov",
+      "name": "Иван Ермолаевич Абрамов",
       "sex": "M",
       "born": null,
       "died": null,
@@ -920,7 +920,7 @@
     },
     {
       "id": "w-alexandra",
-      "name": "Александра Ковригинa",
+      "name": "Александра Ковригина",
       "sex": "F",
       "born": "1931-01-11",
       "died": "2010-02-07",
@@ -940,7 +940,7 @@
       "sources": [
         "GEDCOM @I500006@"
       ],
-      "notes": "Рожд. Б. Болдинo (GEDCOM); см. kovrigina_dvornikova_tree.md"
+      "notes": "Рожд. Б. Болдино (GEDCOM); см. kovrigina_dvornikova_tree.md"
     },
     {
       "id": "pat-andrey-kovrigin",
@@ -1139,7 +1139,7 @@
     },
     {
       "id": "w-olga",
-      "name": "Ольга Сальниковa",
+      "name": "Ольга Сальникова",
       "sex": "F",
       "born": "1956-09-24",
       "died": null,
@@ -1509,7 +1509,7 @@
     },
     {
       "id": "w-varvara",
-      "name": "Варвара Васильевna",
+      "name": "Варвара Васильевна",
       "sex": "F",
       "born": null,
       "died": null,
@@ -1573,7 +1573,7 @@
     },
     {
       "id": "w-anna-filipovna",
-      "name": "Анна Филипповna",
+      "name": "Анна Филипповна",
       "sex": "F",
       "born": "~1798",
       "died": null,
@@ -1596,7 +1596,7 @@
     },
     {
       "id": "pat-filipp-mikhailovich",
-      "name": "Филипп Михайловich",
+      "name": "Филипп Михайлович",
       "sex": "M",
       "born": null,
       "died": null,
@@ -1639,7 +1639,7 @@
     },
     {
       "id": "w-darya-anisimovna",
-      "name": "Дарья Анисимовna",
+      "name": "Дарья Анисимовна",
       "sex": "F",
       "born": "~1816",
       "died": null,
@@ -1681,7 +1681,7 @@
     },
     {
       "id": "d-ekaterina-aver",
-      "name": "Екатерина Аверьяnovna",
+      "name": "Екатерина Аверьяновна",
       "sex": "F",
       "born": "~1844",
       "died": null,
@@ -1768,7 +1768,7 @@
     },
     {
       "id": "w-arina-iljinichna",
-      "name": "Арина Ильinichna",
+      "name": "Арина Ильинична",
       "sex": "F",
       "born": "~1821",
       "died": null,
