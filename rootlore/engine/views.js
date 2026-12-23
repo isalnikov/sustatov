@@ -15,7 +15,30 @@ import {layoutFan} from './layouts/fan.js';
 import {layoutDescendants} from './layouts/descendants.js';
 import {layoutRegister, renderRegister} from './layouts/register.js';
 import {layoutTimeline, renderTimeline} from './layouts/timeline.js';
+import {layoutPath} from './layouts/path.js';
+import {describe} from './kinship.js';
 import {renderScene} from './render.js';
+
+/**
+ * Раскладка вида «Связь»: путь родства между выбранной парой персон.
+ *
+ * Пары нет — сцена пуста, а подпись сообщает, что родство не найдено.
+ * @param {Object} model модель дерева
+ * @param {string} focusId идентификатор фокуса (не используется)
+ * @param {Object=} options настройки {pair: {a, b}}
+ * @return {Object} {nodes, edges, path, text}
+ */
+function layoutKinship(model, focusId, options) {
+  const pair = options && options.pair ? options.pair : {};
+  const relation = describe(model, pair.a, pair.b);
+  const scene = layoutPath(model, relation.path);
+  return {
+    nodes: scene.nodes,
+    edges: scene.edges,
+    path: relation.path,
+    text: relation.text,
+  };
+}
 
 /**
  * Реестр видов с методами register/get/list.
@@ -54,8 +77,7 @@ export const views = {
   },
 };
 
-// «Родословная» реализована; остальные виды регистрируются
-// заглушками (только название) и наполняются в следующих задачах.
+// Все виды реализованы. Порядок регистрации задаёт порядок вкладок.
 views.register('ancestry', {
   title: 'Родословная',
   layout: layoutAncestry,
@@ -88,4 +110,8 @@ views.register('timeline', {
   layout: (model, focusId, options) => layoutTimeline(model, options),
   render: renderTimeline,
 });
-views.register('kinship', {title: 'Связь'});
+views.register('kinship', {
+  title: 'Связь',
+  layout: layoutKinship,
+  render: renderScene,
+});

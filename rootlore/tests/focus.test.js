@@ -66,6 +66,44 @@ const ID = {
   families: [],
 };
 
+// Наличие предков важнее многодетности: «B» подтверждён и имеет
+// родителя «G», поэтому фокусом станет «B», хотя у безродной «A»
+// потомков больше. Так «Веер» и «Часы» получают осмысленную сцену.
+const ROOTED = {
+  persons: [
+    {id: 'G', name: 'Родоначальник', sex: 'M', birth: '1780',
+      source: 'дело'},
+    {id: 'B', name: 'Боковой', sex: 'M', birth: '1800', source: 'дело',
+      parents: ['G']},
+    {id: 'B1', name: 'Сын', sex: 'M', birth: '1820', source: '',
+      parents: ['B']},
+    {id: 'A', name: 'Безродная', sex: 'F', birth: '1850', source: 'дело'},
+    {id: 'A1', name: 'Первый', sex: 'M', birth: '1870', source: '',
+      parents: ['A']},
+    {id: 'A2', name: 'Второй', sex: 'M', birth: '1871', source: '',
+      parents: ['A']},
+    {id: 'A3', name: 'Третий', sex: 'M', birth: '1872', source: '',
+      parents: ['A']},
+  ],
+  families: [],
+};
+
+// Ни у одной подтверждённой персоны нет предков — прежнее поведение:
+// выбираем самого многодетного.
+const NOROOT = {
+  persons: [
+    {id: 'A', name: 'Анна', sex: 'F', birth: '1850', source: 'дело'},
+    {id: 'A1', name: 'Первый', sex: 'M', birth: '1870', source: '',
+      parents: ['A']},
+    {id: 'A2', name: 'Второй', sex: 'M', birth: '1871', source: '',
+      parents: ['A']},
+    {id: 'B', name: 'Борис', sex: 'M', birth: '1840', source: 'дело'},
+    {id: 'B1', name: 'Сын', sex: 'M', birth: '1865', source: '',
+      parents: ['B']},
+  ],
+  families: [],
+};
+
 // Все персоны — гипотезы: выбирать приходится из них.
 const ALL_HYPOTHESIS = {
   persons: [
@@ -103,6 +141,16 @@ test('фокус: тай-брейк по id (меньший)', () => {
 test('фокус: если подтверждённых нет — лучший из всех', () => {
   const model = normalize(ALL_HYPOTHESIS);
   assert.equal(pickFocus(model), 'P');
+});
+
+test('фокус: предпочитает CONFIRMED с предками', () => {
+  const model = normalize(ROOTED);
+  assert.equal(pickFocus(model), 'B');
+});
+
+test('фокус: без предков у подтверждённых — прежнее поведение', () => {
+  const model = normalize(NOROOT);
+  assert.equal(pickFocus(model), 'A');
 });
 
 test('фокус: пустая модель даёт null', () => {

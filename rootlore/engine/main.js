@@ -267,13 +267,15 @@ function createCamera(canvas, viewport) {
   /**
    * Умещает всю раскладку в холст.
    * @param {Object} bounds границы сцены
+   * @param {number=} limit верхний предел масштаба (по умолчанию MAX)
    * @return {void}
    */
-  function fit(bounds) {
+  function fit(bounds, limit) {
     const rect = canvas.getBoundingClientRect();
     const width = Math.max(bounds.width, 1);
     const height = Math.max(bounds.height, 1);
-    const k = clampScale(Math.min(
+    const cap = typeof limit === 'number' ? limit : MAX_SCALE;
+    const k = clampScale(Math.min(cap,
         (rect.width - FIT_PADDING * 2) / width,
         (rect.height - FIT_PADDING * 2) / height));
     view.k = k;
@@ -415,6 +417,123 @@ function buildFilters(onChange) {
 }
 
 /**
+ * Строит панель вида «Связь»: два поля выбора персон с автодополнением.
+ *
+ * Каждое поле повторяет поведение шапки: до 20 совпадений, выбор мышью
+ * отдаёт идентификатор в `onPick(side, id)`. Подпись родства обновляет
+ * вызывающий код.
+ * @param {Object} model модель дерева
+ * @param {Function} onPick обработчик выбора (side, id)
+ * @return {Object} {bar, label, fill, focusB}
+ */
+function buildKinship(model, onPick) {
+  const bar = el('div', 'kinship');
+  bar.hidden = true;
+
+  /**
+   * Строит одно поле выбора персоны.
+   * @param {string} title заголовок поля
+   * @param {string} side сторона пары ('a' или 'b')
+   * @return {Object} {box, input}
+   */
+  function field(title, side) {
+    const box = el('div', 'kinship-field');
+    box.appendChild(el('span', 'kinship-title', title));
+    const wrap = el('div', 'searchbox kinship-search');
+    const input = el('input', 'search');
+    input.type = 'search';
+    input.placeholder = t('searchPlaceholder');
+    input.setAttribute('aria-label', title);
+    const results = el('ul', 'search-results');
+    results.hidden = true;
+    wrap.appendChild(input);
+    wrap.appendChild(results);
+    box.appendChild(wrap);
+
+    const run = () => {
+      const query = input.value;
+      results.textContent = '';
+      if (!query || query.trim() === '') {
+        results.hidden = true;
+        return;
+      }
+      const ids = find(model, query).slice(0, 20);
+      if (ids.length === 0) {
+        results.appendChild(el('li', 'search-empty', t('searchEmpty')));
+      }
+      for (const id of ids) {
+        const person = model.person(id);
+        const item = el('li', 'search-item');
+        const hit = el('button', 'search-hit', person ? person.name : id);
+        hit.type = 'button';
+        hit.addEventListener('click', () => {
+          input.value = person ? person.name : id;
+          results.hidden = true;
+          onPick(side, id);
+        });
+        item.appendChild(hit);
+        results.appendChild(item);
+      }
+      results.hidden = false;
+    };
+    input.addEventListener('input', run);
+    input.addEventListener('focus', () => {
+      if (input.value.trim() !== '') {
+        run();
+      }
+    });
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        input.value = '';
+        results.hidden = true;
+      }
+    });
+    input.addEventListener('blur', () => {
+      setTimeout(() => {
+        results.hidden = true;
+      }, 150);
+    });
+    return {box: box, input: input};
+  }
+
+  const a = field(t('kinPickA'), 'a');
+  const b = field(t('kinPickB'), 'b');
+  const label = el('p', 'kinship-label', t('kinHint'));
+  bar.appendChild(a.box);
+  bar.appendChild(b.box);
+  bar.appendChild(label);
+
+  return {
+    bar: bar,
+    label: label,
+
+    /**
+     * Записывает персону в поле (без идентификатора — очищает).
+     * @param {string} side сторона пары ('a' или 'b')
+     * @param {?string} id идентификатор персоны
+     * @return {void}
+     */
+    fill(side, id) {
+      const input = side === 'a' ? a.input : b.input;
+      if (!id) {
+        input.value = '';
+        return;
+      }
+      const person = model.person(id);
+      input.value = person ? person.name : id;
+    },
+
+    /**
+     * Переводит фокус во поле «Персона B».
+     * @return {void}
+     */
+    focusB() {
+      b.input.focus();
+    },
+  };
+}
+
+/**
  * Строит полосу вкладок видов.
  * @param {string} activeId активный вид
  * @param {Function} onSelect обработчик выбора вида
@@ -503,7 +622,8 @@ export function boot() {
   const model = normalize(data && Array.isArray(data.persons) ?
     data : {persons: [], families: []});
 
-  const state = {view: 'ancestry', focus: pickFocus(model), allowed: null};
+  const state = {view: 'ancestry', focus: pickFocus(model), allowed: null,
+    pair: {a: null, b: null}};
   const filter = {years: [null, null], status: 'all', aliveOnly: false};
 
   const canvas = el('div', 'canvas');
@@ -512,6 +632,12 @@ export function boot() {
   const camera = createCamera(canvas, viewport);
 
   const panel = el('aside', 'panel');
+
+  const kinship = buildKinship(model, (side, id) => {
+    state.pair[side] = id;
+    draw();
+  });
+  canvas.appendChild(kinship.bar);
 
   const workspace = el('div', 'workspace');
   workspace.appendChild(canvas);
@@ -572,18 +698,29 @@ export function boot() {
     if (!view || !view.layout || !view.render) {
       return;
     }
-    const layout = view.layout(model, state.focus, {});
+    const layout = view.layout(model, state.focus, {pair: state.pair});
     lastBounds = view.render(viewport, layout, TOKENS, {
       onNodeClick: select,
     }, describePerson);
+    const kinshipView = view.id === 'kinship';
+    // Панель «Связь» живёт поверх холста; подпись родства обновляем
+    // только при выбранной паре, иначе показываем подсказку.
+    kinship.bar.hidden = !kinshipView;
+    if (kinshipView) {
+      const pair = state.pair;
+      kinship.label.textContent = pair.a && pair.b ?
+        layout.text || '' : t('kinHint');
+    }
     // Не все виды дают узлы («Роспись» и «Таймлайн» — списки),
-    // поэтому фокус ищем только среди настоящих узлов.
+    // поэтому фокус ищем только среди настоящих узлов. В «Связи»
+    // фокус не важен: умещаем весь путь целиком.
     const nodes = Array.isArray(layout.nodes) ? layout.nodes : [];
-    const focusNode = nodes.find((node) => node.id === state.focus);
+    const focusNode = kinshipView ? null :
+      nodes.find((node) => node.id === state.focus);
     if (focusNode) {
       camera.center(focusNode, 1);
     } else {
-      camera.fit(lastBounds);
+      camera.fit(lastBounds, kinshipView ? 1 : undefined);
     }
     camera.paint();
     paintDim();
@@ -624,8 +761,22 @@ export function boot() {
    */
   function select(id) {
     state.focus = id;
-    openPanel(panel, model, id, {onFocus: select, onLink: () => {}});
+    openPanel(panel, model, id, {onFocus: select, onLink: linkFrom});
     draw();
+  }
+
+  /**
+   * Открывает «Связь»: выбранная персона становится A, предлагается B.
+   * @param {string} id идентификатор персоны
+   * @return {void}
+   */
+  function linkFrom(id) {
+    state.pair.a = id;
+    state.pair.b = null;
+    kinship.fill('a', id);
+    kinship.fill('b', null);
+    activate('kinship');
+    kinship.focusB();
   }
 
   /**
@@ -698,7 +849,7 @@ export function boot() {
     onFit: () => camera.fit(lastBounds),
   }));
 
-  openPanel(panel, model, null, {onFocus: select, onLink: () => {}});
+  openPanel(panel, model, null, {onFocus: select, onLink: linkFrom});
 
   // Первая отрисовка — после того, как холст получит размеры.
   requestAnimationFrame(draw);

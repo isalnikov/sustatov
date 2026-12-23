@@ -45,7 +45,11 @@ export const ru = {
   empty: '—',
   focus: 'В фокус',
   link: 'Связь с…',
-  linkHint: 'Будет доступно в следующей задаче',
+  linkHint: 'Показать родство с другой персоной',
+
+  kinPickA: 'Персона A',
+  kinPickB: 'Персона B',
+  kinHint: 'Выберите две персоны, чтобы увидеть родство',
 
   legendConfirmed: 'CONFIRMED — есть источник',
   legendHypothesis: 'HYPOTHESIS — требует проверки',

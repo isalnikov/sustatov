@@ -528,6 +528,58 @@ body {
   border-color: var(--line);
   color: var(--line);
 }
+
+.kinship {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  z-index: 15;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 14px;
+  max-width: calc(100% - 24px);
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transform: translateX(-50%);
+}
+
+.kinship[hidden] {
+  display: none;
+}
+
+.kinship-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kinship-title {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.kinship-search {
+  position: relative;
+  flex: none;
+  width: 220px;
+  max-width: 220px;
+}
+
+.kinship-search .search {
+  width: 100%;
+}
+
+.kinship-label {
+  flex: 1 0 100%;
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 16px;
+  color: var(--accent);
+}
 </style>
 </head>
 <body>
@@ -837,9 +889,11 @@ function parseDate(raw) {
  * Выбор фокус-персоны по умолчанию для «Корнеслов».
  *
  * Фокусом становится самая «плодовитая» подтверждённая персона —
- * у неё больше всех потомков. Гипотезы (без источника) не выбираются,
- * пока есть хоть одна подтверждённая персона; если подтверждённых
- * нет вовсе, выбор идёт среди всех (чтобы холст не оставался пустым).
+ * у неё больше всех потомков. Предпочтение отдаётся персонам с
+ * предками: у корня рода «Веер» и «Часы» выродились бы в одну карточку.
+ * Гипотезы (без источника) не выбираются, пока есть хоть одна
+ * подтверждённая персона; если подтверждённых нет вовсе, выбор идёт
+ * среди всех (чтобы холст не оставался пустым).
  * Тай-брейки: сначала год рождения (старший), затем — меньший id.
  * Обход потомков защищён множеством посещённых и не зацикливается.
  * @module engine/focus
@@ -869,6 +923,12 @@ function descendantsCount(model, id) {
 /**
  * Выбирает фокус по умолчанию: самого многодетного среди CONFIRMED.
  *
+ * Предпочтение отдаётся подтверждённым персонам, у которых есть хотя бы
+ * один родитель: тогда «Веер» и «Часы» показывают осмысленную сцену, а
+ * не одинокую карточку корня. Если таких нет, берутся все
+ * подтверждённые, а при их отсутствии — вообще все персоны (чтобы холст
+ * не оставался пустым).
+ *
  * При равенстве числа потомков берётся старшая по году рождения
  * (неизвестный год — бесконечность, то есть худший вариант), затем —
  * меньший идентификатор. Функция детерминирована и необратимо не
@@ -886,7 +946,14 @@ function pickFocus(model) {
     return null;
   }
   const confirmed = all.filter((person) => person.status === 'CONFIRMED');
-  const pool = confirmed.length > 0 ? confirmed : all;
+  const rooted = confirmed.filter((person) =>
+    model.parents(person.id).length > 0);
+  let pool = all;
+  if (rooted.length > 0) {
+    pool = rooted;
+  } else if (confirmed.length > 0) {
+    pool = confirmed;
+  }
   let best = null;
   let bestSize = -1;
   let bestYear = 0;
@@ -1283,6 +1350,285 @@ function validateGedcom(parsed) {
   }
   return {ok: errors.length === 0, errors: errors, warnings: warnings};
 }
+// --- kinship.js ---
+'use strict';
+
+/**
+ * Родство двух персон «Корнеслов».
+ *
+ * `findPath` ищет кратчайший путь по графу родства (родители, дети,
+ * супруги) обходом в ширину; обход защищён множеством посещённых и не
+ * зацикливается. Соседи перебираются в отсортированном порядке, поэтому
+ * при нескольких путях одной длины выбор детерминирован. `describe`
+ * дополняет путь текстовой степенью родства: прямые (отец/мать,
+ * сын/дочь), сиблинги, двоюродные и т. п.; для сложных случаев —
+ * «родственник (N шагов)», для связи только через брак — «свойственник».
+ * @module engine/kinship
+ */
+
+/**
+ * Сравнивает идентификаторы по возрастанию (для детерминизма).
+ * @param {string} a первый идентификатор
+ * @param {string} b второй идентификатор
+ * @return {number} результат сравнения
+ */
+function kinCompareId(a, b) {
+  if (a < b) {
+    return -1;
+  }
+  if (a > b) {
+    return 1;
+  }
+  return 0;
+}
+
+/**
+ * Собирает соседей персоны по родству: родители, дети, супруги.
+ *
+ * Повторы убираются, результат отсортирован — так при нескольких
+ * путях одной длины обход всегда выбирает один и тот же.
+ * @param {Object} model модель дерева
+ * @param {string} id идентификатор персоны
+ * @return {Array<string>} идентификаторы соседей
+ */
+function kinNeighbors(model, id) {
+  const ids = model.parents(id).concat(model.children(id),
+      model.spouses(id));
+  const unique = Array.from(new Set(ids));
+  unique.sort(kinCompareId);
+  return unique;
+}
+
+/**
+ * Восстанавливает путь по карте предшественников (от цели к началу).
+ * @param {Map<string, ?string>} prev карта «узел → предыдущий узел»
+ * @param {string} goal идентификатор конца пути
+ * @return {Array<string>} путь от начала к цели
+ */
+function kinTrace(prev, goal) {
+  const path = [];
+  let cursor = goal;
+  while (cursor !== null && cursor !== undefined) {
+    path.push(cursor);
+    cursor = prev.get(cursor);
+  }
+  path.reverse();
+  return path;
+}
+
+/**
+ * Определяет вид шага пути (вверх к родителю, вниз к ребёнку, брак).
+ * @param {Object} model модель дерева
+ * @param {string} from идентификатор начала шага
+ * @param {string} to идентификатор конца шага
+ * @return {string} 'up' | 'down' | 'spouse' | 'unknown'
+ */
+function kinStepKind(model, from, to) {
+  if (model.parents(from).indexOf(to) !== -1) {
+    return 'up';
+  }
+  if (model.children(from).indexOf(to) !== -1) {
+    return 'down';
+  }
+  if (model.spouses(from).indexOf(to) !== -1) {
+    return 'spouse';
+  }
+  return 'unknown';
+}
+
+/**
+ * Проверяет, что персона — женщина (для женских форм родства).
+ * @param {Object} model модель дерева
+ * @param {string} id идентификатор персоны
+ * @return {boolean} true для пола «F»
+ */
+function kinFemale(model, id) {
+  const person = model.person(id);
+  return Boolean(person) && person.sex === 'F';
+}
+
+/**
+ * Строит название предка по числу шагов вверх.
+ * @param {number} gen число шагов вверх (1 — отец/мать)
+ * @param {boolean} female пол описанной персоны
+ * @return {string} русская степень родства
+ */
+function kinAncestor(gen, female) {
+  if (gen === 1) {
+    return female ? 'мать' : 'отец';
+  }
+  return 'пра'.repeat(gen - 2) + (female ? 'бабушка' : 'дед');
+}
+
+/**
+ * Строит название потомка по числу шагов вниз.
+ * @param {number} gen число шагов вниз (1 — сын/дочь)
+ * @param {boolean} female пол описанной персоны
+ * @return {string} русская степень родства
+ */
+function kinDescendant(gen, female) {
+  if (gen === 1) {
+    return female ? 'дочь' : 'сын';
+  }
+  return 'пра'.repeat(gen - 2) + (female ? 'внучка' : 'внук');
+}
+
+/** Основы «юродных» степеней: индекс 0 — двоюродный, 1 — троюродный. */
+const KIN_COUSIN = [
+  'двоюродн', 'троюродн', 'четвероюродн', 'пятиюродн', 'шестиюродн',
+  'семиюродн', 'восьмиюродн', 'девятиюродн', 'десятиюродн',
+];
+
+/**
+ * Строит название двоюродного родственника по степени родства.
+ * @param {number} degree степень (1 — двоюродный, 2 — троюродный)
+ * @param {boolean} female пол описанной персоны
+ * @return {string} русская степень родства
+ */
+function kinCousin(degree, female) {
+  const stem = degree >= 1 && degree <= KIN_COUSIN.length ?
+    KIN_COUSIN[degree - 1] : null;
+  if (!stem) {
+    return 'дальний ' + (female ? 'родственница' : 'родственник');
+  }
+  return stem + (female ? 'ая сестра' : 'ый брат');
+}
+
+/**
+ * Строит словесную степень родства по числу шагов вверх и вниз.
+ *
+ * Каноническая кровная связь читается как «вверх `up` раз, затем вниз
+ * `down` раз». Случаи, не сводимые к простой формуле, отдают
+ * обобщённую подпись с числом шагов, чтобы формулировка оставалась
+ * стабильной и понятной.
+ * @param {number} up число шагов к родителям
+ * @param {number} down число шагов к детям
+ * @param {boolean} female пол описанной персоны
+ * @param {number} steps общее число шагов пути
+ * @return {string} русская степень родства
+ */
+function kinBloodText(up, down, female, steps) {
+  if (up === 0 && down === 0) {
+    return 'та же персона';
+  }
+  if (up === 0) {
+    return kinDescendant(down, female);
+  }
+  if (down === 0) {
+    return kinAncestor(up, female);
+  }
+  if (up === 1 && down === 1) {
+    return female ? 'сестра' : 'брат';
+  }
+  if (up === 1 && down === 2) {
+    return female ? 'племянница' : 'племянник';
+  }
+  if (up === 2 && down === 1) {
+    return female ? 'тётя' : 'дядя';
+  }
+  if (up >= 2 && up === down) {
+    return kinCousin(up - 1, female);
+  }
+  return 'родственник (' + steps + ' шагов)';
+}
+
+/**
+ * Строит текстовую степень родства для готового пути.
+ * @param {Object} model модель дерева
+ * @param {Array<string>} path путь идентификаторов от A к B
+ * @return {string} русская подпись родства
+ */
+function kinText(model, path) {
+  if (!Array.isArray(path) || path.length === 0) {
+    return 'родство не найдено';
+  }
+  if (path.length === 1) {
+    return 'та же персона';
+  }
+  let up = 0;
+  let down = 0;
+  let spouse = 0;
+  for (let i = 1; i < path.length; i += 1) {
+    const kind = kinStepKind(model, path[i - 1], path[i]);
+    if (kind === 'up') {
+      up += 1;
+    } else if (kind === 'down') {
+      down += 1;
+    } else if (kind === 'spouse') {
+      spouse += 1;
+    }
+  }
+  const steps = path.length - 1;
+  const target = path[path.length - 1];
+  const female = kinFemale(model, target);
+  if (spouse === steps) {
+    return 'свойственник';
+  }
+  if (spouse > 0) {
+    return 'родственник (' + steps + ' шагов)';
+  }
+  return kinBloodText(up, down, female, steps);
+}
+
+/**
+ * Ищет кратчайший путь родства между двумя персонами (BFS).
+ *
+ * Обход идёт по родителям, детям и супругам. Множество посещённых не
+ * даёт зациклиться, отсортированные соседи обеспечивают
+ * детерминированный выбор при равной длине путей.
+ * @param {Object} model модель дерева (см. engine/model.js)
+ * @param {string} aId идентификатор первой персоны
+ * @param {string} bId идентификатор второй персоны
+ * @return {Array<string>} путь от A к B или пустой массив
+ */
+function findPath(model, aId, bId) {
+  if (!model || typeof model.person !== 'function') {
+    return [];
+  }
+  const start = model.person(aId);
+  const goal = model.person(bId);
+  if (!start || !goal) {
+    return [];
+  }
+  if (start.id === goal.id) {
+    return [start.id];
+  }
+  const prev = new Map();
+  prev.set(start.id, null);
+  const queue = [start.id];
+  let head = 0;
+  while (head < queue.length) {
+    const current = queue[head];
+    head += 1;
+    for (const next of kinNeighbors(model, current)) {
+      if (prev.has(next)) {
+        continue;
+      }
+      prev.set(next, current);
+      if (next === goal.id) {
+        return kinTrace(prev, goal.id);
+      }
+      queue.push(next);
+    }
+  }
+  return [];
+}
+
+/**
+ * Описывает родство двух персон: путь и текстовую степень.
+ *
+ * Текст описывает вторую персону (B) относительно первой (A): для
+ * «отец → сын» получится «сын». Если пути нет, возвращается пустой
+ * путь и подпись «родство не найдено».
+ * @param {Object} model модель дерева (см. engine/model.js)
+ * @param {string} aId идентификатор первой персоны
+ * @param {string} bId идентификатор второй персоны
+ * @return {Object} {path: Array<string>, text: string}
+ */
+function describe(model, aId, bId) {
+  const path = findPath(model, aId, bId);
+  return {path: path, text: kinText(model, path)};
+}
 // --- labels.js ---
 'use strict';
 
@@ -1331,7 +1677,11 @@ const ru = {
   empty: '—',
   focus: 'В фокус',
   link: 'Связь с…',
-  linkHint: 'Будет доступно в следующей задаче',
+  linkHint: 'Показать родство с другой персоной',
+
+  kinPickA: 'Персона A',
+  kinPickB: 'Персона B',
+  kinHint: 'Выберите две персоны, чтобы увидеть родство',
 
   legendConfirmed: 'CONFIRMED — есть источник',
   legendHypothesis: 'HYPOTHESIS — требует проверки',
@@ -1620,13 +1970,15 @@ function createCamera(canvas, viewport) {
   /**
    * Умещает всю раскладку в холст.
    * @param {Object} bounds границы сцены
+   * @param {number=} limit верхний предел масштаба (по умолчанию MAX)
    * @return {void}
    */
-  function fit(bounds) {
+  function fit(bounds, limit) {
     const rect = canvas.getBoundingClientRect();
     const width = Math.max(bounds.width, 1);
     const height = Math.max(bounds.height, 1);
-    const k = clampScale(Math.min(
+    const cap = typeof limit === 'number' ? limit : MAX_SCALE;
+    const k = clampScale(Math.min(cap,
         (rect.width - FIT_PADDING * 2) / width,
         (rect.height - FIT_PADDING * 2) / height));
     view.k = k;
@@ -1768,6 +2120,123 @@ function buildFilters(onChange) {
 }
 
 /**
+ * Строит панель вида «Связь»: два поля выбора персон с автодополнением.
+ *
+ * Каждое поле повторяет поведение шапки: до 20 совпадений, выбор мышью
+ * отдаёт идентификатор в `onPick(side, id)`. Подпись родства обновляет
+ * вызывающий код.
+ * @param {Object} model модель дерева
+ * @param {Function} onPick обработчик выбора (side, id)
+ * @return {Object} {bar, label, fill, focusB}
+ */
+function buildKinship(model, onPick) {
+  const bar = el('div', 'kinship');
+  bar.hidden = true;
+
+  /**
+   * Строит одно поле выбора персоны.
+   * @param {string} title заголовок поля
+   * @param {string} side сторона пары ('a' или 'b')
+   * @return {Object} {box, input}
+   */
+  function field(title, side) {
+    const box = el('div', 'kinship-field');
+    box.appendChild(el('span', 'kinship-title', title));
+    const wrap = el('div', 'searchbox kinship-search');
+    const input = el('input', 'search');
+    input.type = 'search';
+    input.placeholder = t('searchPlaceholder');
+    input.setAttribute('aria-label', title);
+    const results = el('ul', 'search-results');
+    results.hidden = true;
+    wrap.appendChild(input);
+    wrap.appendChild(results);
+    box.appendChild(wrap);
+
+    const run = () => {
+      const query = input.value;
+      results.textContent = '';
+      if (!query || query.trim() === '') {
+        results.hidden = true;
+        return;
+      }
+      const ids = find(model, query).slice(0, 20);
+      if (ids.length === 0) {
+        results.appendChild(el('li', 'search-empty', t('searchEmpty')));
+      }
+      for (const id of ids) {
+        const person = model.person(id);
+        const item = el('li', 'search-item');
+        const hit = el('button', 'search-hit', person ? person.name : id);
+        hit.type = 'button';
+        hit.addEventListener('click', () => {
+          input.value = person ? person.name : id;
+          results.hidden = true;
+          onPick(side, id);
+        });
+        item.appendChild(hit);
+        results.appendChild(item);
+      }
+      results.hidden = false;
+    };
+    input.addEventListener('input', run);
+    input.addEventListener('focus', () => {
+      if (input.value.trim() !== '') {
+        run();
+      }
+    });
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        input.value = '';
+        results.hidden = true;
+      }
+    });
+    input.addEventListener('blur', () => {
+      setTimeout(() => {
+        results.hidden = true;
+      }, 150);
+    });
+    return {box: box, input: input};
+  }
+
+  const a = field(t('kinPickA'), 'a');
+  const b = field(t('kinPickB'), 'b');
+  const label = el('p', 'kinship-label', t('kinHint'));
+  bar.appendChild(a.box);
+  bar.appendChild(b.box);
+  bar.appendChild(label);
+
+  return {
+    bar: bar,
+    label: label,
+
+    /**
+     * Записывает персону в поле (без идентификатора — очищает).
+     * @param {string} side сторона пары ('a' или 'b')
+     * @param {?string} id идентификатор персоны
+     * @return {void}
+     */
+    fill(side, id) {
+      const input = side === 'a' ? a.input : b.input;
+      if (!id) {
+        input.value = '';
+        return;
+      }
+      const person = model.person(id);
+      input.value = person ? person.name : id;
+    },
+
+    /**
+     * Переводит фокус во поле «Персона B».
+     * @return {void}
+     */
+    focusB() {
+      b.input.focus();
+    },
+  };
+}
+
+/**
  * Строит полосу вкладок видов.
  * @param {string} activeId активный вид
  * @param {Function} onSelect обработчик выбора вида
@@ -1856,7 +2325,8 @@ function boot() {
   const model = normalize(data && Array.isArray(data.persons) ?
     data : {persons: [], families: []});
 
-  const state = {view: 'ancestry', focus: pickFocus(model), allowed: null};
+  const state = {view: 'ancestry', focus: pickFocus(model), allowed: null,
+    pair: {a: null, b: null}};
   const filter = {years: [null, null], status: 'all', aliveOnly: false};
 
   const canvas = el('div', 'canvas');
@@ -1865,6 +2335,12 @@ function boot() {
   const camera = createCamera(canvas, viewport);
 
   const panel = el('aside', 'panel');
+
+  const kinship = buildKinship(model, (side, id) => {
+    state.pair[side] = id;
+    draw();
+  });
+  canvas.appendChild(kinship.bar);
 
   const workspace = el('div', 'workspace');
   workspace.appendChild(canvas);
@@ -1925,18 +2401,29 @@ function boot() {
     if (!view || !view.layout || !view.render) {
       return;
     }
-    const layout = view.layout(model, state.focus, {});
+    const layout = view.layout(model, state.focus, {pair: state.pair});
     lastBounds = view.render(viewport, layout, TOKENS, {
       onNodeClick: select,
     }, describePerson);
+    const kinshipView = view.id === 'kinship';
+    // Панель «Связь» живёт поверх холста; подпись родства обновляем
+    // только при выбранной паре, иначе показываем подсказку.
+    kinship.bar.hidden = !kinshipView;
+    if (kinshipView) {
+      const pair = state.pair;
+      kinship.label.textContent = pair.a && pair.b ?
+        layout.text || '' : t('kinHint');
+    }
     // Не все виды дают узлы («Роспись» и «Таймлайн» — списки),
-    // поэтому фокус ищем только среди настоящих узлов.
+    // поэтому фокус ищем только среди настоящих узлов. В «Связи»
+    // фокус не важен: умещаем весь путь целиком.
     const nodes = Array.isArray(layout.nodes) ? layout.nodes : [];
-    const focusNode = nodes.find((node) => node.id === state.focus);
+    const focusNode = kinshipView ? null :
+      nodes.find((node) => node.id === state.focus);
     if (focusNode) {
       camera.center(focusNode, 1);
     } else {
-      camera.fit(lastBounds);
+      camera.fit(lastBounds, kinshipView ? 1 : undefined);
     }
     camera.paint();
     paintDim();
@@ -1977,8 +2464,22 @@ function boot() {
    */
   function select(id) {
     state.focus = id;
-    openPanel(panel, model, id, {onFocus: select, onLink: () => {}});
+    openPanel(panel, model, id, {onFocus: select, onLink: linkFrom});
     draw();
+  }
+
+  /**
+   * Открывает «Связь»: выбранная персона становится A, предлагается B.
+   * @param {string} id идентификатор персоны
+   * @return {void}
+   */
+  function linkFrom(id) {
+    state.pair.a = id;
+    state.pair.b = null;
+    kinship.fill('a', id);
+    kinship.fill('b', null);
+    activate('kinship');
+    kinship.focusB();
   }
 
   /**
@@ -2051,7 +2552,7 @@ function boot() {
     onFit: () => camera.fit(lastBounds),
   }));
 
-  openPanel(panel, model, null, {onFocus: select, onLink: () => {}});
+  openPanel(panel, model, null, {onFocus: select, onLink: linkFrom});
 
   // Первая отрисовка — после того, как холст получит размеры.
   requestAnimationFrame(draw);
@@ -2264,7 +2765,7 @@ function createModel(persons, families) {
  * `openPanel` перерисовывает переданный контейнер содержимым карточки:
  * имя, годы, бейдж статуса, примечание, источник и родство (родители,
  * супруги, дети — кликабельные ссылки). Кнопка «в фокус» вызывает
- * `onFocus`, кнопка «связь с…» пока неактивна (заглушка до Task 7).
+ * `onFocus`, кнопка «связь с…» — `onLink`.
  * @module engine/panel
  */
 
@@ -2367,12 +2868,13 @@ function relatives(title, ids, model, onFocus) {
 }
 
 /**
- * Строит блок кнопок карточки: «в фокус» и неактивная «связь с…».
+ * Строит блок кнопок карточки: «в фокус» и «связь с…».
  * @param {string} id идентификатор персоны
  * @param {Function=} onFocus обработчик перехода к персоне
+ * @param {Function=} onLink обработчик выбора персоны как A в «Связи»
  * @return {Element} элемент .panel-actions
  */
-function actions(id, onFocus) {
+function actions(id, onFocus, onLink) {
   const box = make('div', 'panel-actions');
   const focus = make('button', 'button is-active', t('focus'));
   focus.type = 'button';
@@ -2383,8 +2885,12 @@ function actions(id, onFocus) {
   });
   const link = make('button', 'button', t('link'));
   link.type = 'button';
-  link.disabled = true;
   link.title = t('linkHint');
+  link.addEventListener('click', () => {
+    if (typeof onLink === 'function') {
+      onLink(id);
+    }
+  });
   box.appendChild(focus);
   box.appendChild(link);
   return box;
@@ -2428,7 +2934,7 @@ function openPanel(el, model, id, handlers) {
       hooks.onFocus));
   el.appendChild(relatives(t('children'), model.children(person.id), model,
       hooks.onFocus));
-  el.appendChild(actions(person.id, hooks.onFocus));
+  el.appendChild(actions(person.id, hooks.onFocus, hooks.onLink));
 }
 // --- render.js ---
 'use strict';
@@ -3312,6 +3818,58 @@ body {
   border-color: var(--line);
   color: var(--line);
 }
+
+.kinship {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  z-index: 15;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 14px;
+  max-width: calc(100% - 24px);
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transform: translateX(-50%);
+}
+
+.kinship[hidden] {
+  display: none;
+}
+
+.kinship-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kinship-title {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.kinship-search {
+  position: relative;
+  flex: none;
+  width: 220px;
+  max-width: 220px;
+}
+
+.kinship-search .search {
+  width: 100%;
+}
+
+.kinship-label {
+  flex: 1 0 100%;
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 16px;
+  color: var(--accent);
+}
 `;
 // --- views.js ---
 'use strict';
@@ -3330,6 +3888,29 @@ body {
 
 
 
+
+
+
+/**
+ * Раскладка вида «Связь»: путь родства между выбранной парой персон.
+ *
+ * Пары нет — сцена пуста, а подпись сообщает, что родство не найдено.
+ * @param {Object} model модель дерева
+ * @param {string} focusId идентификатор фокуса (не используется)
+ * @param {Object=} options настройки {pair: {a, b}}
+ * @return {Object} {nodes, edges, path, text}
+ */
+function layoutKinship(model, focusId, options) {
+  const pair = options && options.pair ? options.pair : {};
+  const relation = describe(model, pair.a, pair.b);
+  const scene = layoutPath(model, relation.path);
+  return {
+    nodes: scene.nodes,
+    edges: scene.edges,
+    path: relation.path,
+    text: relation.text,
+  };
+}
 
 /**
  * Реестр видов с методами register/get/list.
@@ -3368,8 +3949,7 @@ const views = {
   },
 };
 
-// «Родословная» реализована; остальные виды регистрируются
-// заглушками (только название) и наполняются в следующих задачах.
+// Все виды реализованы. Порядок регистрации задаёт порядок вкладок.
 views.register('ancestry', {
   title: 'Родословная',
   layout: layoutAncestry,
@@ -3402,7 +3982,11 @@ views.register('timeline', {
   layout: (model, focusId, options) => layoutTimeline(model, options),
   render: renderTimeline,
 });
-views.register('kinship', {title: 'Связь'});
+views.register('kinship', {
+  title: 'Связь',
+  layout: layoutKinship,
+  render: renderScene,
+});
 // --- ancestry.js ---
 'use strict';
 
@@ -4476,6 +5060,77 @@ function layoutHourglass(model, focusId, options) {
   nodes.sort((a, b) => a.depth - b.depth || a.x - b.x ||
     hgCompareId(a.id, b.id));
   return {nodes: nodes, edges: hgEdges(model, places)};
+}
+// --- path.js ---
+'use strict';
+
+/**
+ * Раскладка «пути родства» для вида «Связь».
+ *
+ * Выстраивает персон пути цепочкой: кровный шаг идёт вниз (к родителю
+ * или ребёнку), супружеский — вбок, на ту же «полосу». Соседние узлы
+ * соединяются связью `{from, to, kind}`: `spouse` — брак, иначе
+ * родительская связь. Форма узла совпадает с другими раскладками
+ * (`{id, x, y, w, h, depth}`), поэтому путь рисуется общим `renderScene`.
+ * Функция чистая: ни DOM, ни `window`.
+ * @module engine/layouts/path
+ */
+
+/** Ширина карточки персоны, px. */
+const PATH_CARD_WIDTH = 176;
+/** Высота карточки персоны, px. */
+const PATH_CARD_HEIGHT = 72;
+/** Вертикальный шаг кровного звена, px (больше высоты карточки). */
+const PATH_ROW = 150;
+/** Горизонтальный шаг супружеского звена, px. */
+const PATH_COLUMN = 210;
+
+/**
+ * Проверяет, что шаг пути — супружество.
+ * @param {Object} model модель дерева
+ * @param {string} from идентификатор начала шага
+ * @param {string} to идентификатор конца шага
+ * @return {boolean} true для супругов
+ */
+function pathSpouse(model, from, to) {
+  if (!model || typeof model.spouses !== 'function') {
+    return false;
+  }
+  return model.spouses(from).indexOf(to) !== -1;
+}
+
+/**
+ * Раскладывает путь родства цепочкой узлов и связей.
+ *
+ * Пустой путь даёт пустую сцену. Узлы идут в порядке пути, `depth`
+ * растёт от начала к концу.
+ * @param {Object} model модель дерева (см. engine/model.js)
+ * @param {Array<string>} path путь идентификаторов от A к B
+ * @return {Object} {nodes, edges} — координаты узлов и связи
+ */
+function layoutPath(model, path) {
+  const nodes = [];
+  const edges = [];
+  if (!Array.isArray(path) || path.length === 0) {
+    return {nodes: nodes, edges: edges};
+  }
+  let x = 0;
+  let y = 0;
+  nodes.push({id: path[0], x: x, y: y, w: PATH_CARD_WIDTH,
+    h: PATH_CARD_HEIGHT, depth: 0});
+  for (let i = 1; i < path.length; i += 1) {
+    const spouse = pathSpouse(model, path[i - 1], path[i]);
+    if (spouse) {
+      x += PATH_COLUMN;
+    } else {
+      y += PATH_ROW;
+    }
+    nodes.push({id: path[i], x: x, y: y, w: PATH_CARD_WIDTH,
+      h: PATH_CARD_HEIGHT, depth: i});
+    edges.push({from: path[i - 1], to: path[i],
+      kind: spouse ? 'spouse' : 'parent'});
+  }
+  return {nodes: nodes, edges: edges};
 }
 // --- register.js ---
 'use strict';

@@ -557,4 +557,56 @@ body {
   border-color: var(--line);
   color: var(--line);
 }
+
+.kinship {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  z-index: 15;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 14px;
+  max-width: calc(100% - 24px);
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transform: translateX(-50%);
+}
+
+.kinship[hidden] {
+  display: none;
+}
+
+.kinship-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kinship-title {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.kinship-search {
+  position: relative;
+  flex: none;
+  width: 220px;
+  max-width: 220px;
+}
+
+.kinship-search .search {
+  width: 100%;
+}
+
+.kinship-label {
+  flex: 1 0 100%;
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 16px;
+  color: var(--accent);
+}
 `;

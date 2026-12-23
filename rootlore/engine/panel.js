@@ -6,7 +6,7 @@
  * `openPanel` перерисовывает переданный контейнер содержимым карточки:
  * имя, годы, бейдж статуса, примечание, источник и родство (родители,
  * супруги, дети — кликабельные ссылки). Кнопка «в фокус» вызывает
- * `onFocus`, кнопка «связь с…» пока неактивна (заглушка до Task 7).
+ * `onFocus`, кнопка «связь с…» — `onLink`.
  * @module engine/panel
  */
 
@@ -111,12 +111,13 @@ function relatives(title, ids, model, onFocus) {
 }
 
 /**
- * Строит блок кнопок карточки: «в фокус» и неактивная «связь с…».
+ * Строит блок кнопок карточки: «в фокус» и «связь с…».
  * @param {string} id идентификатор персоны
  * @param {Function=} onFocus обработчик перехода к персоне
+ * @param {Function=} onLink обработчик выбора персоны как A в «Связи»
  * @return {Element} элемент .panel-actions
  */
-function actions(id, onFocus) {
+function actions(id, onFocus, onLink) {
   const box = make('div', 'panel-actions');
   const focus = make('button', 'button is-active', t('focus'));
   focus.type = 'button';
@@ -127,8 +128,12 @@ function actions(id, onFocus) {
   });
   const link = make('button', 'button', t('link'));
   link.type = 'button';
-  link.disabled = true;
   link.title = t('linkHint');
+  link.addEventListener('click', () => {
+    if (typeof onLink === 'function') {
+      onLink(id);
+    }
+  });
   box.appendChild(focus);
   box.appendChild(link);
   return box;
@@ -172,5 +177,5 @@ export function openPanel(el, model, id, handlers) {
       hooks.onFocus));
   el.appendChild(relatives(t('children'), model.children(person.id), model,
       hooks.onFocus));
-  el.appendChild(actions(person.id, hooks.onFocus));
+  el.appendChild(actions(person.id, hooks.onFocus, hooks.onLink));
 }
