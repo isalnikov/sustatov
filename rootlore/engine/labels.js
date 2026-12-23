@@ -19,6 +19,7 @@ export const ru = {
   searchEmpty: 'Ничего не найдено',
   openGedcom: 'Открыть GEDCOM',
   publicMode: 'Публичный режим',
+  publicModeHint: 'Скрыть данные живых персон',
   theme: 'Тема',
 
   filters: 'Фильтры',
@@ -35,6 +36,7 @@ export const ru = {
   panelTitle: 'Персона',
   panelHint: 'Выберите персону на холсте, чтобы увидеть карточку.',
   datesUnknown: 'даты неизвестны',
+  aliveHidden: 'жив (данные скрыты)',
   badgeConfirmed: '✅ подтверждено',
   badgeHypothesis: '❓ гипотеза',
   note: 'Примечание',

@@ -32,10 +32,16 @@ function make(tag, className, text) {
 
 /**
  * Собирает строку годов жизни персоны.
+ *
+ * У живых персон в публичном режиме годы скрыты — вместо них подпись
+ * «жив (данные скрыты)».
  * @param {Object} person персона модели
- * @return {string} годы жизни или подпись «даты неизвестны»
+ * @return {string} годы жизни или подпись
  */
 function years(person) {
+  if (person.masked) {
+    return t('aliveHidden');
+  }
   const birth = person.birth && person.birth.y ? person.birth.y : '';
   const death = person.death && person.death.y ? person.death.y : '';
   if (birth && death) {
@@ -165,10 +171,11 @@ export function openPanel(el, model, id, handlers) {
   el.appendChild(make('h2', 'panel-title', person.name || person.id));
   el.appendChild(make('p', 'panel-sub', years(person)));
   el.appendChild(badge(person));
-  if (person.note) {
+  // В публичном режиме примечания и источники живых персон скрываем.
+  if (person.note && !person.masked) {
     el.appendChild(section(t('note'), person.note));
   }
-  if (person.source) {
+  if (person.source && !person.masked) {
     el.appendChild(section(t('source'), person.source));
   }
   el.appendChild(relatives(t('parents'), model.parents(person.id), model,

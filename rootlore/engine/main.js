@@ -16,6 +16,7 @@ import {views} from './views.js';
 import {openPanel} from './panel.js';
 import {filterPersons, find} from './search.js';
 import {pickFocus} from './focus.js';
+import {applyPrivacy} from './privacy.js';
 import {t} from './labels.js';
 
 /** Минимальный масштаб сцены (позволяет уместить очень большое дерево). */
@@ -308,8 +309,8 @@ function createCamera(canvas, viewport) {
 }
 
 /**
- * Строит шапку с логотипом, поиском и кнопками-заглушками.
- * @return {Object} {bar, search, results} — элементы шапки
+ * Строит шапку с логотипом, поиском и кнопками.
+ * @return {Object} {bar, search, results, publicMode} — элементы шапки
  */
 function buildToolbar() {
   const bar = el('header', 'toolbar');
@@ -331,13 +332,17 @@ function buildToolbar() {
   gedcom.type = 'button';
   const publicMode = el('button', 'button', t('publicMode'));
   publicMode.type = 'button';
+  publicMode.title = t('publicModeHint');
+  publicMode.setAttribute('aria-label', t('publicModeHint'));
+  publicMode.setAttribute('aria-pressed', 'false');
   const theme = el('button', 'button', t('theme'));
   theme.type = 'button';
   actions.appendChild(gedcom);
   actions.appendChild(publicMode);
   actions.appendChild(theme);
   bar.appendChild(actions);
-  return {bar: bar, search: search, results: results};
+  return {bar: bar, search: search, results: results,
+    publicMode: publicMode};
 }
 
 /**
@@ -421,12 +426,13 @@ function buildFilters(onChange) {
  *
  * Каждое поле повторяет поведение шапки: до 20 совпадений, выбор мышью
  * отдаёт идентификатор в `onPick(side, id)`. Подпись родства обновляет
- * вызывающий код.
- * @param {Object} model модель дерева
+ * вызывающий код. Модель запрашивается через `getModel`, чтобы смена
+ * публичного режима подхватывалась без пересборки панели.
+ * @param {Function} getModel функция, отдающая текущую модель
  * @param {Function} onPick обработчик выбора (side, id)
  * @return {Object} {bar, label, fill, focusB}
  */
-function buildKinship(model, onPick) {
+function buildKinship(getModel, onPick) {
   const bar = el('div', 'kinship');
   bar.hidden = true;
 
@@ -457,12 +463,12 @@ function buildKinship(model, onPick) {
         results.hidden = true;
         return;
       }
-      const ids = find(model, query).slice(0, 20);
+      const ids = find(getModel(), query).slice(0, 20);
       if (ids.length === 0) {
         results.appendChild(el('li', 'search-empty', t('searchEmpty')));
       }
       for (const id of ids) {
-        const person = model.person(id);
+        const person = getModel().person(id);
         const item = el('li', 'search-item');
         const hit = el('button', 'search-hit', person ? person.name : id);
         hit.type = 'button';
@@ -519,7 +525,7 @@ function buildKinship(model, onPick) {
         input.value = '';
         return;
       }
-      const person = model.person(id);
+      const person = getModel().person(id);
       input.value = person ? person.name : id;
     },
 
@@ -619,11 +625,14 @@ export function boot() {
     return;
   }
   const data = window.__ROOTLORE__;
-  const model = normalize(data && Array.isArray(data.persons) ?
+  // `raw` — исходные данные; `model` — то, что показывается сейчас
+  // (в публичном режиме — маскированная копия).
+  const raw = normalize(data && Array.isArray(data.persons) ?
     data : {persons: [], families: []});
+  let model = raw;
 
   const state = {view: 'ancestry', focus: pickFocus(model), allowed: null,
-    pair: {a: null, b: null}};
+    pair: {a: null, b: null}, selected: null, privacy: false};
   const filter = {years: [null, null], status: 'all', aliveOnly: false};
 
   const canvas = el('div', 'canvas');
@@ -633,7 +642,7 @@ export function boot() {
 
   const panel = el('aside', 'panel');
 
-  const kinship = buildKinship(model, (side, id) => {
+  const kinship = buildKinship(() => model, (side, id) => {
     state.pair[side] = id;
     draw();
   });
@@ -755,13 +764,41 @@ export function boot() {
   }
 
   /**
+   * Открывает карточку текущей выбранной персоны (или подсказку).
+   * @return {void}
+   */
+  function refreshPanel() {
+    openPanel(panel, model, state.selected,
+        {onFocus: select, onLink: linkFrom});
+  }
+
+  /**
    * Делает персону фокусом и открывает её карточку в панели.
    * @param {string} id идентификатор персоны
    * @return {void}
    */
   function select(id) {
     state.focus = id;
-    openPanel(panel, model, id, {onFocus: select, onLink: linkFrom});
+    state.selected = id;
+    refreshPanel();
+    draw();
+  }
+
+  /**
+   * Включает или выключает публичный режим (маскировку живых).
+   *
+   * Маскированная модель подменяет текущую, затем вид, фильтры и
+   * карточка персоны перерисовываются на свежих данных.
+   * @param {boolean} on включить маскировку
+   * @return {void}
+   */
+  function setPrivacy(on) {
+    state.privacy = on;
+    model = on ? applyPrivacy(raw, true) : raw;
+    toolbar.publicMode.classList.toggle('is-active', on);
+    toolbar.publicMode.setAttribute('aria-pressed', on ? 'true' : 'false');
+    applyFilter();
+    refreshPanel();
     draw();
   }
 
@@ -826,6 +863,11 @@ export function boot() {
     setTimeout(() => {
       toolbar.results.hidden = true;
     }, 150);
+  });
+
+  // «Публичный режим» — переключатель маскировки данных живых персон.
+  toolbar.publicMode.addEventListener('click', () => {
+    setPrivacy(!state.privacy);
   });
 
   tabs = buildTabs(state.view, activate);
