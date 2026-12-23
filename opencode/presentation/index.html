@@ -5,7 +5,280 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Родословная Сустатовых: Кошелиха (Камкина Мордовская), Ардатовский уезд">
 <title>Род Сустатовых — Кошелиха (Камкина Мордовская)</title>
-<link rel="stylesheet" href="styles.css">
+<style>
+:root{
+  --bg:#f4f6f8;
+  --surface:#ffffff;
+  --surface-2:#f8fafc;
+  --text:#1b2430;
+  --muted:#667085;
+  --line:#e4e8ee;
+  --line-strong:#cfd6e0;
+  --accent:#1f6f54;
+  --accent-ink:#ffffff;
+  --ok:#1f9d55;
+  --ok-bg:#e7f7ee;
+  --ok-line:#b8e6c9;
+  --hyp:#d97706;
+  --hyp-bg:#fff3e3;
+  --hyp-line:#f6d9a8;
+  --blue:#2563eb;
+  --blue-bg:#eaf2ff;
+  --blue-line:#c9dbff;
+  --radius:14px;
+  --shadow:0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.06);
+  --shadow-lg:0 12px 40px rgba(16,24,40,.16);
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3{line-height:1.25}
+
+/* ---------- Header ---------- */
+.site-header{
+  position:sticky;top:0;z-index:40;
+  display:flex;align-items:center;gap:14px;
+  padding:14px 24px;
+  background:linear-gradient(180deg,#ffffff,#fbfcfd);
+  border-bottom:1px solid var(--line);
+}
+.site-header h1{margin:0;font-size:1.32rem;letter-spacing:-.015em}
+.site-header .sub{margin:2px 0 0;color:var(--muted);font-size:.85rem}
+.nav-toggle{
+  display:none;align-items:center;justify-content:center;
+  width:40px;height:40px;border:1px solid var(--line);background:var(--surface);
+  border-radius:10px;font-size:1.15rem;cursor:pointer;color:var(--text);flex:0 0 auto;
+}
+.nav-toggle:hover{background:var(--surface-2)}
+
+/* ---------- Layout ---------- */
+.layout{display:flex;align-items:flex-start;min-height:calc(100vh - 69px)}
+.side-nav{
+  position:sticky;top:69px;
+  width:236px;flex:0 0 236px;height:calc(100vh - 69px);
+  padding:20px 14px;overflow:auto;
+  background:var(--surface);border-right:1px solid var(--line);
+}
+.side-nav ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.side-nav button{
+  width:100%;text-align:left;border:0;background:transparent;color:var(--text);
+  font:inherit;font-size:.95rem;font-weight:500;
+  padding:10px 14px;border-radius:10px;cursor:pointer;
+  transition:background .15s ease,color .15s ease,box-shadow .15s ease,transform .1s ease;
+}
+.side-nav button:hover{background:var(--surface-2)}
+.side-nav button:active{transform:scale(.99)}
+.side-nav button.active{background:var(--accent);color:var(--accent-ink);box-shadow:var(--shadow)}
+
+main{flex:1;min-width:0;max-width:1120px;padding:26px 32px 72px}
+
+.view{display:none}
+.view.active{display:block;animation:fade .28s ease}
+@keyframes fade{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+
+.view-title{margin:0 0 18px;font-size:1.5rem;letter-spacing:-.02em}
+.lead{color:#475467;margin:-6px 0 18px;max-width:74ch}
+.muted{color:var(--muted)}
+.small{font-size:.85rem}
+.prose p{margin:0 0 12px;max-width:80ch}
+
+/* ---------- Cards / counters ---------- */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:14px;margin-bottom:22px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
+.card .num{font-size:1.9rem;font-weight:700;letter-spacing:-.02em}
+.card .lbl{color:var(--muted);font-size:.85rem;margin-top:2px}
+.card.is-ok{border-left:4px solid var(--ok)}
+.card.is-hyp{border-left:4px solid var(--hyp)}
+
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin:6px 0 22px;color:#475467;font-size:.9rem}
+.legend-item{display:inline-flex;align-items:center;gap:8px}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+.dot-ok{background:var(--ok)}
+.dot-hyp{background:var(--hyp)}
+.dot-direct{background:var(--blue)}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:6px}
+.card-block{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
+.card-block h3{margin:0 0 12px;font-size:.95rem}
+.card-block ul{margin:0;padding-left:18px}
+.card-block li{margin:0 0 9px}
+.src-snip{color:var(--muted);font-size:.83rem;display:block}
+
+/* ---------- Tags ---------- */
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:.74rem;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap;border:1px solid transparent;line-height:1.4}
+.tag-ok{background:var(--ok-bg);color:#11663a;border-color:var(--ok-line)}
+.tag-hyp{background:var(--hyp-bg);color:#9a4a06;border-color:var(--hyp-line)}
+.tag-direct{background:var(--blue-bg);color:#1d4ed8;border-color:var(--blue-line)}
+.tag-gen{background:#f1f3f6;color:#475467;border-color:var(--line)}
+
+/* ---------- Direct line ---------- */
+.directline{position:relative;display:flex;flex-direction:column;gap:16px;padding-left:28px}
+.directline::before{content:"";position:absolute;left:9px;top:10px;bottom:10px;width:2px;
+  background:linear-gradient(180deg,var(--ok-line),var(--blue-line),var(--hyp-line))}
+.dp-card{position:relative;display:flex;gap:14px;align-items:flex-start;
+  background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--line-strong);
+  border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow);cursor:pointer;
+  transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+.dp-card::before{content:"";position:absolute;left:-24px;top:22px;width:12px;height:12px;border-radius:50%;
+  background:#fff;border:2px solid var(--line-strong)}
+.dp-card.confirmed{border-left-color:var(--ok)}
+.dp-card.confirmed::before{border-color:var(--ok)}
+.dp-card.hypothesis{border-left-color:var(--hyp)}
+.dp-card.hypothesis::before{border-color:var(--hyp)}
+.dp-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.dp-card:focus-visible{outline:3px solid var(--blue-line);outline-offset:2px}
+.dp-idx{font-weight:700;color:var(--muted);font-size:.82rem;min-width:24px;padding-top:2px}
+.dp-body{flex:1;min-width:0}
+.dp-name{font-weight:650;font-size:1.02rem}
+.dp-years{color:var(--muted);font-size:.87rem;margin-top:1px}
+.dp-src{font-size:.85rem;color:#475467;margin-top:8px}
+.dp-status{margin-left:auto;padding-top:2px}
+
+/* ---------- Tree ---------- */
+.tree-tools{display:flex;gap:10px;margin:0 0 16px}
+.tree-wrap{overflow-x:auto;padding-bottom:8px}
+ul.tree,ul.tree ul{list-style:none;margin:0;padding-left:24px}
+ul.tree{padding-left:0}
+ul.tree ul{position:relative;margin-left:4px;border-left:2px solid var(--line)}
+ul.tree li{position:relative;margin:9px 0}
+ul.tree ul>li::before{content:"";position:absolute;left:-24px;top:20px;width:20px;height:2px;background:var(--line)}
+li.tree-collapsed>ul{display:none}
+.tree-row{display:flex;align-items:flex-start;gap:8px}
+.toggle-kids{margin-top:3px}
+.tnode{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;
+  background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--line-strong);
+  border-radius:10px;padding:8px 12px;cursor:pointer;max-width:100%;
+  transition:box-shadow .15s ease,border-color .15s ease,transform .1s ease}
+.tnode:hover{box-shadow:var(--shadow);border-color:var(--line-strong)}
+.tnode:active{transform:scale(.995)}
+.tnode.ok{border-left-color:var(--ok)}
+.tnode.hyp{border-left-color:var(--hyp)}
+.tnode.direct{background:#f2fbf6}
+.tnode .tn-name{font-weight:600;font-size:.92rem}
+.tnode .tn-years{color:var(--muted);font-size:.8rem}
+.tnode .tn-star{color:var(--blue);font-size:.8rem}
+.toggle-kids{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;
+  border:1px solid var(--line);background:var(--surface-2);border-radius:6px;
+  font-size:.8rem;cursor:pointer;color:var(--muted);padding:0;flex:0 0 auto}
+.toggle-kids:hover{background:#eef1f5;color:var(--text)}
+.tree-ref{color:var(--muted);font-size:.85rem;padding:3px 0}
+.tree-ref span{cursor:pointer;border-bottom:1px dashed var(--line-strong)}
+
+.btn-ghost{
+  border:1px solid var(--line);background:var(--surface);color:var(--text);
+  font:inherit;font-size:.88rem;padding:8px 14px;border-radius:10px;cursor:pointer;
+  transition:background .15s ease,border-color .15s ease}
+.btn-ghost:hover{background:var(--surface-2);border-color:var(--line-strong)}
+
+/* ---------- Filters / table ---------- */
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.filters input[type=search],.filters select,.filters input[type=number]{
+  font:inherit;font-size:.9rem;padding:9px 12px;border:1px solid var(--line);border-radius:10px;
+  background:var(--surface);color:var(--text);min-width:0}
+.filters input[type=search]{flex:1 1 220px}
+.filters select{flex:0 1 190px}
+.field{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:.85rem}
+.field input{width:90px}
+.filters input:focus,.filters select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(31,111,84,.12)}
+
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);
+  background:var(--surface);box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;min-width:620px;font-size:.9rem}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--surface-2);color:var(--muted);font-size:.76rem;text-transform:uppercase;
+  letter-spacing:.04em;position:sticky;top:0;z-index:1}
+tbody tr{cursor:pointer;transition:background .12s ease}
+tbody tr:hover{background:var(--surface-2)}
+tbody tr.direct{background:#f2fbf6}
+tbody tr.direct:hover{background:#e9f7ef}
+td .star{color:var(--blue);margin-right:5px}
+.people-table td:first-child{font-weight:550}
+
+/* ---------- Timeline ---------- */
+.timeline{margin-top:8px}
+.tl-group{display:flex;gap:20px;padding:8px 0;border-top:1px dashed var(--line)}
+.tl-group:first-child{border-top:0}
+.tl-year{flex:0 0 88px;font-weight:700;color:var(--accent);font-size:1.05rem;padding-top:2px}
+.tl-events{flex:1;min-width:0;border-left:2px solid var(--line);padding-left:18px}
+.tl-ev{position:relative;padding:6px 0}
+.tl-ev::before{content:"";position:absolute;left:-25px;top:13px;width:10px;height:10px;border-radius:50%;
+  background:#fff;border:2px solid var(--line-strong)}
+.tl-ev.birth::before{border-color:var(--ok)}
+.tl-ev.marr::before{border-color:var(--blue)}
+.tl-ev.death::before{border-color:#98a2b3}
+.tl-kind{display:inline-block;font-size:.72rem;font-weight:600;padding:1px 8px;border-radius:999px;margin-right:8px;vertical-align:middle}
+.tl-kind.birth{background:var(--ok-bg);color:#11663a}
+.tl-kind.marr{background:var(--blue-bg);color:#1d4ed8}
+.tl-kind.death{background:#eef1f5;color:#475467}
+
+/* ---------- Sources ---------- */
+.src-group{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px 18px;box-shadow:var(--shadow);margin-bottom:18px}
+.src-group h3{margin:0 0 12px;font-size:1rem}
+.src-item{position:relative;padding:8px 0 8px 16px;border-left:3px solid var(--accent);margin-bottom:10px;font-size:.92rem}
+.src-item:last-child{margin-bottom:0}
+.src-item a{word-break:break-all}
+
+/* ---------- Panel (person card) ---------- */
+.panel{
+  position:fixed;top:0;right:0;height:100%;width:min(432px,94vw);z-index:60;
+  background:var(--surface);border-left:1px solid var(--line);box-shadow:var(--shadow-lg);
+  transform:translateX(103%);transition:transform .3s cubic-bezier(.4,0,.2,1);
+  overflow-y:auto;padding:22px 22px 48px}
+.panel.open{transform:none}
+.panel-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.panel-head h2{margin:0;font-size:1.25rem;letter-spacing:-.01em}
+.panel-years{color:var(--muted);font-size:.9rem;margin-top:3px}
+.panel-close{border:0;background:var(--surface-2);color:var(--muted);width:36px;height:36px;
+  border-radius:50%;font-size:1.4rem;line-height:1;cursor:pointer;flex:0 0 auto;transition:background .15s ease}
+.panel-close:hover{background:#eef1f5;color:var(--text)}
+.panel-badges{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.panel-sec{margin-top:20px}
+.panel-sec h4{margin:0 0 8px;font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.panel-sec p{margin:0}
+.rel{list-style:none;margin:0;padding:0}
+.rel li{padding:6px 0;border-bottom:1px dashed var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}
+.rel li:last-child{border-bottom:0}
+.plink{cursor:pointer;border-bottom:1px solid transparent}
+.plink:hover{border-bottom-color:currentColor}
+.plink.direct{color:var(--accent);font-weight:600}
+.plink.direct::after{content:" ★";color:var(--blue);font-weight:400}
+
+.overlay{position:fixed;inset:0;background:rgba(16,24,40,.35);z-index:55;opacity:0;pointer-events:none;transition:opacity .25s ease}
+.overlay.open{opacity:1;pointer-events:auto}
+
+/* ---------- Responsive ---------- */
+@media (max-width:900px){
+  .nav-toggle{display:inline-flex}
+  .side-nav{position:fixed;top:0;left:0;height:100%;width:250px;z-index:70;
+    transform:translateX(-100%);transition:transform .25s ease;box-shadow:var(--shadow-lg)}
+  .side-nav.open{transform:none}
+  main{padding:20px 16px 64px}
+  .two-col{grid-template-columns:1fr}
+  .panel{width:100%}
+  .tl-group{gap:12px}
+  .tl-year{flex-basis:64px;font-size:1rem}
+}
+@media (max-width:520px){
+  .site-header{padding:12px 14px}
+  .site-header h1{font-size:1.15rem}
+  .site-header .sub{font-size:.78rem}
+  .cards{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+  .dp-status{margin-left:0;width:100%}
+}
+
+</style>
 </head>
 <body>
 <header class="site-header">
@@ -107,7 +380,685 @@
 <aside class="panel" id="panel" aria-hidden="true" aria-label="Карточка персоны"></aside>
 <div class="overlay" id="overlay"></div>
 
-<script src="data.js" defer></script>
-<script src="app.js" defer></script>
+<script>
+window.TREE_DATA = {"persons": [{"id": "I1", "name": "Сустат", "birth": "1580", "death": "1600", "sex": "", "note": "", "source": "", "parents": [], "fams": ["F43", "F44", "F45", "F46"]}, {"id": "I2", "name": "Бажен", "birth": "1640", "death": "", "sex": "", "note": "", "source": "", "parents": ["I1"], "fams": []}, {"id": "I3", "name": "Савелий/Сывель", "birth": "1600", "death": "1625", "sex": "", "note": "", "source": "", "parents": ["I1"], "fams": ["F47", "F48", "F49"]}, {"id": "I4", "name": "Смирко", "birth": "1650", "death": "", "sex": "", "note": "", "source": "", "parents": ["I1"], "fams": []}, {"id": "I5", "name": "Карпушка", "birth": "1645", "death": "", "sex": "", "note": "", "source": "", "parents": ["I1"], "fams": []}, {"id": "I6", "name": "Иван/эрз Сустат Савельевич", "birth": "1660", "death": "1722", "sex": "", "note": "РС 1719 д. Сыресево: новокрещен Иван Савельев 85 л. (возраст завышен), сын Никита 5. Умер после 1719 г.", "source": "РГАДА (РС 1719 д. Сыресево); ВГД 86148", "parents": ["I3"], "fams": ["F50"]}, {"id": "I7", "name": "Севельев Бесчайко/Бечаско", "birth": "1640", "death": "1677", "sex": "", "note": "", "source": "", "parents": ["I3"], "fams": []}, {"id": "I8", "name": "Савельев Андрей", "birth": "1684", "death": "1719", "sex": "", "note": "", "source": "", "parents": ["I3"], "fams": []}, {"id": "I9", "name": "Сустатов Никита Иванович", "birth": "1714", "death": "1773", "sex": "", "note": "РС 1744/1748 (РГАДА ф.350 оп.2 д.114): прибыл из дворцовой деревни Сыресевы; Никита Иванов 29, сын Пётр 8. РС 1763 (д.147): 48. †1773 (РС 1782).", "source": "РГАДА ф.350 оп.2 д.114, д.147; ЦАНО ф.60 оп.239а д.15; ВГД 86148", "parents": ["I6"], "fams": ["F30"]}, {"id": "I10", "name": "Сустатов Пётр Никитич", "birth": "1736", "death": "1819", "sex": "", "note": "РС 1748: 8 л.; РС 1763: 27; РС 1782: 45. †1819. В 1776 г. — прошение крестьянина Петра Никитина д. Камкиной о постройке церкви.", "source": "ГАВО ф.556 оп.4 д.254 (1776); ВГД 86148", "parents": ["I9"], "fams": ["F31"]}, {"id": "I11", "name": "Сустатов Андрей Петрович", "birth": "1761", "death": "1811", "sex": "", "note": "", "source": "", "parents": ["I10"], "fams": ["F32"]}, {"id": "I12", "name": "Михаил Петрович", "birth": "1752", "death": "", "sex": "", "note": "", "source": "", "parents": ["I10"], "fams": ["F51"]}, {"id": "I13", "name": "Марфа", "birth": "1774", "death": "", "sex": "", "note": "", "source": "", "parents": ["I10"], "fams": []}, {"id": "I14", "name": "Сустатов Кондратий Андреевич", "birth": "1791", "death": "1847", "sex": "", "note": "", "source": "", "parents": ["I11"], "fams": ["F72"]}, {"id": "I15", "name": "Ефим", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": ["I11"], "fams": []}, {"id": "I16", "name": "Иван Андреевич", "birth": "1783", "death": "1833", "sex": "", "note": "РС 1811: 29 л.; РС 1816: 33 г.; РС 1834: \"33 / умер в 1833\". Год смерти 1833 подтверждён.", "source": "ЦАНО ф.60 оп.239А д.463(1811), д.599(1816), д.1099(1834); ВГД тема 86148 стр.15", "parents": ["I11"], "fams": ["F39"]}, {"id": "I17", "name": "Сустатов Василий Андреевич", "birth": "1792", "death": "", "sex": "", "note": "", "source": "", "parents": ["I11"], "fams": ["F33"]}, {"id": "I18", "name": "Лев", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": ["I11"], "fams": ["F40"]}, {"id": "I19", "name": "Сустатов Борис Михайлович", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": ["I12"], "fams": []}, {"id": "I20", "name": "Аким", "birth": "1813", "death": "", "sex": "", "note": "", "source": "", "parents": ["I17"], "fams": ["F41"]}, {"id": "I21", "name": "Матрёна", "birth": "1821", "death": "", "sex": "", "note": "", "source": "", "parents": ["I17"], "fams": []}, {"id": "I22", "name": "Сустатов Степан Васильевич", "birth": "1827", "death": "", "sex": "", "note": "Правка: смерть 1879 не подтверждена источниками (жив в 1858 и 1866 — \"билетный солдат\").", "source": "ВГД 86148", "parents": ["I17"], "fams": ["F1"]}, {"id": "I23", "name": "Иван Иванович", "birth": "1815", "death": "", "sex": "", "note": "", "source": "", "parents": ["I16"], "fams": ["F53", "F54"]}, {"id": "I24", "name": "Анна Тимофеевна", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": ["I149"], "fams": ["F1"]}, {"id": "I25", "name": "Семён", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": ["I22", "I24"], "fams": []}, {"id": "I26", "name": "Сустатов Иван Стефанович", "birth": "12.02.1866", "death": "", "sex": "", "note": "", "source": "", "parents": ["I22", "I24"], "fams": ["F34", "F42"]}, {"id": "I27", "name": "Сустатов Фёдор Степанович", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": ["I22", "I24"], "fams": []}, {"id": "I28", "name": "Сустатов Степан Степанович", "birth": "1854", "death": "", "sex": "", "note": "РС 1858 (солдатская): \"Степана Васильевича жена Анна Тимофеевна 30; их сын Степан Степанович — 4 года\".", "source": "ЦАНО ф.60 оп.233 д.1970; ВГД 86148 стр.15", "parents": ["I22", "I24"], "fams": ["F73"]}, {"id": "I29", "name": "Иван Иванович", "birth": "1847", "death": "", "sex": "", "note": "", "source": "", "parents": ["I23"], "fams": []}, {"id": "I30", "name": "Федот Иванович", "birth": "1845", "death": "", "sex": "", "note": "", "source": "", "parents": ["I23"], "fams": []}, {"id": "I31", "name": "Муянов Матвей Тихонович", "birth": "1828", "death": "", "sex": "", "note": "Жена — Матрона Степановна. Дочь Анна Матвеевна род. 24.11.1866.", "source": "Метрика рожд. 24.11.1866; ВГД 86148", "parents": [], "fams": ["F38"]}, {"id": "I32", "name": "Евдокия Матвеевна", "birth": "1859", "death": "", "sex": "", "note": "", "source": "", "parents": ["I31"], "fams": []}, {"id": "I33", "name": "Варвара Матвеевна", "birth": "1848", "death": "", "sex": "", "note": "", "source": "", "parents": ["I31"], "fams": []}, {"id": "I34", "name": "Сустатова (Муянова) Анна Матвеевна", "birth": "24.11.1866", "death": "", "sex": "", "note": "", "source": "", "parents": ["I31"], "fams": ["F34"]}, {"id": "I35", "name": "Ковригин Максим", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": [], "fams": ["F55"]}, {"id": "I36", "name": "Ковригин Иван", "birth": "1852", "death": "1937", "sex": "", "note": "", "source": "", "parents": ["I35"], "fams": ["F63"]}, {"id": "I37", "name": "Борис", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": [], "fams": ["F56"]}, {"id": "I38", "name": "Ботвинина Агафия", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": ["I37"], "fams": ["F5"]}, {"id": "I39", "name": "Федор", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": [], "fams": ["F57"]}, {"id": "I40", "name": "Абрамова Анна", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": ["I39"], "fams": ["F7"]}, {"id": "I41", "name": "Абрамов Ермолай", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": [], "fams": ["F58"]}, {"id": "I42", "name": "Абрамов Никита", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": ["I41"], "fams": ["F7"]}, {"id": "I43", "name": "Ботвинин Борис", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": [], "fams": ["F59"]}, {"id": "I44", "name": "Ботвинин Андрей", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": ["I43"], "fams": ["F5"]}, {"id": "I45", "name": "Сустатов Василий Иванович", "birth": "30.12.1890", "death": "1934", "sex": "", "note": "", "source": "", "parents": ["I26"], "fams": ["F6"]}, {"id": "I46", "name": "Филиппов Илья", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": [], "fams": ["F2"]}, {"id": "I47", "name": "Нет имени", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": [], "fams": ["F2"]}, {"id": "I48", "name": "Филиппов Иван", "birth": "29.08.1893", "death": "1965", "sex": "", "note": "", "source": "", "parents": ["I46", "I47"], "fams": []}, {"id": "I49", "name": "Белова Евдокия", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": ["I46", "I47"], "fams": ["F4"]}, {"id": "I50", "name": "Королёв Фёдор Сидорович", "birth": "1867", "death": "", "sex": "", "note": "Сын Королёва Сидора Никифоровича. Брак 08.11.1885 с Рыбаковой Анной Ильиничной. Рождение 1866–68 в приходских метриках утрачено — искать в консисторских.", "source": "Метрика брака 08.11.1885; ВГД, личное сообщение Rurikid", "parents": ["I146"], "fams": ["F3"]}, {"id": "I51", "name": "Рыбакова Анна Ильинична", "birth": "1869", "death": "", "sex": "", "note": "Дочь Рыбакова Ильи Анисимовича из д. Большие Лихачи. Брак 08.11.1885.", "source": "Метрика 08.11.1885; ВГД, личное сообщение Rurikid", "parents": ["I147"], "fams": ["F3"]}, {"id": "I52", "name": "Сустатова (Королёва) Параскева Фёдоровна", "birth": "12.10.1890", "death": "1969", "sex": "", "note": "Род. 12.10.1890 у Фёдора Сидоровича Королёва и Анны Ильиничны. Брак с Василием Ивановичем 30.06.1908 (17 л.).", "source": "Метрика рожд. 12.10.1890 и брака 30.06.1908, ЦАНО ф.570 оп.10; ВГД 86148", "parents": ["I50", "I51"], "fams": ["F6"]}, {"id": "I53", "name": "Белов Маркел", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": [], "fams": ["F62"]}, {"id": "I54", "name": "Белов Александр", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": ["I53"], "fams": ["F4"]}, {"id": "I55", "name": "Ковригин Андрей", "birth": "1895", "death": "19.04.1960", "sex": "", "note": "", "source": "", "parents": ["I36"], "fams": ["F9"]}, {"id": "I56", "name": "Белов Петр", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": ["I54", "I49"], "fams": []}, {"id": "I57", "name": "Куликова (Белова) Мария", "birth": "30.07.1910", "death": "1968", "sex": "", "note": "", "source": "", "parents": ["I54", "I49"], "fams": ["F11"]}, {"id": "I58", "name": "Белов Григорий", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": ["I54", "I49"], "fams": ["F12"]}, {"id": "I59", "name": "Сомова (Белова) Анна", "birth": "19.12.1921", "death": "23.04.1992", "sex": "", "note": "", "source": "", "parents": ["I54", "I49"], "fams": []}, {"id": "I60", "name": "Белов Сергей", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": ["I54", "I49"], "fams": []}, {"id": "I61", "name": "Ботвинина Дора", "birth": "02.06.1920", "death": "10.03.1993", "sex": "", "note": "", "source": "", "parents": ["I44", "I38"], "fams": []}, {"id": "I62", "name": "Сальникова (Ботвинина) Агафья", "birth": "17.02.1907", "death": "22.03.1994", "sex": "", "note": "", "source": "", "parents": ["I44", "I38"], "fams": ["F10"]}, {"id": "I63", "name": "Сустатов Григорий Васильевич", "birth": "19.01.1912", "death": "10.03.1942", "sex": "", "note": "", "source": "", "parents": ["I45", "I52"], "fams": ["F8"]}, {"id": "I64", "name": "Сустатов Алексей Васильевич", "birth": "1913", "death": "", "sex": "", "note": "", "source": "", "parents": ["I45", "I52"], "fams": []}, {"id": "I65", "name": "Сустатов Максим Васильевич", "birth": "1917", "death": "", "sex": "", "note": "", "source": "", "parents": ["I45", "I52"], "fams": []}, {"id": "I66", "name": "Куликов Алексей", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": [], "fams": ["F64"]}, {"id": "I67", "name": "Куликов Михаил", "birth": "1907", "death": "1946", "sex": "", "note": "", "source": "", "parents": ["I66"], "fams": ["F11"]}, {"id": "I68", "name": "Дворников Николай", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": [], "fams": ["F65"]}, {"id": "I69", "name": "Ковригина (Дворникова) Евдокия", "birth": "14.03.1896", "death": "07.10.1978", "sex": "", "note": "", "source": "", "parents": ["I68"], "fams": ["F9"]}, {"id": "I70", "name": "Сальников Петр", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": [], "fams": ["F66"]}, {"id": "I71", "name": "Сальников Максим", "birth": "1905", "death": "", "sex": "", "note": "", "source": "", "parents": ["I70"], "fams": ["F10"]}, {"id": "I72", "name": "Сустатова (Абрамова) Евдокия", "birth": "24.01.1911", "death": "25.01.1989", "sex": "", "note": "", "source": "", "parents": ["I42", "I40"], "fams": ["F8"]}, {"id": "I73", "name": "Сустатова Татьяна", "birth": "1932", "death": "", "sex": "", "note": "", "source": "", "parents": ["I63", "I72"], "fams": []}, {"id": "I74", "name": "Сустатов Василий Григорьевич", "birth": "24.01.1930", "death": "06.10.2004", "sex": "", "note": "", "source": "", "parents": ["I63", "I72"], "fams": ["F17"]}, {"id": "I75", "name": "Сустатов Николай Григорьевич", "birth": "04.10.1936", "death": "29.10.2018", "sex": "", "note": "", "source": "", "parents": ["I63", "I72"], "fams": ["F35"]}, {"id": "I76", "name": "Сустатова Анна", "birth": "10.07.1934", "death": "23.08.1953", "sex": "", "note": "", "source": "", "parents": ["I63", "I72"], "fams": []}, {"id": "I77", "name": "Сустатова Вера", "birth": "07.10.1939", "death": "", "sex": "", "note": "", "source": "", "parents": ["I63", "I72"], "fams": []}, {"id": "I78", "name": "Дмитрий", "birth": "23.02.1918", "death": "17.09.1990", "sex": "", "note": "", "source": "", "parents": ["I55", "I69"], "fams": []}, {"id": "I79", "name": "Сустатова (Ковригина) Александра", "birth": "11.01.1931", "death": "07.02.2010", "sex": "", "note": "", "source": "", "parents": ["I55", "I69"], "fams": ["F17"]}, {"id": "I80", "name": "Людмила", "birth": "29.09.1920", "death": "20.08.1992", "sex": "", "note": "", "source": "", "parents": ["I55", "I69"], "fams": []}, {"id": "I81", "name": "Валентин", "birth": "22.03.1936", "death": "", "sex": "", "note": "", "source": "", "parents": ["I55", "I69"], "fams": []}, {"id": "I82", "name": "Сальников Егор", "birth": "28.08.1930", "death": "13.12.2014", "sex": "", "note": "", "source": "", "parents": ["I71", "I62"], "fams": ["F18"]}, {"id": "I83", "name": "Сальников Иван", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": ["I71", "I62"], "fams": []}, {"id": "I84", "name": "Крылова (Сальникова) Нина", "birth": "11.09.1936", "death": "", "sex": "", "note": "", "source": "", "parents": ["I71", "I62"], "fams": []}, {"id": "I85", "name": "Сальников Анатолий", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": ["I71", "I62"], "fams": ["F14"]}, {"id": "I86", "name": "Нарышкина (Сальникова) Валентина", "birth": "22.07.1950", "death": "22.12.2024", "sex": "", "note": "", "source": "", "parents": ["I71", "I62"], "fams": ["F13"]}, {"id": "I87", "name": "Старовойтова (Сальникова) Любовь", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": ["I71", "I62"], "fams": []}, {"id": "I88", "name": "Куликова Валентина", "birth": "26.09.1934", "death": "14.07.2018", "sex": "", "note": "", "source": "", "parents": ["I67", "I57"], "fams": ["F18"]}, {"id": "I89", "name": "Куликов Владимир Михайлович", "birth": "01.03.1946", "death": "07.11.2026", "sex": "", "note": "", "source": "", "parents": ["I67", "I57"], "fams": ["F19"]}, {"id": "I90", "name": "Куликов Алексей", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": ["I67", "I57"], "fams": ["F36"]}, {"id": "I91", "name": "Белова (Зотова) Татяна", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": [], "fams": ["F12"]}, {"id": "I92", "name": "Суркова (Белова) Вера", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": ["I58", "I91"], "fams": ["F15"]}, {"id": "I93", "name": "Сиротина Надежна", "birth": "15.09.1927", "death": "23.10.2005", "sex": "", "note": "", "source": "", "parents": ["I58", "I91"], "fams": ["F16"]}, {"id": "I94", "name": "Нарышкин Александр", "birth": "25.09.1953", "death": "15.08.1984", "sex": "", "note": "", "source": "", "parents": [], "fams": ["F13"]}, {"id": "I95", "name": "Нарышкин Максим", "birth": "22.04.1975", "death": "24.12.2013", "sex": "", "note": "", "source": "", "parents": ["I94", "I86"], "fams": []}, {"id": "I96", "name": "Нарышкин Сергей", "birth": "21.09.1982", "death": "", "sex": "", "note": "", "source": "", "parents": ["I94", "I86"], "fams": []}, {"id": "I97", "name": "Нет имени", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": [], "fams": ["F14"]}, {"id": "I98", "name": "Сальников Денис", "birth": "06.09.1979", "death": "", "sex": "", "note": "", "source": "", "parents": ["I85", "I97"], "fams": []}, {"id": "I99", "name": "Сурков Михаил", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": [], "fams": ["F15"]}, {"id": "I100", "name": "Сурков Юрий", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": ["I99", "I92"], "fams": []}, {"id": "I101", "name": "Сурков Лариса", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": ["I99", "I92"], "fams": []}, {"id": "I102", "name": "Сиротин Константин", "birth": "1927", "death": "1975", "sex": "", "note": "", "source": "", "parents": [], "fams": ["F16"]}, {"id": "I103", "name": "Грунина Ирина (Юрьевна)", "birth": "04.04.1953", "death": "", "sex": "", "note": "", "source": "", "parents": ["I102", "I93"], "fams": ["F22"]}, {"id": "I104", "name": "Сиротин Алексей", "birth": "03.11.1956", "death": "", "sex": "", "note": "", "source": "", "parents": ["I102", "I93"], "fams": ["F23"]}, {"id": "I105", "name": "Ермолина (Сустатов) Елена", "birth": "01.06.1959", "death": "", "sex": "", "note": "", "source": "", "parents": ["I74", "I79"], "fams": ["F20"]}, {"id": "I106", "name": "Сустатов Григорий Васильевич", "birth": "30.08.1954", "death": "24.12.2020", "sex": "", "note": "", "source": "", "parents": ["I74", "I79"], "fams": ["F24", "F37"]}, {"id": "I107", "name": "Сустатова (Сальникова) Ольга", "birth": "24.09.1956", "death": "", "sex": "", "note": "", "source": "", "parents": ["I82", "I88"], "fams": ["F24"]}, {"id": "I108", "name": "Марушкин Григорий", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": [], "fams": ["F67", "F68"]}, {"id": "I109", "name": "Васькина (Марушкина) Елена", "birth": "24.05.1963", "death": "", "sex": "", "note": "", "source": "", "parents": ["I108"], "fams": ["F25"]}, {"id": "I110", "name": "Марушкина Надежда", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": ["I108"], "fams": []}, {"id": "I111", "name": "Куликова Зина", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": [], "fams": ["F19"]}, {"id": "I112", "name": "Куликов Александр", "birth": "17.11.1971", "death": "", "sex": "", "note": "", "source": "", "parents": ["I89", "I111"], "fams": ["F21"]}, {"id": "I113", "name": "Васькин Михаил", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": [], "fams": ["F69", "F70", "F71"]}, {"id": "I114", "name": "Васькина Людмила", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": ["I113"], "fams": []}, {"id": "I115", "name": "Васькина Валентина", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": ["I113"], "fams": []}, {"id": "I116", "name": "Васькина Сергей", "birth": "01.03.1961", "death": "", "sex": "", "note": "", "source": "", "parents": ["I113"], "fams": ["F25"]}, {"id": "I117", "name": "Ермолин Дмитрий", "birth": "19.12.1956", "death": "", "sex": "", "note": "", "source": "", "parents": [], "fams": ["F20"]}, {"id": "I118", "name": "Ермиолин Никита", "birth": "04.06.1982", "death": "", "sex": "", "note": "", "source": "", "parents": ["I117", "I105"], "fams": []}, {"id": "I119", "name": "Ермолина Дарья", "birth": "18.03.1987", "death": "", "sex": "", "note": "", "source": "", "parents": ["I117", "I105"], "fams": []}, {"id": "I120", "name": "Ирина", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": [], "fams": ["F21"]}, {"id": "I121", "name": "Куликов Мария", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": ["I112", "I120"], "fams": []}, {"id": "I122", "name": "Грунин Александр", "birth": "08.04.1955", "death": "", "sex": "", "note": "", "source": "", "parents": [], "fams": ["F22"]}, {"id": "I123", "name": "Тихонова (Грунин) Мария", "birth": "29.11.1988", "death": "", "sex": "", "note": "", "source": "", "parents": ["I122", "I103"], "fams": ["F26"]}, {"id": "I124", "name": "Сиротина Мария", "birth": "06.04.1957", "death": "", "sex": "", "note": "", "source": "", "parents": [], "fams": ["F23"]}, {"id": "I125", "name": "Сиротин Екатерина", "birth": "04.06.1987", "death": "", "sex": "", "note": "", "source": "", "parents": ["I104", "I124"], "fams": ["F27"]}, {"id": "I126", "name": "Сустатов Игорь Григорьевич", "birth": "16.12.1982", "death": "", "sex": "", "note": "", "source": "", "parents": ["I106"], "fams": ["F28", "F29"]}, {"id": "I127", "name": "Сальникова (Васькина) Ольга", "birth": "08.12.1985", "death": "", "sex": "", "note": "", "source": "", "parents": ["I116", "I109"], "fams": ["F29"]}, {"id": "I128", "name": "Тихонов Андрей", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": [], "fams": ["F26"]}, {"id": "I129", "name": "Александра", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": ["I128", "I123"], "fams": []}, {"id": "I130", "name": "Арина", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": ["I128", "I123"], "fams": []}, {"id": "I131", "name": "Тихонов Матвей", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": ["I128", "I123"], "fams": []}, {"id": "I132", "name": "Медведев Антон", "birth": "03.02.1987", "death": "", "sex": "", "note": "", "source": "", "parents": [], "fams": ["F27"]}, {"id": "I133", "name": "Медведев Ульяна", "birth": "10.01.2019", "death": "", "sex": "", "note": "", "source": "", "parents": ["I132", "I125"], "fams": []}, {"id": "I134", "name": "Медведев Алексей", "birth": "20.06.2015", "death": "", "sex": "", "note": "", "source": "", "parents": ["I132", "I125"], "fams": []}, {"id": "I135", "name": "Сальникова (Капасинова) Наталья Игоревна", "birth": "16.09.1992", "death": "", "sex": "", "note": "", "source": "", "parents": [], "fams": ["F28"]}, {"id": "I136", "name": "Сальникова Мария Игоревна", "birth": "22.01.2026", "death": "", "sex": "", "note": "", "source": "", "parents": ["I126", "I135"], "fams": []}, {"id": "I137", "name": "Сальников Максим Игоревич", "birth": "26.11.2015", "death": "", "sex": "", "note": "", "source": "", "parents": ["I126", "I127"], "fams": []}, {"id": "I138", "name": "Сальникова Анна Игоревна", "birth": "08.07.2017", "death": "", "sex": "", "note": "", "source": "", "parents": ["I126", "I127"], "fams": []}, {"id": "I139", "name": "Авдотья Васильевна", "birth": "1713", "death": "", "sex": "", "note": "РС 1763: 50 л. (\"старинная той деревни\"); РС 1782: 69 л., вдова. Умерла после 1782 г.", "source": "РС 1763 д.147; РС 1782 ЦАНО ф.60 оп.239а д.15", "parents": [], "fams": ["F30"]}, {"id": "I140", "name": "Аксинья Алексеевна", "birth": "1740", "death": "", "sex": "", "note": "", "source": "", "parents": [], "fams": ["F31"]}, {"id": "I141", "name": "Дарья Ермолаевна", "birth": "1760", "death": "", "sex": "", "note": "", "source": "", "parents": [], "fams": ["F32"]}, {"id": "I142", "name": "Ульяна", "birth": "1795", "death": "", "sex": "", "note": "", "source": "", "parents": [], "fams": ["F33"]}, {"id": "I143", "name": "Сустатова Нина", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": [], "fams": ["F35"]}, {"id": "I144", "name": "Александра", "birth": "02.03.1935", "death": "25.10.2020", "sex": "", "note": "", "source": "", "parents": [], "fams": ["F36"]}, {"id": "I145", "name": "Людмила Эдуардовна", "birth": "", "death": "", "sex": "", "note": "", "source": "", "parents": [], "fams": ["F37"]}, {"id": "I146", "name": "Королёв Сидор Никифорович", "birth": "", "death": "", "sex": "M", "note": "Отец Фёдора Сидоровича Королёва.", "source": "Метрика брака 08.11.1885; ВГД, личное сообщение Rurikid", "parents": [], "fams": ["F60"]}, {"id": "I147", "name": "Рыбаков Илья Анисимович", "birth": "", "death": "", "sex": "M", "note": "Крестьянин д. Большие Лихачи. Отец Анны Ильиничны.", "source": "Метрика брака 08.11.1885; ВГД, личное сообщение Rurikid", "parents": [], "fams": ["F61"]}, {"id": "I148", "name": "Матрона Степановна", "birth": "", "death": "", "sex": "F", "note": "Жена Муянова Матвея Тихоновича; мать Анны Матвеевны.", "source": "Метрика рожд. 24.11.1866; ВГД, личное сообщение Rurikid", "parents": [], "fams": ["F38"]}, {"id": "I149", "name": "Тимофей Логинович", "birth": "", "death": "", "sex": "M", "note": "Рекрут. Отец Анны Тимофеевны (жены Степана Васильевича).", "source": "Метрика брака 09.11.1845; ВГД, личное сообщение Rurikid", "parents": [], "fams": ["F52"]}, {"id": "I150", "name": "Федосья Никитична", "birth": "1753", "death": "", "sex": "F", "note": "Дочь Никиты Ивановича. РС 1763: 10 л.; РС 1782: 29, выдана замуж в с. Ивановское.", "source": "РС 1763 д.147; РС 1782 ЦАНО ф.60 оп.239а д.15; ВГД 86148", "parents": ["I9", "I139"], "fams": []}, {"id": "I151", "name": "Чернышева Татьяна Петровна", "birth": "1870", "death": "", "sex": "F", "note": "2-я жена Ивана Стефановича Сустатова (брак 09.04.1895). Дочь Петра Ивановича.", "source": "Метрика брака 09.04.1895; ВГД 86148", "parents": [], "fams": ["F42"]}, {"id": "I152", "name": "Мавра", "birth": "1787", "death": "", "sex": "F", "note": "Жена Ивана Андреевича. РС 1816: 29 л.", "source": "РС 1816 ЦАНО ф.60 оп.239А д.599; ВГД 86148", "parents": [], "fams": ["F39"]}, {"id": "I153", "name": "Варвара Ивановна", "birth": "1804", "death": "", "sex": "F", "note": "Дочь Ивана Андреевича. РС 1816: 12 л.", "source": "РС 1816; ВГД 86148", "parents": ["I16", "I152"], "fams": []}, {"id": "I154", "name": "Анисья Ивановна", "birth": "1810", "death": "", "sex": "F", "note": "Дочь Ивана Андреевича. РС 1816: 6 л.", "source": "РС 1816; ВГД 86148", "parents": ["I16", "I152"], "fams": []}, {"id": "I155", "name": "Варвара", "birth": "1780", "death": "", "sex": "F", "note": "Жена Льва Андреевича. РС 1816: 36 л.", "source": "РС 1816; ВГД 86148", "parents": [], "fams": ["F40"]}, {"id": "I156", "name": "Иван Львович", "birth": "1798", "death": "", "sex": "M", "note": "Сын Льва Андреевича. РС 1816: 18 л.", "source": "РС 1816; ВГД 86148", "parents": ["I18", "I155"], "fams": []}, {"id": "I157", "name": "Акулина Львовна", "birth": "1804", "death": "", "sex": "F", "note": "Дочь Льва Андреевича. РС 1816: 12 л.", "source": "РС 1816; ВГД 86148", "parents": ["I18", "I155"], "fams": []}, {"id": "I158", "name": "Афимья Львовна", "birth": "1809", "death": "", "sex": "F", "note": "Дочь Льва Андреевича. РС 1816: 7 л.", "source": "РС 1816; ВГД 86148", "parents": ["I18", "I155"], "fams": []}, {"id": "I159", "name": "Авдотья Львовна", "birth": "1812", "death": "", "sex": "F", "note": "Дочь Льва Андреевича. РС 1816: 4 г.", "source": "РС 1816; ВГД 86148", "parents": ["I18", "I155"], "fams": []}, {"id": "I160", "name": "Прасковья Львовна", "birth": "1816", "death": "", "sex": "F", "note": "Дочь Льва Андреевича. РС 1816: 1 мес.", "source": "РС 1816; ВГД 86148", "parents": ["I18", "I155"], "fams": []}, {"id": "I161", "name": "Мавра Кондратьевна", "birth": "1816", "death": "", "sex": "F", "note": "Дочь Кондратия Андреевича. РС 1816: 1/2 года.", "source": "РС 1816; ВГД 86148", "parents": ["I14"], "fams": []}, {"id": "I162", "name": "Арина Ильинична", "birth": "1806", "death": "", "sex": "F", "note": "Жена Акима Васильевича. РС 1851: 44 г.", "source": "РС 1851 ЦАНО ф.60 оп.239А д.1601; ВГД 86148", "parents": [], "fams": ["F41"]}, {"id": "I163", "name": "Степан Акимович", "birth": "1832", "death": "", "sex": "M", "note": "Сын Акима Васильевича. РС 1851: 18 л.", "source": "РС 1851; ВГД 86148", "parents": ["I20", "I162"], "fams": []}, {"id": "I164", "name": "Никита Акимович", "birth": "1855", "death": "", "sex": "M", "note": "Сын Акима Васильевича. РС 1851: 3 г. (1855 г.р.).", "source": "РС 1851; ВГД 86148", "parents": ["I20", "I162"], "fams": []}, {"id": "I165", "name": "Мария Степановна", "birth": "1860", "death": "", "sex": "F", "note": "Дочь Степана Васильевича. Брак ~1877 с Костиным Семёном Васильевичем (17 л.).", "source": "Метрики, ВГД 86148 стр.17", "parents": ["I22", "I24"], "fams": []}, {"id": "I166", "name": "Александра Степановна", "birth": "1869", "death": "", "sex": "F", "note": "Дочь Степана Васильевича. Брак 1886 с Рябовым Степаном Степановичем (17 л.).", "source": "Метрики, ВГД 86148 стр.17", "parents": ["I22", "I24"], "fams": []}, {"id": "I167", "name": "Екатерина Степановна", "birth": "1871", "death": "", "sex": "F", "note": "Дочь Степана Степановича. Брак ~1888 с Александром Фёдоровичем Сустатовым (17 л.).", "source": "Метрики, ВГД 86148 стр.17", "parents": ["I28"], "fams": []}], "families": [{"id": "F1", "h": "I22", "w": "I24", "ch": ["I26", "I28", "I165", "I166", "I25", "I27"], "mdate": "09.11.1845"}, {"id": "F2", "h": "I46", "w": "I47", "ch": ["I48", "I49"], "mdate": ""}, {"id": "F3", "h": "I50", "w": "I51", "ch": ["I52"], "mdate": "08.11.1885"}, {"id": "F4", "h": "I54", "w": "I49", "ch": ["I59", "I57", "I56", "I58", "I60"], "mdate": ""}, {"id": "F5", "h": "I44", "w": "I38", "ch": ["I61", "I62"], "mdate": ""}, {"id": "F6", "h": "I45", "w": "I52", "ch": ["I63", "I64", "I65"], "mdate": "30.06.1908"}, {"id": "F7", "h": "I42", "w": "I40", "ch": ["I72"], "mdate": ""}, {"id": "F8", "h": "I63", "w": "I72", "ch": ["I75", "I77", "I76", "I73", "I74"], "mdate": ""}, {"id": "F9", "h": "I55", "w": "I69", "ch": ["I79", "I81", "I78", "I80"], "mdate": ""}, {"id": "F10", "h": "I71", "w": "I62", "ch": ["I84", "I86", "I82", "I85", "I87", "I83"], "mdate": ""}, {"id": "F11", "h": "I67", "w": "I57", "ch": ["I89", "I88", "I90"], "mdate": ""}, {"id": "F12", "h": "I58", "w": "I91", "ch": ["I93", "I92"], "mdate": ""}, {"id": "F13", "h": "I94", "w": "I86", "ch": ["I96", "I95"], "mdate": ""}, {"id": "F14", "h": "I85", "w": "I97", "ch": ["I98"], "mdate": ""}, {"id": "F15", "h": "I99", "w": "I92", "ch": ["I100", "I101"], "mdate": ""}, {"id": "F16", "h": "I102", "w": "I93", "ch": ["I104", "I103"], "mdate": ""}, {"id": "F17", "h": "I74", "w": "I79", "ch": ["I105", "I106"], "mdate": ""}, {"id": "F18", "h": "I82", "w": "I88", "ch": ["I107"], "mdate": ""}, {"id": "F19", "h": "I89", "w": "I111", "ch": ["I112"], "mdate": ""}, {"id": "F20", "h": "I117", "w": "I105", "ch": ["I118", "I119"], "mdate": ""}, {"id": "F21", "h": "I112", "w": "I120", "ch": ["I121"], "mdate": ""}, {"id": "F22", "h": "I122", "w": "I103", "ch": ["I123"], "mdate": ""}, {"id": "F23", "h": "I104", "w": "I124", "ch": ["I125"], "mdate": ""}, {"id": "F24", "h": "I106", "w": "I107", "ch": ["I126"], "mdate": ""}, {"id": "F25", "h": "I116", "w": "I109", "ch": ["I127"], "mdate": ""}, {"id": "F26", "h": "I128", "w": "I123", "ch": ["I129", "I130", "I131"], "mdate": ""}, {"id": "F27", "h": "I132", "w": "I125", "ch": ["I133", "I134"], "mdate": ""}, {"id": "F28", "h": "I126", "w": "I135", "ch": ["I136"], "mdate": ""}, {"id": "F29", "h": "I126", "w": "I127", "ch": ["I138", "I137"], "mdate": ""}, {"id": "F30", "h": "I9", "w": "I139", "ch": ["I10", "I150"], "mdate": ""}, {"id": "F31", "h": "I10", "w": "I140", "ch": ["I12", "I11", "I13"], "mdate": ""}, {"id": "F32", "h": "I11", "w": "I141", "ch": ["I16", "I14", "I17", "I18", "I15"], "mdate": ""}, {"id": "F33", "h": "I17", "w": "I142", "ch": ["I20", "I21", "I22"], "mdate": ""}, {"id": "F34", "h": "I26", "w": "I34", "ch": ["I45"], "mdate": "09.11.1883"}, {"id": "F35", "h": "I75", "w": "I143", "ch": [], "mdate": ""}, {"id": "F36", "h": "I90", "w": "I144", "ch": [], "mdate": ""}, {"id": "F37", "h": "I106", "w": "I145", "ch": [], "mdate": ""}, {"id": "F38", "h": "I31", "w": "I148", "ch": ["I33", "I32", "I34"], "mdate": ""}, {"id": "F39", "h": "I16", "w": "I152", "ch": ["I153", "I154", "I23"], "mdate": ""}, {"id": "F40", "h": "I18", "w": "I155", "ch": ["I156", "I157", "I158", "I159", "I160"], "mdate": ""}, {"id": "F41", "h": "I20", "w": "I162", "ch": ["I163", "I164"], "mdate": ""}, {"id": "F42", "h": "I26", "w": "I151", "ch": [], "mdate": "09.04.1895"}, {"id": "F43", "h": "I1", "w": null, "ch": ["I2"], "mdate": ""}, {"id": "F44", "h": "I1", "w": null, "ch": ["I3"], "mdate": ""}, {"id": "F45", "h": "I1", "w": null, "ch": ["I4"], "mdate": ""}, {"id": "F46", "h": "I1", "w": null, "ch": ["I5"], "mdate": ""}, {"id": "F47", "h": "I3", "w": null, "ch": ["I6"], "mdate": ""}, {"id": "F48", "h": "I3", "w": null, "ch": ["I7"], "mdate": ""}, {"id": "F49", "h": "I3", "w": null, "ch": ["I8"], "mdate": ""}, {"id": "F50", "h": "I6", "w": null, "ch": ["I9"], "mdate": ""}, {"id": "F51", "h": "I12", "w": null, "ch": ["I19"], "mdate": ""}, {"id": "F52", "h": "I149", "w": null, "ch": ["I24"], "mdate": ""}, {"id": "F53", "h": "I23", "w": null, "ch": ["I29"], "mdate": ""}, {"id": "F54", "h": "I23", "w": null, "ch": ["I30"], "mdate": ""}, {"id": "F55", "h": "I35", "w": null, "ch": ["I36"], "mdate": ""}, {"id": "F56", "h": "I37", "w": null, "ch": ["I38"], "mdate": ""}, {"id": "F57", "h": "I39", "w": null, "ch": ["I40"], "mdate": ""}, {"id": "F58", "h": "I41", "w": null, "ch": ["I42"], "mdate": ""}, {"id": "F59", "h": "I43", "w": null, "ch": ["I44"], "mdate": ""}, {"id": "F60", "h": "I146", "w": null, "ch": ["I50"], "mdate": ""}, {"id": "F61", "h": "I147", "w": null, "ch": ["I51"], "mdate": ""}, {"id": "F62", "h": "I53", "w": null, "ch": ["I54"], "mdate": ""}, {"id": "F63", "h": "I36", "w": null, "ch": ["I55"], "mdate": ""}, {"id": "F64", "h": "I66", "w": null, "ch": ["I67"], "mdate": ""}, {"id": "F65", "h": "I68", "w": null, "ch": ["I69"], "mdate": ""}, {"id": "F66", "h": "I70", "w": null, "ch": ["I71"], "mdate": ""}, {"id": "F67", "h": "I108", "w": null, "ch": ["I109"], "mdate": ""}, {"id": "F68", "h": "I108", "w": null, "ch": ["I110"], "mdate": ""}, {"id": "F69", "h": "I113", "w": null, "ch": ["I114"], "mdate": ""}, {"id": "F70", "h": "I113", "w": null, "ch": ["I115"], "mdate": ""}, {"id": "F71", "h": "I113", "w": null, "ch": ["I116"], "mdate": ""}, {"id": "F72", "h": "I14", "w": null, "ch": ["I161"], "mdate": ""}, {"id": "F73", "h": "I28", "w": null, "ch": ["I167"], "mdate": ""}]};
+
+</script>
+<script>
+/* Род Сустатовых — интерактивная одностраничная родословная.
+   Чистый JavaScript без внешних библиотек. Данные берутся из window.TREE_DATA (data.js). */
+(function () {
+  'use strict';
+
+  var DATA = window.TREE_DATA || { persons: [], families: [] };
+  var P = DATA.persons || [];
+  var F = DATA.families || [];
+
+  /* ---------- Индексы ---------- */
+  var byId = {};
+  P.forEach(function (p) { byId[p.id] = p; });
+
+  var famById = {};
+  F.forEach(function (f) { famById[f.id] = f; });
+
+  // Дети — только по полю parents (тот, кто указан родителем ребёнка).
+  var childIndex = {};
+  P.forEach(function (p) {
+    (p.parents || []).forEach(function (pid) {
+      if (!childIndex[pid]) childIndex[pid] = [];
+      childIndex[pid].push(p.id);
+    });
+  });
+
+  /* ---------- Утилиты ---------- */
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function norm(s) {
+    return String(s == null ? '' : s).toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
+  }
+
+  function pName(p) { return (p && p.name) ? p.name : 'Без имени'; }
+
+  function parseYear(s) {
+    var m = String(s == null ? '' : s).match(/\d{4}/);
+    return m ? parseInt(m[0], 10) : null;
+  }
+
+  function yearsLabel(p) {
+    var b = (p.birth || '').trim();
+    var d = (p.death || '').trim();
+    if (!b && !d) return 'даты неизвестны';
+    if (b && d) return b + ' – ' + d;
+    if (b) return 'род. ' + b;
+    return 'ум. ' + d;
+  }
+
+  function shortYears(p) {
+    var b = parseYear(p.birth);
+    var d = parseYear(p.death);
+    if (!b && !d) return 'даты неизвестны';
+    return (b || '?') + '–' + (d || '…');
+  }
+
+  function childrenOf(id) { return (childIndex[id] || []).slice(); }
+
+  function spousesOf(p) {
+    var res = [];
+    (p.fams || []).forEach(function (fid) {
+      var f = famById[fid];
+      if (!f) return;
+      var other = f.h === p.id ? f.w : (f.w === p.id ? f.h : null);
+      res.push({ fam: f, spouseId: other });
+    });
+    return res;
+  }
+
+  function hasSource(p) { return !!(p.source && String(p.source).trim()); }
+
+  /* ---------- Статусы ---------- */
+  // «Подтверждено» — в данных указан архивный источник. Иначе — «гипотеза».
+  function statusOf(p) { return hasSource(p) ? 'confirmed' : 'hypothesis'; }
+  function badge(p) {
+    return statusOf(p) === 'confirmed'
+      ? '<span class="tag tag-ok">✅ подтверждено</span>'
+      : '<span class="tag tag-hyp">❓ гипотеза</span>';
+  }
+
+  /* ---------- Прямая линия ---------- */
+  var DIRECT_SPEC = [
+    'Григорий Васильевич Сустатов (1954)',
+    'Василий Григорьевич Сустатов (1930)',
+    'Григорий Васильевич Сустатов (1912)',
+    'Василий Иванович Сустатов (1890)',
+    'Иван Стефанович Сустатов (1866)',
+    'Степан Васильевич Сустатов (1827)',
+    'Василий Андреевич Сустатов (1792)',
+    'Андрей Петрович Сустатов (1761)',
+    'Пётр Никитич Сустатов (1736)',
+    'Никита Иванович Сустатов (1714)',
+    'Иван/эрз Сустат Савельевич (1660)'
+  ];
+
+  function findDirect(spec) {
+    var m = spec.match(/^(.*?)\s*\((\d{4})\)\s*$/);
+    var label = m ? m[1] : spec;
+    var year = m ? m[2] : '';
+    var tokens = norm(label).split(' ').filter(Boolean);
+    for (var i = 0; i < P.length; i++) {
+      var p = P[i];
+      var n = norm(pName(p));
+      var okTokens = tokens.every(function (t) { return n.indexOf(t) !== -1; });
+      var okYear = !year || String(p.birth || '').indexOf(year) !== -1;
+      if (okTokens && okYear) return p;
+    }
+    return null;
+  }
+
+  var DIRECT_IDS = [];
+  DIRECT_SPEC.forEach(function (spec) {
+    var p = findDirect(spec);
+    if (p && DIRECT_IDS.indexOf(p.id) === -1) DIRECT_IDS.push(p.id);
+  });
+  var DIRECT_SET = {};
+  DIRECT_IDS.forEach(function (id) { DIRECT_SET[id] = true; });
+
+  function isDirect(id) { return !!DIRECT_SET[id]; }
+
+  /* ---------- Поколения ---------- */
+  var gen = {};
+  (function computeGenerations() {
+    var roots = P.filter(function (p) { return !p.parents || p.parents.length === 0; });
+    roots.forEach(function (p) { gen[p.id] = 0; });
+    var frontier = roots.map(function (p) { return p.id; });
+    var guard = 0;
+    while (frontier.length && guard < P.length + 5) {
+      guard++;
+      var next = [];
+      frontier.forEach(function (id) {
+        childrenOf(id).forEach(function (cid) {
+          var g = (gen[id] || 0) + 1;
+          if (gen[cid] === undefined) { gen[cid] = g; next.push(cid); }
+          else if (g > gen[cid]) { gen[cid] = g; next.push(cid); }
+        });
+      });
+      frontier = next;
+    }
+    P.forEach(function (p) { if (gen[p.id] === undefined) gen[p.id] = 0; });
+  })();
+
+  function generationCount() {
+    var max = 0;
+    P.forEach(function (p) { if (gen[p.id] > max) max = gen[p.id]; });
+    return max + 1;
+  }
+
+  /* ---------- Источники ---------- */
+  var SOURCES = [
+    {
+      title: 'РГАДА — Российский государственный архив древних актов (Москва)',
+      items: [
+        'РС 1719 д. Сыресево; РС 1744/1748 д. Камкина — ф. 350, оп. 2, д. 114, лл. 1262–1267',
+        'РС 1763 д. Камкина — ф. 350, оп. 2, д. 147'
+      ]
+    },
+    {
+      title: 'ЦАНО — Центральный архив Нижегородской области',
+      items: [
+        'РС 1782 д. Камкина — ф. 60, оп. 239а, д. 15',
+        'РС 1811 — ф. 60, оп. 239а, д. 463; РС 1816 — д. 599; РС 1834 — д. 1099; РС 1851 — д. 1601',
+        'РС 1858: крестьяне — ф. 60, оп. 233, д. 1969; солдаты — д. 1970',
+        'Метрики с. Кошелихи 1855–1918 — ф. 570, оп. 10, д. 142–148',
+        'Писцовая книга 1678 (бортные знамёна) — ф. 2013, оп. 602а, д. 22, 37'
+      ]
+    },
+    {
+      title: 'ГАНО г. Арзамас — Государственный архив Нижегородской области',
+      items: [
+        'Метрики с. Павловского 1802–1860 — ф. 127, оп. 1, д. 1–37'
+      ]
+    },
+    {
+      title: 'ГАВО г. Владимир — Государственный архив Владимирской области',
+      items: [
+        'Дело о постройке церкви (прошение Петра Никитина), 1776 — ф. 556, оп. 4, д. 254'
+      ]
+    },
+    {
+      title: 'Всероссийское генеалогическое древо (ВГД) и переписка',
+      items: [
+        'Тема ВГД «Кошелиха (Камкина Мордовская)» — https://forum.vgd.ru/2339/86148/',
+        'Личная переписка с модератором Rurikid (ВГД, 2–9.09.2026)'
+      ]
+    }
+  ];
+
+  /* ================= РЕНДЕР ================= */
+
+  function personLink(id) {
+    var p = byId[id];
+    if (!p) return '<span class="muted">—</span>';
+    return '<a href="#" class="plink' + (isDirect(id) ? ' direct' : '') + '" data-person="' + id + '">' +
+      esc(pName(p)) + '</a>';
+  }
+
+  function linkify(text) {
+    return esc(text).replace(/(https?:\/\/[^\s<]+)/g,
+      '<a href="$1" target="_blank" rel="noopener">$1</a>');
+  }
+
+  /* ----- Обзор ----- */
+  function renderOverview() {
+    var confirmed = P.filter(hasSource).length;
+    var hypo = P.length - confirmed;
+    var cards = [
+      { n: P.length, l: 'персон' },
+      { n: F.length, l: 'семей' },
+      { n: generationCount(), l: 'поколений' },
+      { n: confirmed, l: 'подтверждено', cls: 'is-ok' },
+      { n: hypo, l: 'гипотез', cls: 'is-hyp' }
+    ];
+    $('#overviewCards').innerHTML = cards.map(function (c) {
+      return '<div class="card ' + (c.cls || '') + '"><div class="num">' + c.n +
+        '</div><div class="lbl">' + esc(c.l) + '</div></div>';
+    }).join('');
+
+    var directCount = DIRECT_IDS.length;
+    var founder = null, earliest = null;
+    P.forEach(function (p) {
+      var y = parseYear(p.birth);
+      if (y === null) return;
+      if (!earliest || y < earliest.y) earliest = { y: y, p: p };
+    });
+    founder = byId['I1'] || earliest && earliest.p;
+
+    var intro = '';
+    intro += '<p>Сводка собрана по материалам ревизских сказок (РС), приходских метрик, писцовой книги и архивных дел. ' +
+      'Прямая линия Сустатовых прослежена непрерывно от Григория Васильевича Сустатова (1954) вверх до Ивана/эрз Сустата Савельевича (1660) — это ' +
+      directCount + ' персон в ' + directCount + ' поколениях подряд.</p>';
+    if (founder) {
+      intro += '<p>Ранние записи рода восходят к персоне <strong>' + esc(pName(founder)) + '</strong>' +
+        (founder.birth ? ' (' + esc(founder.birth) + ')' : '') + '; всего в базе ' + P.length +
+        ' персон и ' + F.length + ' брачных союзов, охватывающих ' + generationCount() + ' поколений.</p>';
+    }
+    intro += '<p>Каждой персоне присвоен статус. <span class="tag tag-ok">✅ подтверждено</span> — в данных указан архивный источник. ' +
+      '<span class="tag tag-hyp">❓ гипотеза</span> — источник не указан, сведения требуют проверки. ' +
+      'Персоны прямой линии дополнительно отмечены знаком <span class="tag tag-direct">★ прямая линия</span>.</p>';
+    $('#overviewIntro').innerHTML = intro;
+
+    // Колонка «подтверждено» — персоны прямой линии с источником.
+    var confDirect = DIRECT_IDS.map(function (id) { return byId[id]; }).filter(function (p) { return p && hasSource(p); });
+    var confHtml;
+    if (confDirect.length) {
+      confHtml = '<p class="small muted">Прямая линия, звенья которой опираются на указанный источник (' + confDirect.length + '):</p><ul>' +
+        confDirect.map(function (p) {
+          return '<li>' + personLink(p.id) + ' <span class="muted">' + esc(yearsLabel(p)) + '</span>' +
+            '<span class="src-snip">' + esc(p.source) + '</span></li>';
+        }).join('') + '</ul>';
+    } else {
+      confHtml = '<p class="muted">Прямых персон с явно указанным источником нет.</p>';
+    }
+    $('#overviewConfirmed').innerHTML = confHtml;
+
+    // Колонка «гипотеза» — звенья прямой линии без источника.
+    var hypDirect = DIRECT_IDS.map(function (id) { return byId[id]; }).filter(function (p) { return p && !hasSource(p); });
+    var hypHtml = '';
+    if (hypDirect.length) {
+      hypHtml += '<p class="small muted">Звенья прямой линии без указанного источника (' + hypDirect.length + '):</p><ul>' +
+        hypDirect.map(function (p) {
+          return '<li>' + personLink(p.id) + ' <span class="muted">' + esc(yearsLabel(p)) + '</span></li>';
+        }).join('') + '</ul>';
+    }
+    hypHtml += '<p class="small muted" style="margin-top:10px">Всего записей без источника в базе: ' + hypo +
+      '. Это персоны, для которых связь восстановлена по косвенным данным и нуждается в документальном подтверждении.</p>';
+    $('#overviewHypo').innerHTML = hypHtml;
+  }
+
+  /* ----- Прямая линия ----- */
+  function renderDirect() {
+    var lead = $('#directLead');
+    if (lead) {
+      lead.textContent = 'Прямые предки — ' + DIRECT_IDS.length +
+        ' персон. Нажмите на карточку, чтобы открыть подробности (примечание, источник, родители, супруги, дети).';
+    }
+    var host = $('#directLine');
+    if (!host) return;
+    var html = DIRECT_IDS.map(function (id, i) {
+      var p = byId[id];
+      if (!p) return '';
+      var st = statusOf(p);
+      var src = p.source ? p.source : (p.note ? p.note : 'источник не указан');
+      return '<div class="dp-card ' + st + '" data-person="' + id + '" tabindex="0" role="button" ' +
+        'aria-label="' + esc(pName(p)) + '">' +
+        '<div class="dp-idx">' + (i + 1) + '</div>' +
+        '<div class="dp-body">' +
+          '<div class="dp-name">' + esc(pName(p)) + '</div>' +
+          '<div class="dp-years">' + esc(yearsLabel(p)) + ' · поколение ' + (gen[id] + 1) + '</div>' +
+          '<div class="dp-src">' + esc(src) + '</div>' +
+        '</div>' +
+        '<div class="dp-status">' + badge(p) + '</div>' +
+      '</div>';
+    }).join('');
+    host.innerHTML = html;
+  }
+
+  /* ----- Дерево ----- */
+  function renderTreeNode(pid, visited) {
+    var p = byId[pid];
+    if (!p) return '';
+    if (visited[pid]) {
+      return '<li class="tree-ref"><span data-person="' + pid + '">' + esc(pName(p)) +
+        '</span> — смотрите выше в древе</li>';
+    }
+    visited[pid] = true;
+
+    var kids = childrenOf(pid).filter(function (k) { return byId[k]; });
+    var cls = ['tnode'];
+    cls.push(statusOf(p) === 'confirmed' ? 'ok' : 'hyp');
+    if (isDirect(pid)) cls.push('direct');
+
+    var inner = '<div class="' + cls.join(' ') + '" data-person="' + pid + '" tabindex="0" role="button">' +
+      '<span class="tn-name">' + esc(pName(p)) + '</span>' +
+      '<span class="tn-years">' + esc(shortYears(p)) + '</span>' +
+      (isDirect(pid) ? '<span class="tn-star">★</span>' : '') +
+      '<span class="muted" style="font-size:.8rem">' + (statusOf(p) === 'confirmed' ? '✅' : '❓') + '</span>' +
+    '</div>';
+
+    var li = '<li>';
+    if (kids.length) {
+      li += '<div class="tree-row">' +
+        '<button type="button" class="toggle-kids" aria-label="Свернуть/раскрыть ветку">–</button>' +
+        inner + '</div>';
+      li += '<ul>' + kids.map(function (k) { return renderTreeNode(k, visited); }).join('') + '</ul>';
+    } else {
+      li += '<div class="tree-row">' + inner + '</div>';
+    }
+    li += '</li>';
+    return li;
+  }
+
+  function renderTree() {
+    var host = $('#treeRoot');
+    if (!host) return;
+    // Корни: персоны без родителей, у которых есть дети. Плюс основатель.
+    var roots = P.filter(function (p) {
+      var noParents = !p.parents || p.parents.length === 0;
+      return noParents && (childrenOf(p.id).length > 0 || p.id === 'I1');
+    });
+    roots.sort(function (a, b) {
+      if (a.id === 'I1') return -1;
+      if (b.id === 'I1') return 1;
+      var ya = parseYear(a.birth), yb = parseYear(b.birth);
+      return ((ya || 9999) - (yb || 9999)) || pName(a).localeCompare(pName(b), 'ru');
+    });
+
+    if (!roots.length) { host.innerHTML = '<p class="muted">Нет данных для построения дерева.</p>'; return; }
+
+    var visited = {};
+    var html = '<ul class="tree">' + roots.map(function (r) {
+      return renderTreeNode(r.id, visited);
+    }).join('') + '</ul>';
+    host.innerHTML = html;
+  }
+
+  /* ----- Люди ----- */
+  function surnameOf(p) {
+    var n = pName(p).split(' ')[0] || '';
+    return n.replace(/\(.*/, '').trim();
+  }
+
+  function populateSurnames() {
+    var sel = $('#pSurname');
+    if (!sel) return;
+    var set = {};
+    P.forEach(function (p) { set[surnameOf(p)] = true; });
+    var list = Object.keys(set).sort(function (a, b) { return a.localeCompare(b, 'ru'); });
+    sel.innerHTML = '<option value="">Все фамилии</option>' + list.map(function (s) {
+      return '<option value="' + esc(s) + '">' + esc(s) + '</option>';
+    }).join('');
+  }
+
+  function renderPeople() {
+    var body = $('#peopleBody');
+    if (!body) return;
+
+    var q = norm(($('#pSearch') || {}).value || '');
+    var sur = ($('#pSurname') || {}).value || '';
+    var fromRaw = ($('#pYearFrom') || {}).value || '';
+    var toRaw = ($('#pYearTo') || {}).value || '';
+    var from = fromRaw ? parseInt(fromRaw, 10) : NaN;
+    var to = toRaw ? parseInt(toRaw, 10) : NaN;
+
+    var list = P.filter(function (p) {
+      if (q && norm(pName(p)).indexOf(q) === -1) return false;
+      if (sur && surnameOf(p) !== sur) return false;
+      var y = parseYear(p.birth);
+      if (!isNaN(from) && (y === null || y < from)) return false;
+      if (!isNaN(to) && (y === null || y > to)) return false;
+      return true;
+    });
+
+    list.sort(function (a, b) {
+      var ya = parseYear(a.birth), yb = parseYear(b.birth);
+      if (ya !== yb) return (ya === null ? 99999 : ya) - (yb === null ? 99999 : yb);
+      return pName(a).localeCompare(pName(b), 'ru');
+    });
+
+    body.innerHTML = list.map(function (p) {
+      return '<tr class="' + (isDirect(p.id) ? 'direct' : '') + '" data-person="' + p.id + '">' +
+        '<td>' + (isDirect(p.id) ? '<span class="star">★</span>' : '') + esc(pName(p)) + '</td>' +
+        '<td>' + esc(yearsLabel(p)) + '</td>' +
+        '<td>' + (gen[p.id] + 1) + '</td>' +
+        '<td>' + badge(p) + '</td>' +
+      '</tr>';
+    }).join('') || '<tr><td colspan="4" class="muted">Ничего не найдено.</td></tr>';
+
+    var count = $('#peopleCount');
+    if (count) count.textContent = 'Показано ' + list.length + ' из ' + P.length + ' персон.';
+  }
+
+  /* ----- Хронология ----- */
+  function buildEvents() {
+    var events = [];
+    P.forEach(function (p) {
+      var y = parseYear(p.birth);
+      if (y) events.push({ y: y, type: 'birth', ids: [p.id], who: pName(p) });
+      var dy = parseYear(p.death);
+      if (dy) events.push({ y: dy, type: 'death', ids: [p.id], who: pName(p) });
+    });
+    F.forEach(function (f) {
+      var y = parseYear(f.mdate);
+      if (!y) return;
+      var ids = [f.h, f.w].filter(function (x) { return x && byId[x]; });
+      events.push({ y: y, type: 'marr', ids: ids, date: f.mdate });
+    });
+    events.sort(function (a, b) {
+      if (a.y !== b.y) return a.y - b.y;
+      var order = { birth: 0, marr: 1, death: 2 };
+      return order[a.type] - order[b.type];
+    });
+    return events;
+  }
+
+  var TYPE_LABEL = { birth: 'рождение', marr: 'брак', death: 'смерть' };
+
+  function renderChronology() {
+    var host = $('#timeline');
+    if (!host) return;
+    var events = buildEvents();
+    var summary = $('#chronoSummary');
+    if (summary) {
+      summary.textContent = 'Всего событий: ' + events.length + ' (' +
+        events.filter(function (e) { return e.type === 'birth'; }).length + ' рождений, ' +
+        events.filter(function (e) { return e.type === 'marr'; }).length + ' браков, ' +
+        events.filter(function (e) { return e.type === 'death'; }).length + ' смертей).';
+    }
+
+    var groups = {};
+    var years = [];
+    events.forEach(function (e) {
+      if (!groups[e.y]) { groups[e.y] = []; years.push(e.y); }
+      groups[e.y].push(e);
+    });
+    years.sort(function (a, b) { return a - b; });
+
+    host.innerHTML = years.map(function (y) {
+      var items = groups[y].map(function (e) {
+        var kind = '<span class="tl-kind ' + e.type + '">' + TYPE_LABEL[e.type] + '</span>';
+        var who;
+        if (e.type === 'marr') {
+          var names = e.ids.map(personLink).join(' <span class="muted">⚭</span> ');
+          who = (names || '<span class="muted">супруги не указаны</span>') +
+            (e.date ? ' <span class="muted">(' + esc(e.date) + ')</span>' : '');
+        } else {
+          who = e.ids.map(personLink).join(', ');
+        }
+        return '<div class="tl-ev ' + e.type + '">' + kind + who + '</div>';
+      }).join('');
+      return '<div class="tl-group"><div class="tl-year">' + y + '</div>' +
+        '<div class="tl-events">' + items + '</div></div>';
+    }).join('') || '<p class="muted">Нет датированных событий.</p>';
+  }
+
+  /* ----- Источники ----- */
+  function renderSources() {
+    var host = $('#sourcesRoot');
+    if (!host) return;
+    host.innerHTML = SOURCES.map(function (g) {
+      return '<div class="src-group"><h3>' + esc(g.title) + '</h3>' +
+        g.items.map(function (it) {
+          return '<div class="src-item">' + linkify(it) + '</div>';
+        }).join('') + '</div>';
+    }).join('');
+  }
+
+  /* ----- Карточка персоны (панель) ----- */
+  function section(title, inner) {
+    return '<div class="panel-sec"><h4>' + title + '</h4>' + inner + '</div>';
+  }
+
+  function openPerson(id) {
+    var p = byId[id];
+    if (!p) return;
+    var panel = $('#panel');
+    var overlay = $('#overlay');
+    var parts = [];
+
+    parts.push('<div class="panel-head"><div><h2>' + esc(pName(p)) + '</h2>' +
+      '<div class="panel-years">' + esc(yearsLabel(p)) + '</div></div>' +
+      '<button type="button" class="panel-close" id="panelClose" aria-label="Закрыть">×</button></div>');
+
+    parts.push('<div class="panel-badges">' + badge(p) +
+      (isDirect(id) ? '<span class="tag tag-direct">★ прямая линия</span>' : '') +
+      '<span class="tag tag-gen">поколение ' + (gen[id] + 1) + '</span></div>');
+
+    parts.push(section('Примечание', p.note ? '<p>' + esc(p.note) + '</p>' : '<p class="muted">нет</p>'));
+    parts.push(section('Источник', p.source ? '<p>' + linkify(p.source) + '</p>' : '<p class="muted">не указан</p>'));
+
+    var parents = (p.parents || []).map(personLink);
+    parts.push(section('Родители', parents.length
+      ? '<ul class="rel">' + parents.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>'
+      : '<p class="muted">не указаны</p>'));
+
+    var sp = spousesOf(p);
+    if (sp.length) {
+      var li = sp.map(function (s) {
+        var name = s.spouseId ? personLink(s.spouseId) : '<span class="muted">не указан(а)</span>';
+        var md = s.fam.mdate ? '<span class="muted">брак ' + esc(s.fam.mdate) + '</span>' : '';
+        return '<li>' + name + md + '</li>';
+      }).join('');
+      parts.push(section('Супруги', '<ul class="rel">' + li + '</ul>'));
+    } else {
+      parts.push(section('Супруги', '<p class="muted">не указаны</p>'));
+    }
+
+    var kids = childrenOf(id).filter(function (k) { return byId[k]; });
+    parts.push(section('Дети', kids.length
+      ? '<ul class="rel">' + kids.map(function (k) { return '<li>' + personLink(k) + '</li>'; }).join('') + '</ul>'
+      : '<p class="muted">нет данных</p>'));
+
+    panel.innerHTML = parts.join('');
+    panel.classList.add('open');
+    panel.setAttribute('aria-hidden', 'false');
+    overlay.classList.add('open');
+    panel.scrollTop = 0;
+  }
+
+  function closePanel() {
+    var panel = $('#panel');
+    var overlay = $('#overlay');
+    panel.classList.remove('open');
+    panel.setAttribute('aria-hidden', 'true');
+    if (!$('#sideNav').classList.contains('open')) overlay.classList.remove('open');
+  }
+
+  /* ----- Навигация ----- */
+  function switchView(name) {
+    $$('.view').forEach(function (v) {
+      v.classList.toggle('active', v.id === 'view-' + name);
+    });
+    $$('.side-nav button').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-view') === name);
+    });
+    closeNav();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function openNav() {
+    $('#sideNav').classList.add('open');
+    $('#overlay').classList.add('open');
+    $('#navToggle').setAttribute('aria-expanded', 'true');
+  }
+  function closeNav() {
+    $('#sideNav').classList.remove('open');
+    $('#navToggle').setAttribute('aria-expanded', 'false');
+    if (!$('#panel').classList.contains('open')) $('#overlay').classList.remove('open');
+  }
+
+  /* ----- Обработчики ----- */
+  function bind() {
+    document.addEventListener('click', function (e) {
+      var navBtn = e.target.closest('[data-view]');
+      if (navBtn) { switchView(navBtn.getAttribute('data-view')); return; }
+
+      var toggle = e.target.closest('.toggle-kids');
+      if (toggle) {
+        e.stopPropagation();
+        var row = toggle.closest('.tree-row');
+        var li = row && row.parentNode;
+        if (li) {
+          var collapsed = li.classList.toggle('tree-collapsed');
+          toggle.textContent = collapsed ? '+' : '–';
+        }
+        return;
+      }
+
+      var person = e.target.closest('[data-person]');
+      if (person) { e.preventDefault(); openPerson(person.getAttribute('data-person')); return; }
+
+      if (e.target.id === 'panelClose') { closePanel(); return; }
+
+      if (e.target.id === 'overlay') {
+        if ($('#sideNav').classList.contains('open')) closeNav();
+        else closePanel();
+        return;
+      }
+
+      if (e.target.closest('#navToggle')) {
+        if ($('#sideNav').classList.contains('open')) closeNav(); else openNav();
+        return;
+      }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        if ($('#sideNav').classList.contains('open')) closeNav();
+        else closePanel();
+      }
+    });
+
+    // Enter/Space на карточках с ролью button.
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      var el = document.activeElement;
+      if (el && el.hasAttribute && el.hasAttribute('data-person') && el.getAttribute('role') === 'button') {
+        e.preventDefault();
+        openPerson(el.getAttribute('data-person'));
+      }
+    });
+
+    var search = $('#pSearch');
+    if (search) search.addEventListener('input', renderPeople);
+    var sur = $('#pSurname');
+    if (sur) sur.addEventListener('change', renderPeople);
+    var yf = $('#pYearFrom'); if (yf) yf.addEventListener('input', renderPeople);
+    var yt = $('#pYearTo'); if (yt) yt.addEventListener('input', renderPeople);
+    var reset = $('#pReset');
+    if (reset) reset.addEventListener('click', function () {
+      if (search) search.value = '';
+      if (sur) sur.value = '';
+      if (yf) yf.value = '';
+      if (yt) yt.value = '';
+      renderPeople();
+    });
+
+    var ex = $('#treeExpand');
+    if (ex) ex.addEventListener('click', function () {
+      $$('#treeRoot li.tree-collapsed').forEach(function (li) { li.classList.remove('tree-collapsed'); });
+      $$('#treeRoot .toggle-kids').forEach(function (b) { b.textContent = '–'; });
+    });
+    var col = $('#treeCollapse');
+    if (col) col.addEventListener('click', function () {
+      $$('#treeRoot ul.tree > li').forEach(function (li) { li.classList.add('tree-collapsed'); });
+      $$('#treeRoot .toggle-kids').forEach(function (b) { b.textContent = '+'; });
+    });
+  }
+
+  /* ----- Инициализация ----- */
+  function init() {
+    renderOverview();
+    renderDirect();
+    renderTree();
+    populateSurnames();
+    renderPeople();
+    renderChronology();
+    renderSources();
+    bind();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+
+</script>
 </body>
 </html>
