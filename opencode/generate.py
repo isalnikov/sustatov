@@ -28,6 +28,10 @@ SRC = {
  "veselovsky": {"type": "book", "ref": "Веселовский С.Б. Арзамасские поместные акты (1578–1618). М., 1915"},
  "demidov": {"type": "article", "ref": "Демидов А.Н. «Еделевский» список… 1572 г. Финно-угорский мир, т.12 №1, 2020"},
  "rgada": {"type": "archive", "ref": "РГАДА, ф.350, оп.2, д.114, лл.1262–1267"},
+ "rgada1719": {"type": "archive", "ref": "РГАДА, ф.350, оп.2, д.85, лл.939–941 (РС 1719, д. Сыресева)"},
+ "vgd75748": {"type": "forum", "ref": "https://forum.vgd.ru/2339/75748/30.htm"},
+ "pis1677": {"type": "archive", "ref": "Писцовая книга 1677, Киреев — Молчанов, д. Сыресева"},
+ "perep1688": {"type": "url", "ref": "https://niign.ru/knigi/perepisnyie-knigi-alatyirskogo-uezda.pdf"},
  "cano60": {"type": "archive", "ref": "ЦАНО, ф.60, оп.239А, д.463, 599"},
  "cano570": {"type": "archive", "ref": "ЦАНО, ф.570, оп.10, д.142–148"},
  "gedcom": {"type": "file", "ref": "MyHeritage GEDCOM"},
@@ -37,7 +41,7 @@ SRC = {
 add({"id":"X01","surname":"Сустатов","given_name":"Сыресь","patronymic":"","full_name":"Сыресь Сустатов","sex":"M",
 "birth":{"date":"","place":"Арзамасский уезд"},"death":{"date":"","place":"","cause":""},
 "status":"CONFIRMED","category":"xvii","generation":0,"relation_to_direct_line":"родоначальник арзамасско-нижегородской ветви (связь с прямой линией не доказана)",
-"social_estate":"мурза (мордовский князь)","occupation":"","religion":"дохристианская мордва (эрзя)","notes":"«еделевский мурза»; упом. 1596 и 1603; родовое «знамя» (бортная тамга) изображено в акте 1596",
+"social_estate":"мурза (мордовский князь)","occupation":"","religion":"дохристианская мордва (эрзя)","notes":"«еделевский мурза»; упом. 1596 и 1603; родовое «знамя» (бортная тамга) изображено в акте 1596. Общий корень «Сустат» с гипотезой эрз. имени D02 — родство с прямой линией не доказано; см. ivan_savelyev_sustat.md",
 "relationships":{"father":None,"mother":None,"spouses":[],"children":[]},
 "sources":[SRC["veselovsky"],SRC["demidov"]],"events":[{"type":"mention","date":"1596","note":"акт №100 — Сыресь Сустатов с «знаменем»"},{"type":"mention","date":"1603","note":"акт №177"}]})
 
@@ -105,26 +109,26 @@ add({"id":"X10","surname":"Еделев","given_name":"Надежа","patronymic
 "sources":[SRC["demidov"]],"events":[{"type":"mention","date":"1643","note":""}]})
 
 # ===== Прямая линия =====
-add({"id":"D00","surname":"","given_name":"Савелий","patronymic":"","full_name":"Савелий (?)","sex":"M",
-"birth":{"date":"","place":"д. Сыресева?"},"death":{"date":"","place":"","cause":""},
-"status":"HYPOTHESIS","category":"direct","generation":0,"relation_to_direct_line":"отец Ивана Савельева (реконструкция по отчеству)",
-"social_estate":"ясачная/дворцовая мордва","occupation":"","religion":"","notes":"«Савельев» = сын Савелия; до крещения мог иметь эрзянское имя",
+add({"id":"D00","surname":"","given_name":"Сывель","patronymic":"","full_name":"Сывель (Савелий)","sex":"M",
+"birth":{"date":"~1600–1625","place":"д. Сыресева?"},"death":{"date":"","place":"","cause":""},
+"status":"PROBABLE","category":"direct","generation":0,"relation_to_direct_line":"отец Ивана Савельева (реконструкция по отчеству и писцовой 1677)",
+"social_estate":"ясачная/дворцовая мордва","occupation":"","religion":"дохристианская мордва (эрзя)","notes":"«Савельев» = сын Савелия; в писцовой 1677 — «Бесчайко Севельев» (язычник), вероятно брат; эрз. Сывель/Севель («мясо»). См. ivan_savelyev_sustat.md",
 "relationships":{"father":None,"mother":None,"spouses":[],"children":["D02"]},
-"sources":[SRC["rgada"]],"events":[]})
+"sources":[SRC["pis1677"],SRC["rgada1719"]],"events":[{"type":"mention","date":"1677","note":"«Бесчайко Севельев», у него сын Митко (писцовая книга, д. Сыресева)"}]})
 
 add({"id":"D02","surname":"","given_name":"Иван","patronymic":"","full_name":"Иван Савельев","sex":"M",
-"birth":{"date":"","place":"дворцовая деревня Сыресева"},"death":{"date":"","place":"","cause":""},
+"birth":{"date":"~1654–1664","place":"дворцовая деревня Сыресева"},"death":{"date":"","place":"","cause":""},
 "status":"CONFIRMED","category":"direct","generation":0,"relation_to_direct_line":"отец Никиты Ивановича",
-"social_estate":"ясачная/дворцовая мордва","occupation":"","religion":"новокрещён","notes":"РС 1719 д. Сыресево: «новокрещен Иван Савельев — 85 (возраст завышен), сын его Никита — 5»",
+"social_estate":"ясачная/дворцовая мордва","occupation":"","religion":"новокрещён","notes":"РС 1719: «новокрещен Иван Савельев — 85 (возраст завышен), сын его Никита — 5». Эрз. имя «Сустат» — HYPOTHESIS (не в РС). См. ivan_savelyev_sustat.md, Иван_Савельев.md",
 "relationships":{"father":"D00","mother":None,"spouses":[],"children":["D03"]},
-"sources":[SRC["rgada"]],"events":[]})
+"sources":[SRC["rgada1719"],SRC["vgd75748"],SRC["pis1677"]],"events":[{"type":"mention","date":"1719","note":"новокрещён, сын Никита — 5 л."}]})
 
 add({"id":"D03","surname":"Сустатов","given_name":"Никита","patronymic":"Иванович","full_name":"Никита Иванович Сустатов","sex":"M",
 "birth":{"date":"~1714–1715","place":"дворцовая деревня Сыресева"},"death":{"date":"1773","place":"","cause":""},
 "status":"CONFIRMED","category":"direct","generation":1,"relation_to_direct_line":"прямой предок",
-"social_estate":"ясачная/дворцовая мордва","occupation":"","religion":"новокрещён","notes":"РС 1719 (5 л.), 1744 (29 л., «прибывшие из д. Сыресевой»), 1763 (48 л.), †1773 (РС 1782)",
+"social_estate":"ясачная/дворцовая мордва","occupation":"","religion":"новокрещён","notes":"РС 1719 (5 л.), 1748 (29 л., «Никита Иванов» — без фамилии), 1763 (48 л.), †1773 (РС 1782). Фамилия «Сустатов» — PROBABLE до 1858",
 "relationships":{"father":"D02","mother":None,"spouses":["SP01"],"children":["D04","S13"]},
-"sources":[SRC["rgada"]],"events":[{"type":"migration","date":"~1724","note":"переселение из д. Сыресевой в Камкину (Кошелиху)"}]})
+"sources":[SRC["rgada"],SRC["rgada1719"],SRC["vgd75748"]],"events":[{"type":"migration","date":"~1724","note":"переселение из д. Сыресевой в Камкину (Кошелиху)"},{"type":"mention","date":"1748","note":"«Прибылые из дворцовой деревни Сыресевой: Никита Иванов – 29, сын Пётр – 8»"}]})
 
 add({"id":"D04","surname":"Сустатов","given_name":"Пётр","patronymic":"Никитич","full_name":"Пётр Никитич Сустатов","sex":"M",
 "birth":{"date":"~1736–1740","place":"с. Кошелиха (Камкина)"},"death":{"date":"1819","place":"","cause":""},
@@ -164,9 +168,9 @@ add({"id":"D08","surname":"Сустатов","given_name":"Иван","patronymic
 add({"id":"D09","surname":"Сустатов","given_name":"Василий","patronymic":"Иванович","full_name":"Василий Иванович Сустатов","sex":"M",
 "birth":{"date":"30.12.1890","place":"с. Кошелиха, Ардатовский уезд"},"death":{"date":"1934","place":"","cause":""},
 "status":"CONFIRMED","category":"direct","generation":7,"relation_to_direct_line":"прямой предок",
-"social_estate":"крестьянин","occupation":"","religion":"православие","notes":"метрика 30.12.1890; брак 30.06.1908 с Параскевой Фёдоровной Королёвой; ПМВ: 3-й Заамурский полк, ранен 15.06.1916",
+"social_estate":"крестьянин","occupation":"","religion":"православие","notes":"метрика 30.12.1890 (родители: Иван Стефанович + Анна Матвеевна); брак 30.06.1908 — «Василий Иванович»; отец D08, не Григорий ~1875 (GEDCOM). ПМВ: 3-й Заамурский полк, ранен 15.06.1916. См. koshelikha_metriki_nahodki.md",
 "relationships":{"father":"D08","mother":"SP16","spouses":["SP06"],"children":["D10","S06","S07"]},
-"sources":[SRC["cano570"],SRC["vgd100"]],"events":[{"type":"marriage","date":"30.06.1908","note":"с Параскевой Фёдоровной Королёвой (17 л.)"},{"type":"military","date":"1916","note":"ранен, 3-й Заамурский пограничный полк"}]})
+"sources":[SRC["cano570"],SRC["vgd100"],SRC["vgd160"]],"events":[{"type":"marriage","date":"30.06.1908","note":"«Сустатов Василий Иванович (17½ л.) + Королёва Параскева Фёдоровна (17 л.)»"},{"type":"military","date":"1916","note":"ранен, 3-й Заамурский пограничный полк"}]})
 
 add({"id":"D10","surname":"Сустатов","given_name":"Григорий","patronymic":"Васильевич","full_name":"Григорий Васильевич Сустатов","sex":"M",
 "birth":{"date":"19.01.1912","place":"с. Кошелиха, Горьковская обл."},"death":{"date":"10.03.1942","place":"с. Приколотное, Харьковская обл.","cause":"умер от ран (ВОВ)"},
@@ -318,25 +322,25 @@ add({"id":"C16","surname":"Сустатов","given_name":"Иван","patronymic
 "sources":[SRC["cano60"]],"events":[]})
 
 add({"id":"C17","surname":"Сустатов","given_name":"Иван","patronymic":"Иванович","full_name":"Иван Иванович Сустатов","sex":"M",
-"birth":{"date":"~1815","place":"с. Кошелиха"},"death":{"date":"","place":"","cause":""},
+"birth":{"date":"~1813–1815","place":"с. Кошелиха"},"death":{"date":"1858–1862","place":"","cause":""},
 "status":"CONFIRMED","category":"cousin","generation":5,"relation_to_direct_line":"боковая ветвь (не прямая линия)",
-"social_estate":"государственный крестьянин","occupation":"","religion":"","notes":"РС 1858 (36/43); жена Матрёна Фёдоровна",
+"social_estate":"государственный крестьянин","occupation":"","religion":"","notes":"РС 1858 (36/43); 2-й брак 27.05.1857 с Матрёной Фёдоровной (вдовец, 44 г.); † до 11.1862 (Федот — «сын умершего»). Дети: Фёдор, Федот, Иван ~1847, Иван ~1851. См. koshelikha_metriki_nahodki.md",
 "relationships":{"father":"C16","mother":"SP04","spouses":["SP05"],"children":["S04","S05","C18","C19"]},
-"sources":[SRC["cano60"]],"events":[]})
+"sources":[SRC["cano60"],SRC["vgd160"]],"events":[{"type":"marriage","date":"27.05.1857","note":"вдовец 44 г. + солдатка Матрёна Фёдоровна 36 л."},{"type":"death","date":"1858–1862","note":"ум. до брака сына Федота (11.1862)"}]})
 
 add({"id":"C18","surname":"Сустатов","given_name":"Иван","patronymic":"Иванович","full_name":"Иван Иванович Сустатов","sex":"M",
-"birth":{"date":"~1847","place":"с. Кошелиха"},"death":{"date":"","place":"","cause":""},
-"status":"CONFIRMED","category":"cousin","generation":6,"relation_to_direct_line":"боковая ветвь",
-"social_estate":"государственный крестьянин","occupation":"","religion":"","notes":"сын Ивана Ивановича (~1815), ревизия 1858",
+"birth":{"date":"~1847","place":"с. Кошелиха"},"death":{"date":"до 1879","place":"","cause":""},
+"status":"CONFIRMED","category":"cousin","generation":6,"relation_to_direct_line":"боковая ветвь; не отец Василия ~1890",
+"social_estate":"государственный крестьянин","occupation":"солдат","religion":"","notes":"РС 1858 (4/11); солдат, † до 02.02.1879; вдова Анисья Степановна (~1844) вышла за Приписнова. Не может быть отцом Василия ~1891",
 "relationships":{"father":"C17","mother":"SP05","spouses":[],"children":[]},
-"sources":[SRC["cano60"]],"events":[]})
+"sources":[SRC["cano60"],SRC["vgd160"]],"events":[{"type":"mention","date":"02.02.1879","note":"вдова Анисья — жена умерш. солдата Сустатова Ивана Ивановича, 35 л."}]})
 
 add({"id":"C19","surname":"Сустатов","given_name":"Иван","patronymic":"Иванович","full_name":"Иван Иванович Сустатов","sex":"M",
-"birth":{"date":"~1851","place":"с. Кошелиха"},"death":{"date":"","place":"","cause":""},
-"status":"CONFIRMED","category":"cousin","generation":6,"relation_to_direct_line":"боковая ветвь (тёзка-брат)",
-"social_estate":"государственный крестьянин","occupation":"","religion":"","notes":"сын Ивана Ивановича (~1815), ревизия 1858",
+"birth":{"date":"~1850–1851","place":"с. Кошелиха"},"death":{"date":"","place":"","cause":""},
+"status":"CONFIRMED","category":"cousin","generation":6,"relation_to_direct_line":"боковая ветвь (тёзка-брат); не прямая линия",
+"social_estate":"государственный крестьянин","occupation":"","religion":"","notes":"РС 1858 (2 мес./7); брак 08.11.1868 (18 л.) + Анна Ивановна (17 л.). Гипотетический кандидат в отцы Василия — маловероятно (прямая линия через Ивана Стефановича)",
 "relationships":{"father":"C17","mother":"SP05","spouses":[],"children":[]},
-"sources":[SRC["cano60"]],"events":[]})
+"sources":[SRC["cano60"],SRC["vgd160"]],"events":[{"type":"marriage","date":"08.11.1868","note":"1 бр., 18 л. + Анна Ивановна, 17 л."}]})
 
 add({"id":"C03","surname":"Сустатов","given_name":"Александр","patronymic":"Фёдорович","full_name":"Александр Фёдорович Сустатов","sex":"M",
 "birth":{"date":"~1870","place":"с. Кошелиха"},"death":{"date":"","place":"","cause":""},
@@ -453,14 +457,6 @@ add({"id":"P04","surname":"Порунов","given_name":"Иван","patronymic":
 "social_estate":"","occupation":"красноармеец 201 танк. бр.","religion":"","notes":"погиб в ВОВ",
 "relationships":{"father":"P03","mother":None,"spouses":[],"children":[]},
 "sources":[SRC["vgd20"]],"events":[]})
-
-# ===== Неизвестный Иван (отец Никиты) =====
-add({"id":"D02","surname":"","given_name":"Иван","patronymic":"","full_name":"Иван (?)","sex":"M",
-"birth":{"date":"~кон. XVII в.","place":"дворцовая деревня Сыресева"},"death":{"date":"","place":"","cause":""},
-"status":"HYPOTHESIS","category":"direct","generation":0,"relation_to_direct_line":"отец Никиты Ивановича (не идентифицирован)",
-"social_estate":"","occupation":"","religion":"","notes":"отец Никиты Иванова; в источниках не найден; возможно записан под эрзянским именем до крещения",
-"relationships":{"father":None,"mother":None,"spouses":[],"children":["D03"]},
-"sources":[],"events":[]})
 
 # ===== Запись =====
 for pid, d in P.items():

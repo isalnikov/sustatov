@@ -1,0 +1,1984 @@
+0 HEAD
+1 SOUR MP World
+2 VERS 1.0
+1 DATE 08 SEP 2026
+2 TIME 14:50:28
+1 SUBM @I500027@
+1 GEDC
+2 VERS 5.5.1
+2 FORM LINEAGE-LINKED
+1 CHAR UTF-8
+0 @I500027@ INDI
+1 FAMS @F500427@ 
+1 NAME Савелий
+2 GIVN Савелий
+1 DEAT Y
+1 SEX M
+0 @I500011@ INDI
+1 FAMS @F500428@ 
+1 FAMC @F500179@ 
+1 NAME Иван Савельевич
+2 GIVN Иван
+1 BIRT
+2 DATE 1660
+2 PLAC д. Сыресево (РС)
+1 DEAT Y
+2 DATE 1719
+1 SEX M
+0 @I500010@ INDI
+1 FAMS @F500429@ 
+1 NAME Авдотья Васильевна
+2 GIVN Авдотья
+1 BIRT
+2 DATE 1713
+1 DEAT Y
+2 DATE 1740
+1 SEX F
+1 NOTE ~1713 («старинная той деревни»)
+0 @I500029@ INDI
+1 FAMS @F500429@ 
+1 FAMC @F500180@ 
+1 NAME Никита Иванович /Сустатов/
+2 GIVN Никита
+2 SURN Сустатов
+1 BIRT
+2 DATE 1714
+1 DEAT Y
+2 DATE 1773
+1 SEX M
+0 @I500030@ INDI
+1 FAMS @F500431@ 
+1 FAMC @F500182@ 
+1 FAMC @F500184@ 
+1 NAME Пётр Никитич /Сустатов/
+2 GIVN Пётр
+2 SURN Сустатов
+1 BIRT
+2 DATE 1740
+1 DEAT Y
+2 DATE 1819
+1 SEX M
+0 @I500008@ INDI
+1 FAMS @F500431@ 
+1 NAME Аксинья Алексеевна
+2 GIVN Аксинья
+1 BIRT
+2 DATE 1740
+2 PLAC Аксинья Алексеевна (из Автодеево)
+1 SEX F
+0 @I500028@ INDI
+1 FAMS @F500432@ 
+1 FAMC @F500182@ 
+1 FAMC @F500184@ 
+1 NAME Федосья
+2 GIVN Федосья
+1 DEAT Y
+1 SEX F
+0 @I500009@ INDI
+1 FAMS @F500433@ 
+1 FAMC @F500182@ 
+1 FAMC @F500184@ 
+1 NAME Михаил
+2 GIVN Михаил
+1 BIRT
+2 DATE 1752
+1 SEX M
+1 NOTE 1763 (III ревизия): «Никита Иванович — 47; жена Авдотья Васильевна — 50; сын Пётр Никитич — 27; жена Петра Аксинья Алексеевна — 23; сын Михаил — 11; сын Андрей — 3; дочь Федосья — 10».
+0 @I500007@ INDI
+1 FAMS @F500435@ 
+1 FAMC @F500187@ 
+1 NAME Михаил
+2 GIVN Михаил
+1 BIRT
+2 DATE 1752
+1 DEAT Y
+1 SEX M
+0 @I500006@ INDI
+1 FAMS @F500436@ 
+1 FAMC @F500187@ 
+1 NAME Марфа
+2 GIVN Марфа
+1 BIRT
+2 DATE 1774
+1 DEAT Y
+1 SEX F
+0 @I500005@ INDI
+1 FAMS @F500437@ 
+1 NAME Дарья Ермолаевна
+2 GIVN Дарья
+1 BIRT
+2 DATE 1760
+2 PLAC Дарья Ермолаевна (из д. Теряевы)
+1 DEAT Y
+1 SEX F
+0 @I500033@ INDI
+1 FAMS @F500437@ 
+1 FAMC @F500187@ 
+1 NAME Андрей Петрович /Сустатов/
+2 GIVN Андрей
+2 SURN Сустатов
+1 BIRT
+2 DATE 1761
+1 DEAT Y
+2 DATE 1811
+1 SEX M
+0 @I500013@ INDI
+1 FAMS @F500439@ 
+1 FAMC @F500194@ 
+1 FAMC @F500196@ 
+1 NAME Кондратий Андреевич /Сустатов/
+2 GIVN Кондратий
+2 SURN Сустатов
+1 BIRT
+2 DATE 1805
+1 DEAT Y
+2 DATE 1847
+1 SEX M
+0 @I500032@ INDI
+1 FAMS @F500440@ 
+1 FAMC @F500194@ 
+1 FAMC @F500196@ 
+1 NAME Ефим
+2 GIVN Ефим
+1 DEAT Y
+1 SEX M
+0 @I500003@ INDI
+1 FAMS @F500441@ 
+1 FAMC @F500194@ 
+1 FAMC @F500196@ 
+1 NAME Иван
+2 GIVN Иван
+1 BIRT
+2 DATE 1813
+1 DEAT Y
+2 DATE 1833
+1 SEX M
+0 @I500034@ INDI
+1 FAMS @F500442@ 
+1 FAMC @F500194@ 
+1 FAMC @F500196@ 
+1 NAME Василий Андреевич /Сустатов/
+2 GIVN Василий
+2 SURN Сустатов
+1 BIRT
+2 DATE 1792
+1 DEAT Y
+1 SEX M
+0 @I500004@ INDI
+1 FAMS @F500442@ 
+1 NAME Ульяна
+2 GIVN Ульяна
+1 BIRT
+2 DATE 1795
+1 SEX F
+0 @I500031@ INDI
+1 FAMS @F500443@ 
+1 FAMC @F500194@ 
+1 FAMC @F500196@ 
+1 NAME Лев
+2 GIVN Лев
+1 DEAT Y
+1 SEX M
+0 @I500015@ INDI
+1 FAMS @F500445@ 
+1 NAME Анна Тимофеевна
+2 GIVN Анна
+1 DEAT Y
+1 SEX F
+1 NOTE 09.11.1845 г. (по ст. стилю) – бракосочетание Степана Васильевича (сына Василия Андреевича, 1-й бр., 18 л.) и Анны Тимофеевны (дочь отданного в рекруты Тимофея Логиновича, 1-й бр., 17 л.)
+0 @I500000@ INDI
+1 FAMS @F500445@ 
+1 FAMC @F500202@ 
+1 NAME Степан Васильевич /Сустатов/
+2 GIVN Степан
+2 SURN Сустатов
+1 BIRT
+2 DATE 1827
+1 DEAT Y
+2 DATE 1879
+1 SEX M
+1 NOTE 12.02.1866 г. (по ст. стилю) – родился сын Иван у билетного солдата села Кошелихи Стефана Васильевича и жены его Анны Тимофеевны
+2 CONC  
+2 CONC  Восприемники: села Кошелихи крестьяне Федосей Иванович и Матрона Филипповна
+2 CONC  
+2 CONC  
+2 CONC  брак 09.11.1845 (18+17 л.)
+2 CONC                            │   дочь рекрута Тимофея Логиновича
+2 CONC                            │   билетный солдат; дети: Степан (~1854), Фёдор, Семён
+0 @I500002@ INDI
+1 FAMS @F500446@ 
+1 FAMC @F500202@ 
+1 NAME Аким
+2 GIVN Аким
+1 BIRT
+2 DATE 1813
+1 SEX M
+0 @I500001@ INDI
+1 FAMS @F500447@ 
+1 FAMC @F500202@ 
+1 NAME Матрёна
+2 GIVN Матрёна
+1 BIRT
+2 DATE 1821
+1 DEAT Y
+1 SEX F
+0 @I500016@ INDI
+1 FAMS @F500448@ 
+1 NAME Матвей Тихонович /Муянов/
+2 GIVN Матвей
+2 SURN Муянов
+1 BIRT
+2 DATE 1828
+2 PLAC с. Кошелиха
+1 SEX M
+1 NOTE РС 1851: «Муянов Пётр Семёнович — 46; приемыш Матвей Тихонович — 23; жена его Матрёна Степановна — 22; дочь Варвара — 3»
+2 CONC  
+2 CONC  Три ветви рода Муяновых (по ревизиям)
+2 CONC  Никита Антонович (~1794–†1857) → Дмитрий (~1819–†1845), Семён (~1821), Еремей (~1831) → Иван Иеремиевич (~1863).
+2 CONC  Пётр Семёнович (~1805) — приёмная семья Матвея.
+2 CONC  Пётр Андреевич (~1803) → Михаил (~1847–†1855), Степан (1857).
+2 CONC  Дополнительно (XX век)
+2 CONC  ВОВ: Алексей Павлович (1926, ст. лейтенант, медали), Василий Фёдорович (1925).
+2 CONC  Промыслы: Павел Иванович (кирпичник), Фёдор Фёдорович (портной).
+2 CONC  Ранняя история: Ефим Иванович Муянов — ополчение 1812 г.; фамилия от эрзянского имени «Муян».
+0 @I500019@ INDI
+1 FAMS @F500450@ 
+1 FAMC @F500210@ 
+1 NAME Варвара Матвеевна
+2 GIVN Варвара
+1 BIRT
+2 DATE 1848
+1 DEAT Y
+1 SEX F
+0 @I500113@ INDI
+1 FAMS @F500451@ 
+1 NAME Фёдор /Королёв/
+2 GIVN Фёдор
+2 SURN Королёв
+1 DEAT Y
+1 SEX M
+0 @I500021@ INDI
+1 FAMS @F500452@ 
+1 FAMC @F500205@ 
+1 NAME Иван Стефанович /Сустатов/
+2 GIVN Иван
+2 SURN Сустатов
+1 BIRT
+2 DATE 12 FEB 1866
+1 DEAT Y
+2 DATE 1870
+1 SEX M
+1 NOTE Степанович/Стефанович
+2 CONC  
+2 CONC  12.02.1866 г. (по ст. стилю) – родился сын Иван у билетного солдата села Кошелихи Стефана Васильевича и жены его Анны Тимофеевны
+2 CONC  
+2 CONC  Восприемники: села Кошелихи крестьяне Федосей Иванович и Матрона Филипповна
+2 CONC  
+2 CONC  09.11.1883 г. (по ст. стилю) – бракосочетание Сустатова Ивана Стефановича (сын отставного солдата с. Кошелихи Сустатова Стефана Васильевича, 17 л. 8 м. 27 д.) и Муяновой Анны Матвеевны (дочь крестьянина с. Кошелихи Муянова Матвея Тихоновича, 16 л.), оба первым браком
+0 @I500022@ INDI
+1 FAMS @F500452@ 
+1 FAMC @F500210@ 
+1 NAME Анна Матвеевна /Сустатова/
+2 GIVN Анна
+2 _MARNM Сустатова
+2 SURN Муянова
+1 BIRT
+2 DATE 24 NOV 1866
+1 DEAT Y
+1 SEX F
+1 NOTE 08.11.1868 — Сустатов Иван Иванович (18 л.) + Анна Ивановна (17 л.)
+2 CONC  
+2 CONC  09.11.1883 г. (по ст. стилю) – бракосочетание Сустатова Ивана Стефановича (сын отставного солдата с. Кошелихи Сустатова Стефана Васильевича, 17 л. 8 м. 27 д.) и Муяновой Анны Матвеевны (дочь крестьянина с. Кошелихи Муянова Матвея Тихоновича, 16 л.), оба первым браком
+2 CONC  
+2 CONC  Поручители: по жениху – с. Кошелихи крестьяне Тимофей Семенович и Василий Тимофеевич Чугины, по невесте – с. Кошелихи крестьяне Логин Тимофеевич Слягин и Иван Васильевич Хазов
+0 @I500035@ INDI
+1 FAMS @F500453@ 
+1 FAMC @F500205@ 
+1 NAME Семён
+2 GIVN Семён
+1 DEAT Y
+1 SEX M
+0 @I500014@ INDI
+1 FAMS @F500454@ 
+1 FAMC @F500207@ 
+1 NAME Степан Степанович /Сустатов/
+2 GIVN Степан
+2 SURN Сустатов
+1 BIRT
+2 DATE 1862
+1 DEAT Y
+1 SEX M
+0 @I500018@ INDI
+1 FAMS @F500455@ 
+1 FAMC @F500210@ 
+1 NAME Евдокия Матвеевна
+2 GIVN Евдокия
+1 BIRT
+2 DATE 1859
+1 SEX F
+1 NOTE брак 04.05.1877 (Ванюгин)
+0 @I500024@ INDI
+1 FAMS @F500457@ 
+1 FAMC @F500205@ 
+1 NAME Фёдор Степанович /Сустатов/
+2 GIVN Фёдор
+2 SURN Сустатов
+1 DEAT Y
+1 SEX M
+0 @I500118@ INDI
+1 FAMS @F500460@ 
+1 NAME Максим /Ковригин/
+2 GIVN Максим
+2 SURN Ковригин
+1 DEAT Y
+1 SEX M
+0 @I500058@ INDI
+1 FAMS @F500461@ 
+1 NAME Борис /Ботвинин/
+2 GIVN Борис
+2 SURN Ботвинин
+1 DEAT Y
+1 SEX M
+0 @I500057@ INDI
+1 FAMS @F500462@ 
+1 NAME Борис
+2 GIVN Борис
+1 DEAT Y
+1 SEX M
+0 @I500115@ INDI
+1 FAMS @F500463@ 
+1 NAME Федор
+2 GIVN Федор
+1 DEAT Y
+1 SEX M
+0 @I500164@ INDI
+1 FAMS @F500464@ 
+1 NAME Маркел /Белов/
+2 GIVN Маркел
+2 SURN Белов
+1 DEAT Y
+1 SEX M
+0 @I500104@ INDI
+1 FAMS @F500465@ 
+1 NAME 
+1 SEX F
+0 @I500160@ INDI
+1 FAMS @F500467@ 
+1 NAME Илья /Филиппов/
+2 GIVN Илья
+2 SURN Филиппов
+1 DEAT Y
+1 SEX M
+0 @I500114@ INDI
+1 FAMS @F500468@ 
+1 NAME Ермолай /Абрамов/
+2 GIVN Ермолай
+2 SURN Абрамов
+1 DEAT Y
+1 SEX M
+0 @I500061@ INDI
+1 FAMS @F500469@ 
+1 FAMC @F500226@ 
+1 NAME Агафия /Ботвинина/
+2 GIVN Агафия
+2 SURN Ботвинина
+1 DEAT Y
+1 SEX F
+0 @I500165@ INDI
+1 FAMS @F500469@ 
+1 FAMC @F500225@ 
+1 NAME Андрей /Ботвинин/
+2 GIVN Андрей
+2 SURN Ботвинин
+1 DEAT Y
+1 SEX M
+0 @I500167@ INDI
+1 FAMS @F500470@ 
+1 FAMC @F500229@ 
+1 NAME Евдокия /Белова/
+2 GIVN Евдокия
+2 SURN Белова
+1 DEAT Y
+1 SEX F
+0 @I500116@ INDI
+1 FAMS @F500471@ 
+1 FAMC @F500227@ 
+1 NAME Анна /Абрамова/
+2 GIVN Анна
+2 SURN Абрамова
+1 DEAT Y
+2 DATE 1948
+1 SEX F
+0 @I500117@ INDI
+1 FAMS @F500472@ 
+1 FAMC @F500234@ 
+1 NAME Никита /Абрамов/
+2 GIVN Никита
+2 SURN Абрамов
+1 DEAT Y
+1 SEX M
+0 @I500023@ INDI
+1 FAMS @F500474@ 
+1 FAMC @F500216@ 
+1 NAME Василий Иванович /Сустатов/
+2 GIVN Василий
+2 SURN Сустатов
+1 BIRT
+2 DATE 30 DEC 1890
+2 PLAC с. Кошелиха, Ардатовский уезд
+1 DEAT Y
+2 DATE 1934
+1 SEX M
+1 NOTE Родился декабрь 1890
+2 CONC  
+2 CONC  Точная брачная запись найдена (ВГД /160.htm, ЦАНО ф.570 оп.10 д.142–148):
+2 CONC  «30.06.1908 г. Сустатов Василий Иванович (17½ л.) + Королева Параскева Федоровна (17 л.)»
+2 CONC  
+2 CONC  10.11.1908
+2 CONC  вторая дата в той же строке — вероятно, фактическая дата бракосочетания
+2 CONC  
+2 CONC  Расчёт дат рождения (из метрики)
+2 CONC  Василий — 17½ лет → родился ~декабрь 1890.
+2 CONC  Прасковья (Параскева) Королёва — 17 лет → родилась ~1891.
+2 CONC  
+2 CONC  
+2 CONC  ПМВ
+2 CONC  рядовой 3-го Заамурского полка, ранен 15.06.1916 (д. Чертовец)
+2 CONC  
+2 CONC  https://forum.vgd.ru/post/2339/86148/p2584613.htm
+2 CONC  
+2 CONC  
+2 CONC  Точная дата рождения (~1890)
+2 CONC  ЦАНО ф.570 оп.3 д.1012 (1891 г.)
+2 CONC  Метрика смерти 1934
+2 CONC  ЦАНО ф.570 оп.10 д.147–148 или ЗАГС
+2 CONC  Отец по имени в метрике
+2 CONC  полный текст брака 1908 — «…сын его Василий»
+2 CONC  Мать Василия
+2 CONC  метрика рождения ~1890
+2 CONC  Мать Прасковьи Корolёвой
+2 CONC  метрики 1880-х, ф.570 оп.10 д.142–147
+2 CONC  Место рождения Праскovьи
+2 CONC  то же
+2 CONC  Братья/сёстры Василия
+2 CONC  исповедные ведомости, ревизии
+2 CONC  
+2 CONC  
+2 CONC  30.06.1908 г. (по старому стилю) – бракосочетание крестьянского сына Сустатова Василия Ивановича (православный, 1-й брак, 17 1/2 л.) и крестьянской девицы Королевой Параскевы Федоровны (православная, 1-й брак, 17 л.)
+2 CONC  
+2 CONC  Поручители: по жениху – села Кошелихи крестьяне Федор и Семен Степановичи Сустатовы и Роман Михайлович Маюков, по невесте – Пахомий Иванович Абрамов и Дмитрий Петрович Королев
+0 @I500119@ INDI
+1 FAMS @F500475@ 
+1 FAMC @F500224@ 
+1 NAME Иван /Ковригин/
+2 GIVN Иван
+2 SURN Ковригин
+1 BIRT
+2 DATE 1852
+1 DEAT Y
+2 DATE 1937
+1 SEX M
+0 @I500121@ INDI
+1 FAMS @F500476@ 
+1 NAME Николай /Дворников/
+2 GIVN Николай
+2 SURN Дворников
+1 DEAT Y
+1 SEX M
+0 @I500105@ INDI
+1 FAMS @F500477@ 
+1 FAMC @F500229@ 
+1 NAME Иван /Филиппов/
+2 GIVN Иван
+2 SURN Филиппов
+1 BIRT
+2 DATE 29 AUG 1893
+2 PLAC Ульяновская обл., Ишеевский р-н, г. Васильевка (Куйбышевский край, Ульяновский р-н, Симбирская губерния и уезд)|Ульяновская обл., Ишеевский р-н, с. Васильевка
+1 DEAT Y
+2 DATE 1965
+2 PLAC г. Ленинград
+1 SEX M
+0 @I500166@ INDI
+1 FAMS @F500478@ 
+1 NAME Петр /Сальников/
+2 GIVN Петр
+2 SURN Сальников
+1 DEAT Y
+1 SEX M
+0 @I500026@ INDI
+1 FAMS @F500479@ 
+1 FAMC @F500213@ 
+1 NAME Парасковой/Прасковьей Фёдоровна /Сустатова/
+2 GIVN Парасковой/Прасковьей
+2 _MARNM Сустатова
+2 SURN Королёва
+1 BIRT
+2 DATE 12 OCT 1890
+1 DEAT Y
+2 DATE 1969
+1 SEX F
+1 NOTE метрика ЦАНО ф.570 оп.10
+2 CONC  метрика Браки 30.06.1908 — брак с Парасковой/Прасковьей Фёдоровной Королёвой (17 лет); отец Григория (1912), Алексея (1913), Максима (1917); †1934.
+0 @I500168@ INDI
+1 FAMS @F500481@ 
+1 FAMC @F500228@ 
+1 NAME Александр /Белов/
+2 GIVN Александр
+2 SURN Белов
+1 DEAT Y
+1 SEX M
+0 @I500170@ INDI
+1 FAMS @F500483@ 
+1 NAME Алексей /Куликов/
+2 GIVN Алексей
+2 SURN Куликов
+1 DEAT Y
+1 SEX M
+0 @I500173@ INDI
+1 FAMS @F500485@ 
+1 FAMC @F500238@ 
+1 NAME Мария /Куликова/
+2 GIVN Мария
+2 _MARNM Куликова
+2 SURN Белова
+1 BIRT
+2 DATE 30 JUL 1910
+2 PLAC Россия
+1 DEAT Y
+2 DATE 1968
+1 SEX F
+0 @I500174@ INDI
+1 FAMS @F500486@ 
+1 FAMC @F500257@ 
+1 NAME Михаил /Куликов/
+2 GIVN Михаил
+2 SURN Куликов
+1 BIRT
+2 DATE 1907
+2 PLAC Россия
+1 DEAT Y
+2 DATE 1946
+1 SEX M
+0 @I500123@ INDI
+1 FAMS @F500487@ 
+1 FAMC @F500241@ 
+1 NAME Евдокия /Сустатова/
+2 GIVN Евдокия
+2 _MARNM Сустатова
+2 SURN Абрамова
+1 BIRT
+2 DATE 24 JAN 1911
+2 PLAC Россия
+1 DEAT Y
+2 DATE 25 JAN 1989
+1 SEX F
+0 @I500085@ INDI
+1 FAMS @F500489@ 
+1 FAMC @F500235@ 
+1 NAME Дора /Ботвинина/
+2 GIVN Дора
+2 SURN Ботвинина
+1 BIRT
+2 DATE 02 JUN 1920
+1 DEAT Y
+2 DATE 10 MAR 1993
+1 SEX F
+0 @I500172@ INDI
+1 FAMS @F500490@ 
+1 FAMC @F500252@ 
+1 NAME Максим /Сальников/
+2 GIVN Максим
+2 SURN Сальников
+1 BIRT
+2 DATE 1905
+2 PLAC деревня Вергово
+1 DEAT Y
+1 SEX M
+0 @I500171@ INDI
+1 FAMS @F500491@ 
+1 FAMC @F500235@ 
+1 NAME Агафья /Сальникова/
+2 GIVN Агафья
+2 _MARNM Сальникова
+2 SURN Ботвинина
+1 BIRT
+2 DATE 17 FEB 1907
+2 PLAC п Угпа
+1 DEAT Y
+2 DATE 22 MAR 1994
+1 SEX F
+0 @I500043@ INDI
+1 FAMS @F500492@ 
+1 FAMC @F500246@ 
+1 NAME Алексей Васильевич /Сустатов/
+2 GIVN Алексей Васильевич
+2 SURN Сустатов
+1 BIRT
+2 DATE 1913
+2 PLAC Россия, с. Кошелиха, Первомайского района, Нижегородской области
+1 DEAT Y
+1 SEX M
+1 NOTE рядовой; ВПП 1944 (VGD p170) 
+2 CONC  https://forum.vgd.ru/2339/86148/170.htm
+0 @I500161@ INDI
+1 FAMS @F500493@ 
+1 FAMC @F500238@ 
+1 NAME Григорий /Белов/
+2 GIVN Григорий
+2 SURN Белов
+1 DEAT Y
+1 SEX M
+0 @I500084@ INDI
+1 FAMS @F500493@ 
+1 NAME Татяна /Белова/
+2 GIVN Татяна
+2 _MARNM Белова
+2 SURN Зотова
+1 SEX F
+0 @I500163@ INDI
+1 FAMS @F500494@ 
+1 FAMC @F500238@ 
+1 NAME Анна /Сомова/
+2 GIVN Анна
+2 _MARNM Сомова
+2 SURN Белова
+1 BIRT
+2 DATE 19 DEC 1921
+2 PLAC Ульяновская обл., Ишеевский р-н, г. Васильевка (Куйбышевский край, Ульяновский р-н, Симбирская губерния и уезд)|Ульяновская обл., Ишеевский р-н, с. Васильевка
+1 DEAT Y
+2 DATE 23 APR 1992
+1 SEX F
+0 @I500162@ INDI
+1 FAMS @F500495@ 
+1 FAMC @F500238@ 
+1 NAME Петр /Белов/
+2 GIVN Петр
+2 SURN Белов
+1 DEAT Y
+1 SEX M
+0 @I500103@ INDI
+1 FAMS @F500496@ 
+1 FAMC @F500238@ 
+1 NAME Сергей /Белов/
+2 GIVN Сергей
+2 SURN Белов
+1 DEAT Y
+1 SEX M
+0 @I500025@ INDI
+1 FAMS @F500497@ 
+1 FAMC @F500246@ 
+1 NAME Григорий Васильевич /Сустатов/
+2 GIVN Григорий
+2 SURN Сустатов
+1 BIRT
+2 DATE 19 JAN 1912
+2 PLAC Россия
+1 DEAT Y
+2 DATE 10 MAR 1942
+1 SEX M
+1 NOTE 30.06.1908 г. (по старому стилю) – бракосочетание крестьянского сына Сустатова Василия Ивановича (православный, 1-й брак, 17 1/2 л.) и крестьянской девицы Королевой Параскевы Федоровны (православная, 1-й брак, 17 л.)
+2 CONC  
+2 CONC  Поручители: по жениху – села Кошелихи крестьяне Федор и Семен Степановичи Сустатовы и Роман Михайлович Маюков, по невесте – Пахомий Иванович Абрамов и Дмитрий Петрович Королев
+0 @I500120@ INDI
+1 FAMS @F500502@ 
+1 FAMC @F500249@ 
+1 NAME Андрей /Ковригин/
+2 GIVN Андрей
+2 SURN Ковригин
+1 BIRT
+2 DATE 1895
+1 DEAT Y
+2 DATE 19 APR 1960
+1 SEX M
+0 @I500122@ INDI
+1 FAMS @F500504@ 
+1 FAMC @F500250@ 
+1 NAME Евдокия /Ковригина/
+2 GIVN Евдокия
+2 _MARNM Ковригина
+2 SURN Дворникова
+1 BIRT
+2 DATE 14 MAR 1896
+1 DEAT Y
+2 DATE 07 OCT 1978
+1 SEX F
+0 @I500044@ INDI
+1 FAMS @F500508@ 
+1 FAMC @F500246@ 
+1 NAME Максим Васильевич /Сустатов/
+2 GIVN Максим Васильевич
+2 SURN Сустатов
+1 BIRT
+2 DATE 1917
+2 PLAC Россия, с. Кошелиха, Первомайского района, Нижегородской области
+1 SEX M
+1 NOTE рядовой; ВПП 1943–1944; орден Отечественной войны II ст. (1985)
+0 @I500049@ INDI
+1 FAMS @F500509@ 
+1 FAMC @F500263@ 
+1 NAME Василий Григорьевич /Сустатов/
+2 GIVN Василий
+2 SURN Сустатов
+1 BIRT
+2 DATE 24 JAN 1930
+2 PLAC Россия, с. Кошелиха, Первомайского района, Нижегородской области
+1 DEAT Y
+2 DATE 06 OCT 2004
+2 PLAC Россия, г. Калининград
+1 SEX M
+0 @I500086@ INDI
+1 FAMS @F500510@ 
+1 NAME Александра
+2 GIVN Александра
+1 BIRT
+2 DATE 02 MAR 1935
+2 PLAC с.Пелтечь
+1 DEAT Y
+2 DATE 25 OCT 2020
+2 PLAC Санкт-Петербург
+1 SEX F
+0 @I500169@ INDI
+1 FAMS @F500510@ 
+1 FAMC @F500259@ 
+1 NAME Алексей /Куликов/
+2 GIVN Алексей
+2 SURN Куликов
+1 DEAT Y
+1 SEX M
+0 @I500067@ INDI
+1 FAMS @F500511@ 
+1 NAME Михаил /Сурков/
+2 GIVN Михаил
+2 SURN Сурков
+1 SEX M
+0 @I500068@ INDI
+1 FAMS @F500511@ 
+1 FAMC @F500273@ 
+1 NAME Вера /Суркова/
+2 GIVN Вера
+2 _MARNM Суркова
+2 SURN Белова
+1 SEX F
+0 @I500046@ INDI
+1 FAMS @F500512@ 
+1 FAMC @F500263@ 
+1 NAME Николай Григорьевич /Сустатов/
+2 GIVN Николай
+2 SURN Сустатов
+1 BIRT
+2 DATE 04 OCT 1936
+2 PLAC Родился 4 октября 1936 года в селе Кошелиха (сейчас в Первомайском районе Нижегородской области)
+1 DEAT Y
+2 DATE 29 OCT 2018
+1 SEX M
+0 @I500045@ INDI
+1 FAMS @F500512@ 
+1 NAME Нина /Сустатова/
+2 GIVN Нина
+2 SURN Сустатова
+1 SEX F
+0 @I500050@ INDI
+1 FAMS @F500513@ 
+1 FAMC @F500263@ 
+1 NAME Анна /Сустатова/
+2 GIVN Анна
+2 SURN Сустатова
+1 BIRT
+2 DATE 10 JUL 1934
+1 DEAT Y
+2 DATE 23 AUG 1953
+1 SEX F
+0 @I500082@ INDI
+1 FAMS @F500515@ 
+1 NAME Константин /Сиротин/
+2 GIVN Константин
+2 SURN Сиротин
+1 BIRT
+2 DATE 1927
+2 PLAC с. Цыповка, Ульяновская обл.
+1 DEAT Y
+2 DATE 1975
+1 SEX M
+0 @I500083@ INDI
+1 FAMS @F500515@ 
+1 FAMC @F500273@ 
+1 NAME Надежна /Сиротина/
+2 GIVN Надежна
+2 SURN Сиротина
+1 BIRT
+2 DATE 15 SEP 1927
+2 PLAC с. Васильевка, Цильнинского района
+1 DEAT Y
+2 DATE 23 OCT 2005
+1 SEX F
+0 @I500107@ INDI
+1 FAMS @F500517@ 
+1 FAMC @F500286@ 
+1 NAME Людмила
+2 GIVN Людмила
+1 BIRT
+2 DATE 29 SEP 1920
+1 DEAT Y
+2 DATE 20 AUG 1992
+1 SEX F
+0 @I500106@ INDI
+1 FAMS @F500518@ 
+1 FAMC @F500286@ 
+1 NAME Валентин
+2 GIVN Валентин
+1 BIRT
+2 DATE 22 MAR 1936
+1 SEX M
+0 @I500108@ INDI
+1 FAMS @F500522@ 
+1 FAMC @F500286@ 
+1 NAME Дмитрий
+2 GIVN Дмитрий
+1 BIRT
+2 DATE 23 FEB 1918
+1 DEAT Y
+2 DATE 17 SEP 1990
+1 SEX M
+0 @I500052@ INDI
+1 FAMS @F500524@ 
+1 FAMC @F500263@ 
+1 NAME Татьяна /Сустатова/
+2 GIVN Татьяна
+2 SURN Сустатова
+1 BIRT
+2 DATE 1932
+1 DEAT Y
+1 SEX F
+0 @I500097@ INDI
+1 FAMS @F500525@ 
+1 NAME Михаил /Васькин/
+2 GIVN Михаил
+2 SURN Васькин
+1 SEX M
+0 @I500098@ INDI
+1 FAMS @F500526@ 
+1 NAME Григорий /Марушкин/
+2 GIVN Григорий
+2 SURN Марушкин
+1 SEX M
+0 @I500051@ INDI
+1 FAMS @F500527@ 
+1 FAMC @F500263@ 
+1 NAME Вера /Сустатова/
+2 GIVN Вера
+2 SURN Сустатова
+1 BIRT
+2 DATE 07 OCT 1939
+1 DEAT Y
+1 SEX F
+0 @I500059@ INDI
+1 FAMS @F500530@ 
+1 NAME Александр /Нарышкин/
+2 GIVN Александр
+2 SURN Нарышкин
+1 BIRT
+2 DATE 25 SEP 1953
+1 DEAT Y
+2 DATE 15 AUG 1984
+2 PLAC Москва
+1 SEX M
+0 @I500124@ INDI
+1 FAMS @F500533@ 
+1 NAME Зина /Куликова/
+2 GIVN Зина
+2 SURN Куликова
+1 SEX F
+0 @I500158@ INDI
+1 FAMS @F500535@ 
+1 FAMC @F500259@ 
+1 NAME Владимир /Куликов/
+2 GIVN Владимир
+2 SURN Куликов
+1 SEX M
+0 @I500177@ INDI
+1 FAMS @F500536@ 
+1 FAMC @F500259@ 
+1 NAME Валентина /Куликова/
+2 GIVN Валентина
+2 SURN Куликова
+1 BIRT
+2 DATE 26 SEP 1934
+2 PLAC Россия
+1 DEAT Y
+2 DATE 14 JUL 2018
+2 PLAC Санкт-Петербург
+1 SEX F
+0 @I500176@ INDI
+1 FAMS @F500538@ 
+1 FAMC @F500268@ 
+1 NAME Егор /Сальникова/
+2 GIVN Егор
+2 SURN Сальникова
+1 BIRT
+2 DATE 28 AUG 1930
+2 PLAC Россия
+1 DEAT Y
+2 DATE 13 DEC 2014
+2 PLAC Санкт-Петербург
+1 SEX M
+0 @I500089@ INDI
+1 FAMS @F500539@ 
+1 FAMC @F500268@ 
+1 NAME Иван /Сальников/
+2 GIVN Иван
+2 SURN Сальников
+1 DEAT Y
+1 SEX M
+0 @I500093@ INDI
+1 FAMS @F500540@ 
+1 FAMC @F500268@ 
+1 NAME Нина /Крылова/
+2 GIVN Нина
+2 _MARNM Крылова
+2 SURN Сальникова
+1 BIRT
+2 DATE 11 SEP 1936
+1 DEAT Y
+2 PLAC г. Москва
+1 SEX F
+0 @I500090@ INDI
+1 FAMS @F500541@ 
+1 FAMC @F500268@ 
+1 NAME Анатолий /Сальников/
+2 GIVN Анатолий
+2 SURN Сальников
+1 DEAT Y
+2 PLAC Поляна Крым
+1 SEX M
+0 @I500091@ INDI
+1 FAMS @F500542@ 
+1 FAMC @F500268@ 
+1 NAME Валентина /Нарышкина/
+2 GIVN Валентина
+2 _MARNM Нарышкина
+2 SURN Сальникова
+1 BIRT
+2 DATE 22 JUL 1950
+1 DEAT Y
+2 DATE 22 DEC 2024
+1 SEX F
+0 @I500092@ INDI
+1 FAMS @F500543@ 
+1 FAMC @F500268@ 
+1 NAME Любовь /Старовойтова/
+2 GIVN Любовь
+2 _MARNM Старовойтова
+2 SURN Сальникова
+1 SEX F
+0 @I500175@ INDI
+1 FAMS @F500544@ 
+1 FAMC @F500286@ 
+1 NAME Александра /Сустатова/
+2 GIVN Александра
+2 _MARNM Сустатова
+2 SURN Ковригина
+1 BIRT
+2 DATE 11 JAN 1931
+2 PLAC c. Б. Болдино, Нижегородской обл.
+1 DEAT Y
+2 DATE 07 FEB 2010
+2 PLAC г. Калинград
+1 SEX F
+0 @I500087@ INDI
+1 FAMS @F500550@ 
+1 NAME 
+1 SEX F
+0 @I500062@ INDI
+1 FAMS @F500551@ 
+1 NAME Ирина
+2 GIVN Ирина
+1 SEX F
+0 @I500111@ INDI
+1 FAMS @F500552@ 
+1 NAME Дмитрий /Ермолин/
+2 GIVN Дмитрий
+2 SURN Ермолин
+1 BIRT
+2 DATE 19 DEC 1956
+1 DEAT Y
+1 SEX M
+0 @I500112@ INDI
+1 FAMS @F500552@ 
+1 FAMC @F500295@ 
+1 NAME Елена /Ермолина/
+2 GIVN Елена
+2 _MARNM Ермолина
+2 SURN Сустатов
+1 BIRT
+2 DATE 01 JUN 1959
+1 SEX F
+0 @I500060@ INDI
+1 FAMS @F500553@ 
+1 FAMC @F500326@ 
+1 NAME Максим /Нарышкин/
+2 GIVN Максим
+2 SURN Нарышкин
+1 BIRT
+2 DATE 22 APR 1975
+1 DEAT Y
+2 DATE 24 DEC 2013
+1 SEX M
+0 @I500056@ INDI
+1 FAMS @F500554@ 
+1 FAMC @F500326@ 
+1 NAME Сергей /Нарышкин/
+2 GIVN Сергей
+2 SURN Нарышкин
+1 BIRT
+2 DATE 21 SEP 1982
+1 DEAT Y
+1 SEX M
+0 @I500088@ INDI
+1 FAMS @F500555@ 
+1 FAMC @F500343@ 
+1 NAME Денис /Сальников/
+2 GIVN Денис
+2 SURN Сальников
+1 BIRT
+2 DATE 06 SEP 1979
+1 SEX M
+0 @I500125@ INDI
+1 FAMS @F500557@ 
+1 FAMC @F500331@ 
+1 NAME Александр /Куликов/
+2 GIVN Александр
+2 SURN Куликов
+1 BIRT
+2 DATE 17 NOV 1971
+1 SEX M
+0 @I500012@ INDI
+1 FAMS @F500558@ 
+1 FAMC @F500295@ 
+1 NAME Григорий Васильевич /Сустатов/
+2 GIVN Григорий
+2 SURN Сустатов
+1 BIRT
+2 DATE 30 AUG 1954
+1 DEAT Y
+2 DATE 24 DEC 2020
+2 PLAC г. Калинград
+1 SEX M
+1 NOTE Крестили в церкови в Кременки
+0 @I500064@ INDI
+1 FAMS @F500558@ 
+1 NAME Людмила Эдуардовна
+2 GIVN Людмила Эдуардовна
+1 SEX F
+0 @I500178@ INDI
+1 FAMS @F500560@ 
+1 FAMC @F500336@ 
+1 NAME Ольга /Сустатова/
+2 GIVN Ольга
+2 _MARNM Сустатова
+2 SURN Сальникова
+1 BIRT
+2 DATE 24 SEP 1956
+2 PLAC г. Остров, Псковской области
+1 SEX F
+0 @I500066@ INDI
+1 FAMS @F500561@ 
+1 FAMC @F500301@ 
+1 NAME Юрий /Сурков/
+2 GIVN Юрий
+2 SURN Сурков
+1 SEX M
+0 @I500065@ INDI
+1 FAMS @F500562@ 
+1 FAMC @F500301@ 
+1 NAME Лариса /Сурков/
+2 GIVN Лариса
+2 SURN Сурков
+1 SEX F
+0 @I500074@ INDI
+1 FAMS @F500564@ 
+1 NAME Александр /Грунин/
+2 GIVN Александр
+2 SURN Грунин
+1 BIRT
+2 DATE 08 APR 1955
+1 SEX M
+0 @I500075@ INDI
+1 FAMS @F500564@ 
+1 FAMC @F500309@ 
+1 NAME Ирина (Юрьевна) /Грунина/
+2 GIVN Ирина (Юрьевна)
+2 SURN Грунина
+1 BIRT
+2 DATE 04 APR 1953
+1 SEX F
+0 @I500081@ INDI
+1 FAMS @F500566@ 
+1 FAMC @F500309@ 
+1 NAME Алексей /Сиротин/
+2 GIVN Алексей
+2 SURN Сиротин
+1 BIRT
+2 DATE 03 NOV 1956
+1 SEX M
+0 @I500080@ INDI
+1 FAMS @F500566@ 
+1 NAME Мария /Сиротина/
+2 GIVN Мария
+2 SURN Сиротина
+1 BIRT
+2 DATE 06 APR 1957
+2 PLAC Новочеремшанск, Ульяновская обл.
+1 SEX F
+0 @I500099@ INDI
+1 FAMS @F500567@ 
+1 FAMC @F500321@ 
+1 NAME Сергей /Васькина/
+2 GIVN Сергей
+2 SURN Васькина
+1 BIRT
+2 DATE 01 MAR 1961
+2 PLAC Кубри́нск — село в Переславском районе Ярославской области
+1 SEX M
+0 @I500100@ INDI
+1 FAMS @F500568@ 
+1 FAMC @F500322@ 
+1 NAME Елена /Васькина/
+2 GIVN Елена
+2 _MARNM Васькина
+2 SURN Марушкина
+1 BIRT
+2 DATE 24 MAY 1963
+1 SEX F
+0 @I500096@ INDI
+1 FAMS @F500571@ 
+1 FAMC @F500322@ 
+1 NAME Надежда /Марушкина/
+2 GIVN Надежда
+2 SURN Марушкина
+1 SEX F
+0 @I500095@ INDI
+1 FAMS @F500573@ 
+1 FAMC @F500321@ 
+1 NAME Людмила /Васькина/
+2 GIVN Людмила
+2 SURN Васькина
+1 SEX F
+0 @I500094@ INDI
+1 FAMS @F500574@ 
+1 FAMC @F500321@ 
+1 NAME Валентина /Васькина/
+2 GIVN Валентина
+2 SURN Васькина
+1 SEX F
+0 @I500109@ INDI
+1 FAMS @F500577@ 
+1 FAMC @F500358@ 
+1 NAME Дарья /Ермолина/
+2 GIVN Дарья
+2 SURN Ермолина
+1 BIRT
+2 DATE 18 MAR 1987
+1 SEX F
+0 @I500110@ INDI
+1 FAMS @F500578@ 
+1 FAMC @F500358@ 
+1 NAME Никита /Ермиолин/
+2 GIVN Никита
+2 SURN Ермиолин
+1 BIRT
+2 DATE 04 JUN 1982
+1 SEX M
+0 @I500071@ INDI
+1 FAMS @F500579@ 
+1 NAME Андрей /Тихонов/
+2 GIVN Андрей
+2 SURN Тихонов
+1 SEX M
+0 @I500063@ INDI
+1 FAMS @F500580@ 
+1 FAMC @F500355@ 
+1 NAME Мария /Куликов/
+2 GIVN Мария
+2 SURN Куликов
+1 SEX F
+0 @I500078@ INDI
+1 FAMS @F500581@ 
+1 NAME Антон /Медведев/
+2 GIVN Антон
+2 SURN Медведев
+1 BIRT
+2 DATE 03 FEB 1987
+2 PLAC Краснозаводск, Сергиево-Посадский район
+1 SEX M
+0 @I500079@ INDI
+1 FAMS @F500581@ 
+1 FAMC @F500380@ 
+1 NAME Екатерина /Сиротин/
+2 GIVN Екатерина
+2 SURN Сиротин
+1 BIRT
+2 DATE 04 JUN 1987
+2 PLAC Байконур (Ленинск), Казахстан
+1 SEX F
+0 @I500036@ INDI
+1 FAMS @F500582@ 
+1 FAMC @F500370@ 
+1 FAMC @F500371@ 
+1 NAME Игорь Григорьевич /Сустатов/
+2 GIVN Игорь
+2 SURN Сустатов
+1 BIRT
+2 DATE 16 DEC 1982
+1 SEX M
+1 RESI
+2 PHON +79035400123
+2 EMAIL sally@inbox.ru
+0 @I500055@ INDI
+1 FAMS @F500583@ 
+1 FAMC @F500366@ 
+1 NAME Игорь Григорьевич /Сальников/
+2 GIVN Игорь
+2 SURN Сальников
+1 BIRT
+2 DATE 16 DEC 1982
+2 PLAC г. Ленинград
+1 SEX M
+1 RESI
+2 PHON +79035400123
+2 EMAIL sally@inbox.ru
+0 @I500054@ INDI
+1 FAMS @F500583@ 
+1 NAME Наталья Игоревна /Сальникова/
+2 GIVN Наталья
+2 _MARNM Сальникова
+2 SURN Капасинова
+1 BIRT
+2 DATE 16 SEP 1992
+2 PLAC Стрежевой
+1 SEX F
+0 @I500073@ INDI
+1 FAMS @F500584@ 
+1 FAMC @F500376@ 
+1 NAME Мария /Тихонова/
+2 GIVN Мария
+2 _MARNM Тихонова
+2 SURN Грунин
+1 BIRT
+2 DATE 29 NOV 1988
+2 PLAC Сурское
+1 SEX F
+0 @I500157@ INDI
+1 FAMS @F500588@ 
+1 FAMC @F500383@ 
+1 NAME Ольга /Сальникова/
+2 GIVN Ольга
+2 _MARNM Сальникова
+2 SURN Васькина
+1 BIRT
+2 DATE 08 DEC 1985
+2 PLAC г. Сергиев Посад
+1 SEX F
+0 @I500070@ INDI
+1 FAMS @F500589@ 
+1 FAMC @F500397@ 
+1 NAME Александра
+2 GIVN Александра
+1 BIRT
+2 DATE JUL 2021
+1 SEX F
+0 @I500053@ INDI
+1 FAMS @F500590@ 
+1 FAMC @F500405@ 
+1 NAME Мария Игоревна /Сальникова/
+2 GIVN Мария
+2 SURN Сальникова
+1 BIRT
+2 DATE 22 JAN 2026
+2 PLAC Москва
+1 SEX F
+0 @I500048@ INDI
+1 FAMS @F500591@ 
+1 FAMC @F500407@ 
+1 NAME Максим Игоревич /Сальников/
+2 GIVN Максим
+2 SURN Сальников
+1 BIRT
+2 DATE 26 NOV 2015
+2 PLAC г. Москва
+1 SEX M
+0 @I500047@ INDI
+1 FAMS @F500593@ 
+1 FAMC @F500407@ 
+1 NAME Анна Игоревна /Сальникова/
+2 GIVN Анна
+2 SURN Сальникова
+1 BIRT
+2 DATE 08 JUL 2017
+2 PLAC г. Москва
+1 SEX F
+0 @I500076@ INDI
+1 FAMS @F500594@ 
+1 FAMC @F500401@ 
+1 NAME Ульяна /Медведев/
+2 GIVN Ульяна
+2 SURN Медведев
+1 BIRT
+2 DATE 10 JAN 2019
+2 PLAC г. Москва
+1 SEX F
+0 @I500077@ INDI
+1 FAMS @F500595@ 
+1 FAMC @F500401@ 
+1 NAME Алексей /Медведев/
+2 GIVN Алексей
+2 SURN Медведев
+1 BIRT
+2 DATE 20 JUN 2015
+2 PLAC Москва
+1 SEX M
+0 @I500072@ INDI
+1 FAMS @F500596@ 
+1 FAMC @F500397@ 
+1 NAME Арина
+2 GIVN Арина
+1 BIRT
+2 DATE JUL 2021
+1 SEX F
+0 @I500069@ INDI
+1 FAMS @F500597@ 
+1 FAMC @F500397@ 
+1 NAME Матвей /Тихонов/
+2 GIVN Матвей
+2 SURN Тихонов
+1 SEX M
+0 @I500017@ INDI
+1 FAMS @F500601@ 
+1 NAME София Матвеевна
+2 GIVN София
+1 BIRT
+2 DATE 1867
+1 DEAT Y
+1 SEX F
+1 NOTE брак (Лимонов)
+0 @I500020@ INDI
+1 FAMS @F500602@ 
+1 NAME Матрёна Степановна
+2 GIVN Матрёна
+1 BIRT
+2 DATE 1829
+1 SEX F
+0 @I500037@ INDI
+1 FAMS @F500603@ 
+1 NAME Федосья Никитична /Сустатова/
+2 GIVN Федосья
+2 SURN Сустатова
+1 BIRT
+2 DATE 1752
+1 DEAT Y
+1 SEX F
+0 @I500038@ INDI
+1 FAMS @F500604@ 
+1 NAME Авдотья Васильевна /Сустатова/
+2 GIVN Авдотья
+2 SURN Сустатова
+1 DEAT Y
+1 SEX F
+1 NOTE «старинная той деревни» — старожилка Камкины
+0 @I500039@ INDI
+1 FAMS @F500605@ 
+1 NAME Кондратий Андреевич /Сустатов/
+2 GIVN Кондратий
+2 SURN Сустатов
+1 SEX M
+0 @I500040@ INDI
+1 FAMS @F500606@ 
+1 NAME Матвей Иванович /Сустатов/
+2 GIVN Матвей
+2 SURN Сустатов
+1 DEAT Y
+1 SEX M
+0 @I500041@ INDI
+1 FAMS @F500607@ 
+1 NAME Федот Иванович /Сустатов/
+2 GIVN Федот
+2 SURN Сустатов
+1 DEAT Y
+1 SEX M
+0 @I500042@ INDI
+1 FAMS @F500608@ 
+1 NAME Фёдор Иванович /Сустатов/
+2 GIVN Фёдор
+2 SURN Сустатов
+1 SEX M
+0 @I500101@ INDI
+1 FAMS @F500609@ 
+1 NAME Дмитрий /Сомов/
+2 GIVN Дмитрий
+2 SURN Сомов
+1 DEAT Y
+1 SEX M
+0 @I500102@ INDI
+1 FAMS @F500610@ 
+1 NAME Георгий /Сомов/
+2 GIVN Георгий
+2 SURN Сомов
+1 BIRT
+2 DATE 31 MAY 1919
+2 PLAC г. Москва
+1 DEAT Y
+2 DATE 23 MAY 1983
+2 PLAC г. Москва
+1 SEX M
+0 @I500126@ INDI
+1 FAMS @F500611@ 
+1 NAME Таисия /Сиротина/
+2 GIVN Таисия
+2 SURN Сиротина
+1 DEAT Y
+1 SEX F
+0 @I500127@ INDI
+1 FAMS @F500612@ 
+1 NAME Пелагея /Жегалова/
+2 GIVN Пелагея
+2 _MARNM Жегалова
+2 SURN Сиротина
+1 DEAT Y
+2 DATE 08 JUN 2004
+2 PLAC с. Засарье, Ульяновская обл.
+1 SEX F
+0 @I500128@ INDI
+1 FAMS @F500613@ 
+1 NAME Прасковья /Сиротина/
+2 GIVN Прасковья
+2 SURN Сиротина
+1 DEAT Y
+1 SEX F
+0 @I500129@ INDI
+1 FAMS @F500614@ 
+1 NAME Михаил /Сиротин/
+2 GIVN Михаил
+2 SURN Сиротин
+1 DEAT Y
+1 SEX M
+0 @I500130@ INDI
+1 FAMS @F500615@ 
+1 NAME Мария /Тихонова/
+2 GIVN Мария
+2 _MARNM Тихонова
+2 SURN Грунина
+1 BIRT
+2 DATE 29 NOV 1988
+2 PLAC Сурское
+1 SEX F
+0 @I500131@ INDI
+1 FAMS @F500616@ 
+1 NAME Алексей /Грунин/
+2 GIVN Алексей
+2 SURN Грунин
+1 SEX M
+0 @I500132@ INDI
+1 FAMS @F500617@ 
+1 NAME Павел /Грунин/
+2 GIVN Павел
+2 SURN Грунин
+1 SEX M
+0 @I500133@ INDI
+1 FAMS @F500618@ 
+1 NAME Александр /Грунин/
+2 GIVN Александр
+2 SURN Грунин
+1 BIRT
+2 DATE 08 APR 1955
+2 PLAC Россия
+1 SEX M
+0 @I500134@ INDI
+1 FAMS @F500619@ 
+1 NAME Елена /Хаймурзина/
+2 GIVN Елена
+2 _MARNM Хаймурзина
+2 SURN Сиротина
+1 BIRT
+2 DATE 12 JAN 1987
+1 SEX F
+0 @I500135@ INDI
+1 FAMS @F500620@ 
+1 NAME Татьяна /Коновалова/
+2 GIVN Татьяна
+2 _MARNM Коновалова
+2 SURN Сиротина
+1 BIRT
+2 DATE 03 AUG 1985
+1 SEX F
+0 @I500136@ INDI
+1 FAMS @F500621@ 
+1 NAME Александра /Сиротина/
+2 GIVN Александра
+2 _MARNM Сиротина
+2 SURN Крючкова
+1 SEX F
+0 @I500137@ INDI
+1 FAMS @F500622@ 
+1 NAME Анна /Торубаров/
+2 GIVN Анна
+2 _MARNM Торубаров
+2 SURN Сиротина
+1 BIRT
+2 DATE 03 APR 1979
+2 PLAC Ульяновск
+1 SEX F
+0 @I500138@ INDI
+1 FAMS @F500623@ 
+1 NAME Екатерина /Сиротина/
+2 GIVN Екатерина
+2 _MARNM Сиротина
+2 SURN Сиротина
+1 BIRT
+2 DATE 04 JUN 1987
+2 PLAC Байконур (Ленинск), Казахстан
+1 SEX F
+0 @I500139@ INDI
+1 FAMS @F500624@ 
+1 NAME Мария /Сиротина/
+2 GIVN Мария
+2 _MARNM Сиротина
+2 SURN Есина
+1 BIRT
+2 DATE 06 APR 1957
+2 PLAC Новочеремшанск, Ульяновская обл.
+1 SEX F
+0 @I500140@ INDI
+1 FAMS @F500625@ 
+1 NAME Анна /Сиротина/
+2 GIVN Анна
+2 _MARNM Сиротина
+2 SURN Макарова
+1 DEAT Y
+1 SEX F
+0 @I500141@ INDI
+1 FAMS @F500626@ 
+1 NAME Федор /Сиротин/
+2 GIVN Федор
+2 SURN Сиротин
+1 DEAT Y
+1 SEX M
+0 @I500142@ INDI
+1 FAMS @F500627@ 
+1 NAME Юрий /Сурков/
+2 GIVN Юрий
+2 SURN Сурков
+1 SEX M
+0 @I500143@ INDI
+1 FAMS @F500628@ 
+1 NAME Лариса /Суркова/
+2 GIVN Лариса
+2 SURN Суркова
+1 SEX F
+0 @I500144@ INDI
+1 FAMS @F500629@ 
+1 NAME Михаил /Сурков/
+2 GIVN Михаил
+2 SURN Сурков
+1 DEAT Y
+1 SEX M
+0 @I500145@ INDI
+1 FAMS @F500630@ 
+1 NAME 
+1 SEX M
+0 @I500146@ INDI
+1 FAMS @F500631@ 
+1 NAME Ирина /Грунина/
+2 GIVN Ирина
+2 _MARNM Грунина
+2 SURN Белова
+1 BIRT
+2 DATE 04 APR 1953
+2 PLAC Россия
+1 SEX F
+0 @I500147@ INDI
+1 FAMS @F500632@ 
+1 NAME Александр /Сиротин/
+2 GIVN Александр
+2 SURN Сиротин
+1 BIRT
+2 DATE 07 OCT 1960
+1 SEX M
+0 @I500148@ INDI
+1 FAMS @F500633@ 
+1 NAME Алексей /Сиротин/
+2 GIVN Алексей
+2 SURN Сиротин
+1 BIRT
+2 DATE 03 NOV 1956
+1 SEX M
+0 @I500149@ INDI
+1 FAMS @F500634@ 
+1 NAME Константин /Сиротин/
+2 GIVN Константин
+2 SURN Сиротин
+1 DEAT Y
+1 SEX M
+0 @I500150@ INDI
+1 FAMS @F500635@ 
+1 NAME Александра /Белова/
+2 GIVN Александра
+2 SURN Белова
+1 DEAT Y
+1 SEX F
+0 @I500151@ INDI
+1 FAMS @F500636@ 
+1 NAME Вера /Суркова/
+2 GIVN Вера
+2 _MARNM Суркова
+2 SURN Белова
+1 SEX F
+0 @I500152@ INDI
+1 FAMS @F500637@ 
+1 NAME Надежда /Сиротина/
+2 GIVN Надежда
+2 _MARNM Сиротина
+2 SURN Белова
+1 DEAT Y
+1 SEX F
+0 @I500153@ INDI
+1 FAMS @F500638@ 
+1 NAME Григорий /Белов/
+2 GIVN Григорий
+2 SURN Белов
+1 DEAT Y
+1 SEX M
+0 @I500154@ INDI
+1 FAMS @F500639@ 
+1 NAME Анна /Сомова/
+2 GIVN Анна
+2 SURN Сомова
+1 SEX F
+0 @I500155@ INDI
+1 FAMS @F500640@ 
+1 NAME Татьяна /Белова/
+2 GIVN Татьяна
+2 SURN Белова
+1 DEAT Y
+1 SEX F
+0 @I500156@ INDI
+1 FAMS @F500641@ 
+1 NAME Василий /Зотов/
+2 GIVN Василий
+2 SURN Зотов
+1 DEAT Y
+1 SEX M
+0 @I500159@ INDI
+1 FAMS @F500642@ 
+1 NAME /Зотов/
+2 _MARNM Зотов
+2 SURN Куликова?
+1 SEX F
+0 @F500179@ FAM
+1 HUSB @I500027@
+1 CHIL @I500011@
+0 @F500180@ FAM
+1 HUSB @I500011@
+1 CHIL @I500029@
+0 @F500181@ FAM
+1 WIFE @I500010@
+1 HUSB @I500029@
+1 MARR
+0 @F500182@ FAM
+1 HUSB @I500029@
+1 CHIL @I500030@
+1 CHIL @I500028@
+1 CHIL @I500009@
+0 @F500184@ FAM
+1 HUSB @I500029@
+1 CHIL @I500030@
+1 CHIL @I500028@
+1 CHIL @I500009@
+0 @F500185@ FAM
+1 HUSB @I500030@
+1 WIFE @I500008@
+1 MARR
+0 @F500187@ FAM
+1 HUSB @I500030@
+1 CHIL @I500033@
+1 CHIL @I500006@
+1 CHIL @I500007@
+0 @F500193@ FAM
+1 WIFE @I500005@
+1 HUSB @I500033@
+1 MARR
+0 @F500194@ FAM
+1 HUSB @I500033@
+1 CHIL @I500013@
+1 CHIL @I500032@
+1 CHIL @I500003@
+1 CHIL @I500034@
+1 CHIL @I500031@
+0 @F500196@ FAM
+1 HUSB @I500033@
+1 CHIL @I500013@
+1 CHIL @I500032@
+1 CHIL @I500003@
+1 CHIL @I500034@
+1 CHIL @I500031@
+0 @F500200@ FAM
+1 HUSB @I500034@
+1 WIFE @I500004@
+1 MARR
+0 @F500202@ FAM
+1 HUSB @I500034@
+1 CHIL @I500001@
+1 CHIL @I500000@
+1 CHIL @I500002@
+0 @F500205@ FAM
+1 WIFE @I500015@
+1 HUSB @I500000@
+1 MARR
+1 CHIL @I500021@
+1 CHIL @I500024@
+1 CHIL @I500035@
+0 @F500207@ FAM
+1 WIFE @I500015@
+1 CHIL @I500014@
+0 @F500210@ FAM
+1 HUSB @I500016@
+1 CHIL @I500019@
+1 CHIL @I500022@
+1 CHIL @I500018@
+0 @F500213@ FAM
+1 HUSB @I500113@
+1 CHIL @I500026@
+0 @F500214@ FAM
+1 HUSB @I500021@
+1 WIFE @I500022@
+1 MARR
+0 @F500216@ FAM
+1 HUSB @I500021@
+1 CHIL @I500023@
+0 @F500224@ FAM
+1 HUSB @I500118@
+1 CHIL @I500119@
+0 @F500225@ FAM
+1 HUSB @I500058@
+1 CHIL @I500165@
+0 @F500226@ FAM
+1 HUSB @I500057@
+1 CHIL @I500061@
+0 @F500227@ FAM
+1 HUSB @I500115@
+1 CHIL @I500116@
+0 @F500228@ FAM
+1 HUSB @I500164@
+1 CHIL @I500168@
+0 @F500229@ FAM
+1 WIFE @I500104@
+1 HUSB @I500160@
+1 DIV Y
+1 CHIL @I500167@
+1 CHIL @I500105@
+0 @F500234@ FAM
+1 HUSB @I500114@
+1 CHIL @I500117@
+0 @F500235@ FAM
+1 WIFE @I500061@
+1 HUSB @I500165@
+1 MARR
+1 CHIL @I500171@
+1 CHIL @I500085@
+0 @F500238@ FAM
+1 WIFE @I500167@
+1 HUSB @I500168@
+1 DIV Y
+1 CHIL @I500173@
+1 CHIL @I500161@
+1 CHIL @I500163@
+1 CHIL @I500162@
+1 CHIL @I500103@
+0 @F500241@ FAM
+1 WIFE @I500116@
+1 HUSB @I500117@
+1 DIV Y
+1 CHIL @I500123@
+0 @F500246@ FAM
+1 HUSB @I500023@
+1 WIFE @I500026@
+1 DIV Y
+1 CHIL @I500044@
+1 CHIL @I500043@
+1 CHIL @I500025@
+0 @F500249@ FAM
+1 HUSB @I500119@
+1 CHIL @I500120@
+0 @F500250@ FAM
+1 HUSB @I500121@
+1 CHIL @I500122@
+0 @F500252@ FAM
+1 HUSB @I500166@
+1 CHIL @I500172@
+0 @F500257@ FAM
+1 HUSB @I500170@
+1 CHIL @I500174@
+0 @F500259@ FAM
+1 WIFE @I500173@
+1 HUSB @I500174@
+1 DIV Y
+1 CHIL @I500177@
+1 CHIL @I500158@
+1 CHIL @I500169@
+0 @F500263@ FAM
+1 WIFE @I500123@
+1 HUSB @I500025@
+1 DIV Y
+1 CHIL @I500049@
+1 CHIL @I500046@
+1 CHIL @I500050@
+1 CHIL @I500052@
+1 CHIL @I500051@
+0 @F500268@ FAM
+1 HUSB @I500172@
+1 WIFE @I500171@
+1 DIV Y
+1 CHIL @I500089@
+1 CHIL @I500093@
+1 CHIL @I500090@
+1 CHIL @I500091@
+1 CHIL @I500092@
+1 CHIL @I500176@
+0 @F500273@ FAM
+1 HUSB @I500161@
+1 WIFE @I500084@
+1 MARR
+1 CHIL @I500083@
+1 CHIL @I500068@
+0 @F500276@ FAM
+1 WIFE @I500163@
+1 HUSB @I500102@
+1 DIV Y
+0 @F500286@ FAM
+1 HUSB @I500120@
+1 WIFE @I500122@
+1 DIV Y
+1 CHIL @I500175@
+1 CHIL @I500108@
+1 CHIL @I500106@
+1 CHIL @I500107@
+0 @F500295@ FAM
+1 HUSB @I500049@
+1 WIFE @I500175@
+1 DIV Y
+1 CHIL @I500112@
+1 CHIL @I500012@
+0 @F500298@ FAM
+1 WIFE @I500086@
+1 HUSB @I500169@
+1 MARR
+0 @F500301@ FAM
+1 HUSB @I500067@
+1 WIFE @I500068@
+1 MARR
+1 CHIL @I500066@
+1 CHIL @I500065@
+0 @F500304@ FAM
+1 HUSB @I500046@
+1 WIFE @I500045@
+1 MARR
+0 @F500309@ FAM
+1 HUSB @I500082@
+1 WIFE @I500083@
+1 MARR
+1 CHIL @I500081@
+1 CHIL @I500075@
+0 @F500321@ FAM
+1 HUSB @I500097@
+1 CHIL @I500099@
+1 CHIL @I500095@
+1 CHIL @I500094@
+0 @F500322@ FAM
+1 HUSB @I500098@
+1 CHIL @I500096@
+1 CHIL @I500100@
+0 @F500326@ FAM
+1 HUSB @I500059@
+1 WIFE @I500091@
+1 DIV Y
+1 CHIL @I500060@
+1 CHIL @I500056@
+0 @F500331@ FAM
+1 WIFE @I500124@
+1 HUSB @I500158@
+1 DIV Y
+1 CHIL @I500125@
+0 @F500336@ FAM
+1 WIFE @I500177@
+1 HUSB @I500176@
+1 DIV Y
+1 CHIL @I500178@
+0 @F500343@ FAM
+1 HUSB @I500090@
+1 WIFE @I500087@
+1 DIV Y
+1 CHIL @I500088@
+0 @F500355@ FAM
+1 WIFE @I500062@
+1 HUSB @I500125@
+1 DIV Y
+1 CHIL @I500063@
+0 @F500358@ FAM
+1 HUSB @I500111@
+1 WIFE @I500112@
+1 MARR
+1 CHIL @I500109@
+1 CHIL @I500110@
+0 @F500366@ FAM
+1 HUSB @I500012@
+1 WIFE @I500178@
+1 DIV Y
+1 CHIL @I500055@
+0 @F500368@ FAM
+1 HUSB @I500012@
+1 WIFE @I500064@
+1 MARR
+0 @F500370@ FAM
+1 HUSB @I500012@
+1 CHIL @I500036@
+0 @F500371@ FAM
+1 HUSB @I500012@
+1 CHIL @I500036@
+0 @F500376@ FAM
+1 HUSB @I500074@
+1 WIFE @I500075@
+1 MARR
+1 CHIL @I500073@
+0 @F500380@ FAM
+1 HUSB @I500081@
+1 WIFE @I500080@
+1 MARR
+1 CHIL @I500079@
+0 @F500383@ FAM
+1 HUSB @I500099@
+1 WIFE @I500100@
+1 DIV Y
+1 CHIL @I500157@
+0 @F500397@ FAM
+1 HUSB @I500071@
+1 WIFE @I500073@
+1 DIV Y
+1 CHIL @I500069@
+1 CHIL @I500072@
+1 CHIL @I500070@
+0 @F500401@ FAM
+1 HUSB @I500078@
+1 WIFE @I500079@
+1 MARR
+1 CHIL @I500076@
+1 CHIL @I500077@
+0 @F500405@ FAM
+1 HUSB @I500055@
+1 WIFE @I500054@
+1 MARR
+1 CHIL @I500053@
+0 @F500407@ FAM
+1 HUSB @I500055@
+1 WIFE @I500157@
+1 DIV Y
+1 CHIL @I500047@
+1 CHIL @I500048@
+0 TRLR

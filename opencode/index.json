@@ -115,35 +115,35 @@
     "full_name": "Иван Иванович Сустатов",
     "category": "cousin",
     "status": "CONFIRMED",
-    "birth": "~1815",
-    "death": ""
+    "birth": "~1813–1815",
+    "death": "1858–1862"
   },
   "C18": {
     "full_name": "Иван Иванович Сустатов",
     "category": "cousin",
     "status": "CONFIRMED",
     "birth": "~1847",
-    "death": ""
+    "death": "до 1879"
   },
   "C19": {
     "full_name": "Иван Иванович Сустатов",
     "category": "cousin",
     "status": "CONFIRMED",
-    "birth": "~1851",
+    "birth": "~1850–1851",
     "death": ""
   },
   "D00": {
-    "full_name": "Савелий (?)",
+    "full_name": "Сывель (Савелий)",
     "category": "direct",
-    "status": "HYPOTHESIS",
-    "birth": "",
+    "status": "PROBABLE",
+    "birth": "~1600–1625",
     "death": ""
   },
   "D02": {
-    "full_name": "Иван (?)",
+    "full_name": "Иван Савельев",
     "category": "direct",
-    "status": "HYPOTHESIS",
-    "birth": "~кон. XVII в.",
+    "status": "CONFIRMED",
+    "birth": "~1654–1664",
     "death": ""
   },
   "D03": {

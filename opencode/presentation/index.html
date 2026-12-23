@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Родословная Сустатовых: Кошелиха (Камкина Мордовская), Ардатовский уезд">
+<title>Род Сустатовых — Кошелиха (Камкина Мордовская)</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-header">
+  <button class="nav-toggle" id="navToggle" aria-label="Открыть меню" aria-expanded="false">☰</button>
+  <div class="brand">
+    <h1>Род Сустатовых</h1>
+    <p class="sub">Кошелиха (Камкина Мордовская), Ардатовский уезд</p>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side-nav" id="sideNav" aria-label="Разделы">
+    <ul>
+      <li><button type="button" data-view="overview" class="active">Обзор</button></li>
+      <li><button type="button" data-view="direct">Прямая линия</button></li>
+      <li><button type="button" data-view="tree">Дерево</button></li>
+      <li><button type="button" data-view="people">Люди</button></li>
+      <li><button type="button" data-view="chrono">Хронология</button></li>
+      <li><button type="button" data-view="sources">Источники</button></li>
+    </ul>
+  </nav>
+
+  <main>
+    <section id="view-overview" class="view active">
+      <h2 class="view-title">Обзор</h2>
+      <div id="overviewCards" class="cards"></div>
+      <div id="overviewIntro" class="prose"></div>
+      <div class="legend" id="legend">
+        <span class="legend-item"><span class="dot dot-ok"></span> ✅ подтверждено документами</span>
+        <span class="legend-item"><span class="dot dot-hyp"></span> ❓ гипотеза (источник не указан)</span>
+        <span class="legend-item"><span class="dot dot-direct"></span> ★ прямая линия</span>
+      </div>
+      <div class="two-col">
+        <div class="card-block">
+          <h3><span class="tag tag-ok">✅ подтверждено</span></h3>
+          <div id="overviewConfirmed"></div>
+        </div>
+        <div class="card-block">
+          <h3><span class="tag tag-hyp">❓ гипотеза / требует проверки</span></h3>
+          <div id="overviewHypo"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-direct" class="view">
+      <h2 class="view-title">Прямая линия</h2>
+      <p class="lead" id="directLead"></p>
+      <div id="directLine" class="directline"></div>
+    </section>
+
+    <section id="view-tree" class="view">
+      <h2 class="view-title">Дерево</h2>
+      <p class="lead">
+        Кровные линии рода по данным ревизских сказок и метрик. Ветки раскрываются и сворачиваются.
+        Супруги и браки показаны в карточке персоны — нажмите на любую персону.
+      </p>
+      <div class="tree-tools">
+        <button type="button" class="btn-ghost" id="treeExpand">Раскрыть всё</button>
+        <button type="button" class="btn-ghost" id="treeCollapse">Свернуть всё</button>
+      </div>
+      <div id="treeRoot" class="tree-wrap"></div>
+    </section>
+
+    <section id="view-people" class="view">
+      <h2 class="view-title">Люди</h2>
+      <div class="filters">
+        <input id="pSearch" type="search" placeholder="Поиск по имени…" aria-label="Поиск по имени">
+        <select id="pSurname" aria-label="Фильтр по фамилии"><option value="">Все фамилии</option></select>
+        <label class="field">Год с <input id="pYearFrom" type="number" inputmode="numeric" placeholder="1600"></label>
+        <label class="field">по <input id="pYearTo" type="number" inputmode="numeric" placeholder="2030"></label>
+        <button type="button" class="btn-ghost" id="pReset">Сбросить</button>
+      </div>
+      <div id="peopleCount" class="muted small"></div>
+      <div class="table-wrap">
+        <table class="people-table">
+          <thead>
+            <tr><th>Имя</th><th>Годы</th><th>Поколение</th><th>Статус</th></tr>
+          </thead>
+          <tbody id="peopleBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="view-chrono" class="view">
+      <h2 class="view-title">Хронология</h2>
+      <p class="lead">События по годам: рождения, браки и смерти (по датам, указанным в данных).</p>
+      <div id="chronoSummary" class="muted small"></div>
+      <div id="timeline" class="timeline"></div>
+    </section>
+
+    <section id="view-sources" class="view">
+      <h2 class="view-title">Источники</h2>
+      <p class="lead">Архивные документы и ссылки, на которых строится родословная, сгруппированные по архивам.</p>
+      <div id="sourcesRoot"></div>
+    </section>
+  </main>
+</div>
+
+<aside class="panel" id="panel" aria-hidden="true" aria-label="Карточка персоны"></aside>
+<div class="overlay" id="overlay"></div>
+
+<script src="data.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>

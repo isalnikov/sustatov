@@ -3,10 +3,10 @@
   "surname": "",
   "given_name": "Иван",
   "patronymic": "",
-  "full_name": "Иван (?)",
+  "full_name": "Иван Савельев",
   "sex": "M",
   "birth": {
-    "date": "~кон. XVII в.",
+    "date": "~1654–1664",
     "place": "дворцовая деревня Сыресева"
   },
   "death": {
@@ -14,22 +14,41 @@
     "place": "",
     "cause": ""
   },
-  "status": "HYPOTHESIS",
+  "status": "CONFIRMED",
   "category": "direct",
   "generation": 0,
-  "relation_to_direct_line": "отец Никиты Ивановича (не идентифицирован)",
-  "social_estate": "",
+  "relation_to_direct_line": "отец Никиты Ивановича",
+  "social_estate": "ясачная/дворцовая мордва",
   "occupation": "",
-  "religion": "",
-  "notes": "отец Никиты Иванова; в источниках не найден; возможно записан под эрзянским именем до крещения",
+  "religion": "новокрещён",
+  "notes": "РС 1719: «новокрещен Иван Савельев — 85 (возраст завышен), сын его Никита — 5». Эрз. имя «Сустат» — HYPOTHESIS (не в РС). См. ivan_savelyev_sustat.md, Иван_Савельев.md",
   "relationships": {
-    "father": null,
+    "father": "D00",
     "mother": null,
     "spouses": [],
     "children": [
       "D03"
     ]
   },
-  "sources": [],
-  "events": []
+  "sources": [
+    {
+      "type": "archive",
+      "ref": "РГАДА, ф.350, оп.2, д.85, лл.939–941 (РС 1719, д. Сыресева)"
+    },
+    {
+      "type": "forum",
+      "ref": "https://forum.vgd.ru/2339/75748/30.htm"
+    },
+    {
+      "type": "archive",
+      "ref": "Писцовая книга 1677, Киреев — Молчанов, д. Сыресева"
+    }
+  ],
+  "events": [
+    {
+      "type": "mention",
+      "date": "1719",
+      "note": "новокрещён, сын Никита — 5 л."
+    }
+  ]
 }
