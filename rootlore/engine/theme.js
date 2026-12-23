@@ -609,4 +609,74 @@ body {
   font-size: 16px;
   color: var(--accent);
 }
+
+.upload-input {
+  display: none;
+}
+
+.canvas.is-drop {
+  outline: 2px dashed var(--accent);
+  outline-offset: -8px;
+  background-color: rgba(169, 113, 63, 0.07);
+}
+
+.report-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(74, 59, 42, 0.35);
+}
+
+.report {
+  width: 100%;
+  max-width: 460px;
+  max-height: 80vh;
+  padding: 20px;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.report-title {
+  margin: 0 0 4px;
+  font-family: var(--font-title);
+  font-size: 20px;
+  font-weight: normal;
+  color: var(--ink);
+}
+
+.report-heading {
+  margin: 14px 0 6px;
+  font-size: 12px;
+  font-weight: normal;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.report-list {
+  margin: 0;
+  padding-left: 18px;
+  max-height: 220px;
+  overflow-y: auto;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.report-list.is-error {
+  color: var(--hyp);
+}
+
+.report-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 18px;
+}
 `;

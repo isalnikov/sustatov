@@ -17,6 +17,7 @@ import {openPanel} from './panel.js';
 import {filterPersons, find} from './search.js';
 import {pickFocus} from './focus.js';
 import {applyPrivacy} from './privacy.js';
+import {mountUpload, builtinModel} from './upload.js';
 import {t} from './labels.js';
 
 /** Минимальный масштаб сцены (позволяет уместить очень большое дерево). */
@@ -310,7 +311,7 @@ function createCamera(canvas, viewport) {
 
 /**
  * Строит шапку с логотипом, поиском и кнопками.
- * @return {Object} {bar, search, results, publicMode} — элементы шапки
+ * @return {Object} {bar, search, results, gedcom, builtin, publicMode}
  */
 function buildToolbar() {
   const bar = el('header', 'toolbar');
@@ -330,6 +331,11 @@ function buildToolbar() {
   const actions = el('div', 'toolbar-actions');
   const gedcom = el('button', 'button', t('openGedcom'));
   gedcom.type = 'button';
+  // Кнопка возврата к встроенному дереву: появляется только после
+  // успешной загрузки чужого файла.
+  const builtin = el('button', 'button', t('builtinTree'));
+  builtin.type = 'button';
+  builtin.hidden = true;
   const publicMode = el('button', 'button', t('publicMode'));
   publicMode.type = 'button';
   publicMode.title = t('publicModeHint');
@@ -338,11 +344,12 @@ function buildToolbar() {
   const theme = el('button', 'button', t('theme'));
   theme.type = 'button';
   actions.appendChild(gedcom);
+  actions.appendChild(builtin);
   actions.appendChild(publicMode);
   actions.appendChild(theme);
   bar.appendChild(actions);
   return {bar: bar, search: search, results: results,
-    publicMode: publicMode};
+    gedcom: gedcom, builtin: builtin, publicMode: publicMode};
 }
 
 /**
@@ -583,18 +590,22 @@ function legendItem(swatchClass, text) {
 
 /**
  * Строит легенду с контролами зума.
+ *
+ * Возвращает и сам элемент, и узел со счётчиками: после загрузки чужого
+ * GEDCOM счётчики нужно обновлять без пересборки легенды.
  * @param {Object} counts счётчики {persons, families}
  * @param {Object} handlers обработчики {onZoomIn, onZoomOut, onFit}
- * @return {Element} элемент .legend
+ * @return {Object} {el, counts} — элемент и узел счётчиков
  */
 function buildLegend(counts, handlers) {
   const legend = el('footer', 'legend');
   legend.appendChild(legendItem('is-ok', t('legendConfirmed')));
   legend.appendChild(legendItem('is-hyp', t('legendHypothesis')));
   legend.appendChild(legendItem('is-spouse', t('legendMarriage')));
-  legend.appendChild(el('span', 'legend-item',
+  const countsNode = el('span', 'legend-item',
       counts.persons + ' ' + t('countPersons') + ' · ' +
-      counts.families + ' ' + t('countFamilies')));
+      counts.families + ' ' + t('countFamilies'));
+  legend.appendChild(countsNode);
 
   const zoom = el('div', 'zoom');
   const minus = el('button', 'zoom-button', '−');
@@ -612,7 +623,7 @@ function buildLegend(counts, handlers) {
   zoom.appendChild(plus);
   zoom.appendChild(fit);
   legend.appendChild(zoom);
-  return legend;
+  return {el: legend, counts: countsNode};
 }
 
 /**
@@ -627,7 +638,7 @@ export function boot() {
   const data = window.__ROOTLORE__;
   // `raw` — исходные данные; `model` — то, что показывается сейчас
   // (в публичном режиме — маскированная копия).
-  const raw = normalize(data && Array.isArray(data.persons) ?
+  let raw = normalize(data && Array.isArray(data.persons) ?
     data : {persons: [], families: []});
   let model = raw;
 
@@ -803,6 +814,33 @@ export function boot() {
   }
 
   /**
+   * Подменяет датасет дерева (например, после загрузки GEDCOM).
+   *
+   * Сбрасывает выбор и пару «Связи», пересчитывает фокус, заново
+   * применяет публичный режим, обновляет счётчики легенды, закрывает
+   * карточку персоны и перерисовывает текущий вид.
+   * @param {Object} next новая «сырая» модель дерева
+   * @return {void}
+   */
+  function setDataset(next) {
+    raw = next;
+    model = state.privacy ? applyPrivacy(raw, true) : raw;
+    state.focus = pickFocus(model);
+    state.selected = null;
+    state.pair = {a: null, b: null};
+    state.allowed = null;
+    kinship.fill('a', null);
+    kinship.fill('b', null);
+    toolbar.search.value = '';
+    toolbar.results.hidden = true;
+    legend.counts.textContent = model.persons.size + ' ' + t('countPersons') +
+      ' · ' + model.families.size + ' ' + t('countFamilies');
+    applyFilter();
+    refreshPanel();
+    draw();
+  }
+
+  /**
    * Открывает «Связь»: выбранная персона становится A, предлагается B.
    * @param {string} id идентификатор персоны
    * @return {void}
@@ -872,6 +910,31 @@ export function boot() {
 
   tabs = buildTabs(state.view, activate);
 
+  // Загрузка GEDCOM: кнопка в шапке, drag&drop на холст и отчёт.
+  const upload = mountUpload(canvas, {
+    onLoad: (next) => {
+      setDataset(next);
+      toolbar.builtin.hidden = false;
+    },
+    onError: () => {
+      // Отчёт об ошибке уже показан в модалке загрузки.
+    },
+  });
+  toolbar.gedcom.addEventListener('click', () => upload.open());
+  toolbar.builtin.addEventListener('click', () => {
+    setDataset(builtinModel(window.__ROOTLORE__));
+    toolbar.builtin.hidden = true;
+  });
+
+  const legend = buildLegend({
+    persons: model.persons.size,
+    families: model.families.size,
+  }, {
+    onZoomIn: () => camera.zoomBy(ZOOM_STEP),
+    onZoomOut: () => camera.zoomBy(1 / ZOOM_STEP),
+    onFit: () => camera.fit(lastBounds),
+  });
+
   app.textContent = '';
   app.appendChild(toolbar.bar);
   app.appendChild(tabs.bar);
@@ -882,14 +945,7 @@ export function boot() {
     applyFilter();
   }));
   app.appendChild(workspace);
-  app.appendChild(buildLegend({
-    persons: model.persons.size,
-    families: model.families.size,
-  }, {
-    onZoomIn: () => camera.zoomBy(ZOOM_STEP),
-    onZoomOut: () => camera.zoomBy(1 / ZOOM_STEP),
-    onFit: () => camera.fit(lastBounds),
-  }));
+  app.appendChild(legend.el);
 
   openPanel(panel, model, null, {onFocus: select, onLink: linkFrom});
 

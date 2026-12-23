@@ -580,6 +580,76 @@ body {
   font-size: 16px;
   color: var(--accent);
 }
+
+.upload-input {
+  display: none;
+}
+
+.canvas.is-drop {
+  outline: 2px dashed var(--accent);
+  outline-offset: -8px;
+  background-color: rgba(169, 113, 63, 0.07);
+}
+
+.report-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(74, 59, 42, 0.35);
+}
+
+.report {
+  width: 100%;
+  max-width: 460px;
+  max-height: 80vh;
+  padding: 20px;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.report-title {
+  margin: 0 0 4px;
+  font-family: var(--font-title);
+  font-size: 20px;
+  font-weight: normal;
+  color: var(--ink);
+}
+
+.report-heading {
+  margin: 14px 0 6px;
+  font-size: 12px;
+  font-weight: normal;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.report-list {
+  margin: 0;
+  padding-left: 18px;
+  max-height: 220px;
+  overflow-y: auto;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.report-list.is-error {
+  color: var(--hyp);
+}
+
+.report-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 18px;
+}
 </style>
 </head>
 <body>
@@ -1650,6 +1720,15 @@ const ru = {
   searchPlaceholder: 'Поиск персоны',
   searchEmpty: 'Ничего не найдено',
   openGedcom: 'Открыть GEDCOM',
+  builtinTree: 'Наше дерево',
+  uploadOk: '✓ загружено',
+  uploadFailed: 'не удалось загрузить',
+  uploadErrors: 'Причины',
+  uploadWarnings: 'Предупреждения',
+  uploadShow: 'Показать',
+  uploadCancel: 'Отмена',
+  uploadType: 'это не файл GEDCOM (.ged или .gedcom)',
+  uploadReadError: 'не удалось прочитать файл',
   publicMode: 'Публичный режим',
   publicModeHint: 'Скрыть данные живых персон',
   theme: 'Тема',
@@ -1716,6 +1795,7 @@ function t(key) {
  * `requestAnimationFrame` с лёгкой инерцией.
  * @module engine/main
  */
+
 
 
 
@@ -2015,7 +2095,7 @@ function createCamera(canvas, viewport) {
 
 /**
  * Строит шапку с логотипом, поиском и кнопками.
- * @return {Object} {bar, search, results, publicMode} — элементы шапки
+ * @return {Object} {bar, search, results, gedcom, builtin, publicMode}
  */
 function buildToolbar() {
   const bar = el('header', 'toolbar');
@@ -2035,6 +2115,11 @@ function buildToolbar() {
   const actions = el('div', 'toolbar-actions');
   const gedcom = el('button', 'button', t('openGedcom'));
   gedcom.type = 'button';
+  // Кнопка возврата к встроенному дереву: появляется только после
+  // успешной загрузки чужого файла.
+  const builtin = el('button', 'button', t('builtinTree'));
+  builtin.type = 'button';
+  builtin.hidden = true;
   const publicMode = el('button', 'button', t('publicMode'));
   publicMode.type = 'button';
   publicMode.title = t('publicModeHint');
@@ -2043,11 +2128,12 @@ function buildToolbar() {
   const theme = el('button', 'button', t('theme'));
   theme.type = 'button';
   actions.appendChild(gedcom);
+  actions.appendChild(builtin);
   actions.appendChild(publicMode);
   actions.appendChild(theme);
   bar.appendChild(actions);
   return {bar: bar, search: search, results: results,
-    publicMode: publicMode};
+    gedcom: gedcom, builtin: builtin, publicMode: publicMode};
 }
 
 /**
@@ -2288,18 +2374,22 @@ function legendItem(swatchClass, text) {
 
 /**
  * Строит легенду с контролами зума.
+ *
+ * Возвращает и сам элемент, и узел со счётчиками: после загрузки чужого
+ * GEDCOM счётчики нужно обновлять без пересборки легенды.
  * @param {Object} counts счётчики {persons, families}
  * @param {Object} handlers обработчики {onZoomIn, onZoomOut, onFit}
- * @return {Element} элемент .legend
+ * @return {Object} {el, counts} — элемент и узел счётчиков
  */
 function buildLegend(counts, handlers) {
   const legend = el('footer', 'legend');
   legend.appendChild(legendItem('is-ok', t('legendConfirmed')));
   legend.appendChild(legendItem('is-hyp', t('legendHypothesis')));
   legend.appendChild(legendItem('is-spouse', t('legendMarriage')));
-  legend.appendChild(el('span', 'legend-item',
+  const countsNode = el('span', 'legend-item',
       counts.persons + ' ' + t('countPersons') + ' · ' +
-      counts.families + ' ' + t('countFamilies')));
+      counts.families + ' ' + t('countFamilies'));
+  legend.appendChild(countsNode);
 
   const zoom = el('div', 'zoom');
   const minus = el('button', 'zoom-button', '−');
@@ -2317,7 +2407,7 @@ function buildLegend(counts, handlers) {
   zoom.appendChild(plus);
   zoom.appendChild(fit);
   legend.appendChild(zoom);
-  return legend;
+  return {el: legend, counts: countsNode};
 }
 
 /**
@@ -2332,7 +2422,7 @@ function boot() {
   const data = window.__ROOTLORE__;
   // `raw` — исходные данные; `model` — то, что показывается сейчас
   // (в публичном режиме — маскированная копия).
-  const raw = normalize(data && Array.isArray(data.persons) ?
+  let raw = normalize(data && Array.isArray(data.persons) ?
     data : {persons: [], families: []});
   let model = raw;
 
@@ -2508,6 +2598,33 @@ function boot() {
   }
 
   /**
+   * Подменяет датасет дерева (например, после загрузки GEDCOM).
+   *
+   * Сбрасывает выбор и пару «Связи», пересчитывает фокус, заново
+   * применяет публичный режим, обновляет счётчики легенды, закрывает
+   * карточку персоны и перерисовывает текущий вид.
+   * @param {Object} next новая «сырая» модель дерева
+   * @return {void}
+   */
+  function setDataset(next) {
+    raw = next;
+    model = state.privacy ? applyPrivacy(raw, true) : raw;
+    state.focus = pickFocus(model);
+    state.selected = null;
+    state.pair = {a: null, b: null};
+    state.allowed = null;
+    kinship.fill('a', null);
+    kinship.fill('b', null);
+    toolbar.search.value = '';
+    toolbar.results.hidden = true;
+    legend.counts.textContent = model.persons.size + ' ' + t('countPersons') +
+      ' · ' + model.families.size + ' ' + t('countFamilies');
+    applyFilter();
+    refreshPanel();
+    draw();
+  }
+
+  /**
    * Открывает «Связь»: выбранная персона становится A, предлагается B.
    * @param {string} id идентификатор персоны
    * @return {void}
@@ -2577,6 +2694,31 @@ function boot() {
 
   tabs = buildTabs(state.view, activate);
 
+  // Загрузка GEDCOM: кнопка в шапке, drag&drop на холст и отчёт.
+  const upload = mountUpload(canvas, {
+    onLoad: (next) => {
+      setDataset(next);
+      toolbar.builtin.hidden = false;
+    },
+    onError: () => {
+      // Отчёт об ошибке уже показан в модалке загрузки.
+    },
+  });
+  toolbar.gedcom.addEventListener('click', () => upload.open());
+  toolbar.builtin.addEventListener('click', () => {
+    setDataset(builtinModel(window.__ROOTLORE__));
+    toolbar.builtin.hidden = true;
+  });
+
+  const legend = buildLegend({
+    persons: model.persons.size,
+    families: model.families.size,
+  }, {
+    onZoomIn: () => camera.zoomBy(ZOOM_STEP),
+    onZoomOut: () => camera.zoomBy(1 / ZOOM_STEP),
+    onFit: () => camera.fit(lastBounds),
+  });
+
   app.textContent = '';
   app.appendChild(toolbar.bar);
   app.appendChild(tabs.bar);
@@ -2587,14 +2729,7 @@ function boot() {
     applyFilter();
   }));
   app.appendChild(workspace);
-  app.appendChild(buildLegend({
-    persons: model.persons.size,
-    families: model.families.size,
-  }, {
-    onZoomIn: () => camera.zoomBy(ZOOM_STEP),
-    onZoomOut: () => camera.zoomBy(1 / ZOOM_STEP),
-    onFit: () => camera.fit(lastBounds),
-  }));
+  app.appendChild(legend.el);
 
   openPanel(panel, model, null, {onFocus: select, onLink: linkFrom});
 
@@ -3997,7 +4132,423 @@ body {
   font-size: 16px;
   color: var(--accent);
 }
+
+.upload-input {
+  display: none;
+}
+
+.canvas.is-drop {
+  outline: 2px dashed var(--accent);
+  outline-offset: -8px;
+  background-color: rgba(169, 113, 63, 0.07);
+}
+
+.report-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(74, 59, 42, 0.35);
+}
+
+.report {
+  width: 100%;
+  max-width: 460px;
+  max-height: 80vh;
+  padding: 20px;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.report-title {
+  margin: 0 0 4px;
+  font-family: var(--font-title);
+  font-size: 20px;
+  font-weight: normal;
+  color: var(--ink);
+}
+
+.report-heading {
+  margin: 14px 0 6px;
+  font-size: 12px;
+  font-weight: normal;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.report-list {
+  margin: 0;
+  padding-left: 18px;
+  max-height: 220px;
+  overflow-y: auto;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.report-list.is-error {
+  color: var(--hyp);
+}
+
+.report-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 18px;
+}
 `;
+// --- upload.js ---
+'use strict';
+
+/**
+ * Загрузка внешнего GEDCOM в «Корнеслов».
+ *
+ * `loadGedcom` разбирает и проверяет файл, строя модель только при
+ * успехе. `mountUpload` вешает на элемент выбор файла и приём drag&drop,
+ * а по итогу показывает модальный отчёт валидации. `builtinModel`
+ * возвращает встроенное дерево, чтобы вернуться к нему после чужого
+ * файла.
+ * @module engine/upload
+ */
+
+
+
+/** Расширения файлов, которые принимаем как GEDCOM. */
+const UPLOAD_EXTS = ['.ged', '.gedcom'];
+/** MIME-типы, которые принимаем (пустой — тип не определён). */
+const UPLOAD_TYPES = ['text/plain', 'text/vnd.familysearch.gedcom', ''];
+/** Подпись для поля выбора файла. */
+const UPLOAD_ACCEPT = '.ged,.gedcom,text/plain';
+
+/**
+ * Создаёт элемент с классом и текстом.
+ * @param {string} tag имя тега
+ * @param {string=} className класс (CSS)
+ * @param {string=} text текст содержимого
+ * @return {Element} готовый элемент
+ */
+function uploadEl(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) {
+    node.className = className;
+  }
+  if (text !== undefined && text !== null) {
+    node.textContent = text;
+  }
+  return node;
+}
+
+/**
+ * Проверяет, что файл похож на GEDCOM по расширению или типу.
+ * @param {File} file выбранный файл
+ * @return {boolean} true, если формат принимаем
+ */
+function uploadMatch(file) {
+  const name = String((file && file.name) || '').toLowerCase();
+  const type = String((file && file.type) || '').toLowerCase();
+  for (const ext of UPLOAD_EXTS) {
+    if (name.slice(-ext.length) === ext) {
+      return true;
+    }
+  }
+  return UPLOAD_TYPES.indexOf(type) !== -1;
+}
+
+/**
+ * Читает файл целиком как ArrayBuffer.
+ *
+ * Предпочитает современный `file.arrayBuffer()`, при отсутствии —
+ * откатывается на `FileReader`.
+ * @param {File} file выбранный файл
+ * @return {Promise<ArrayBuffer>} содержимое файла
+ */
+function uploadRead(file) {
+  if (file && typeof file.arrayBuffer === 'function') {
+    return file.arrayBuffer();
+  }
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsArrayBuffer(file);
+  });
+}
+
+/**
+ * Строит заголовок успеха: «✓ загружено: N персон, M семей».
+ * @param {Object} report отчёт валидации
+ * @return {string} заголовок
+ */
+function uploadOkTitle(report) {
+  return t('uploadOk') + ': ' + report.persons + ' ' + t('countPersons') +
+    ', ' + report.families + ' ' + t('countFamilies');
+}
+
+/**
+ * Строит список строк отчёта.
+ * @param {Array<string>} rows строки сообщений
+ * @param {string=} className класс списка
+ * @return {Element} элемент ul
+ */
+function uploadList(rows, className) {
+  const list = uploadEl('ul', className || 'report-list');
+  for (const row of rows) {
+    list.appendChild(uploadEl('li', 'report-item', row));
+  }
+  return list;
+}
+
+/**
+ * Показывает модальный отчёт о загрузке файла.
+ *
+ * При успехе заголовок сообщает число персон и семей, ниже идут
+ * предупреждения (если есть) и кнопки «Показать» / «Отмена». При отказе
+ * показывается заголовок «не удалось загрузить» и список причин.
+ * @param {Object} options {ok, report, onShow, onClose}
+ * @return {void}
+ */
+function uploadReport(options) {
+  const report = options.report || {errors: [], warnings: []};
+  const backdrop = uploadEl('div', 'report-backdrop');
+  const dialog = uploadEl('div', 'report');
+  dialog.setAttribute('role', 'dialog');
+  dialog.setAttribute('aria-modal', 'true');
+  dialog.appendChild(uploadEl('h2', 'report-title', options.ok ?
+    uploadOkTitle(report) : t('uploadFailed')));
+  const errors = report.errors || [];
+  const warnings = report.warnings || [];
+  if (!options.ok && errors.length > 0) {
+    dialog.appendChild(uploadEl('h3', 'report-heading', t('uploadErrors')));
+    dialog.appendChild(uploadList(errors, 'report-list is-error'));
+  }
+  if (options.ok && warnings.length > 0) {
+    dialog.appendChild(uploadEl('h3', 'report-heading',
+        t('uploadWarnings')));
+    dialog.appendChild(uploadList(warnings));
+  }
+  const actions = uploadEl('div', 'report-actions');
+
+  /**
+   * Закрывает модалку и снимает подписку на Escape.
+   * @return {void}
+   */
+  function close() {
+    document.removeEventListener('keydown', uploadEscape);
+    backdrop.remove();
+  }
+
+  /**
+   * Обрабатывает Escape: закрывает модалку.
+   * @param {KeyboardEvent} event событие клавиатуры
+   * @return {void}
+   */
+  function uploadEscape(event) {
+    if (event.key === 'Escape') {
+      close();
+    }
+  }
+
+  if (options.ok) {
+    const show = uploadEl('button', 'button is-active', t('uploadShow'));
+    show.type = 'button';
+    show.addEventListener('click', () => {
+      close();
+      if (typeof options.onShow === 'function') {
+        options.onShow();
+      }
+    });
+    actions.appendChild(show);
+  }
+  const cancel = uploadEl('button', 'button', t('uploadCancel'));
+  cancel.type = 'button';
+  cancel.addEventListener('click', () => {
+    close();
+    if (typeof options.onClose === 'function') {
+      options.onClose();
+    }
+  });
+  actions.appendChild(cancel);
+  dialog.appendChild(actions);
+
+  backdrop.appendChild(dialog);
+  backdrop.addEventListener('click', (event) => {
+    if (event.target === backdrop) {
+      close();
+    }
+  });
+  document.addEventListener('keydown', uploadEscape);
+  document.body.appendChild(backdrop);
+}
+
+/**
+ * Разбирает и проверяет GEDCOM, строит модель при успехе.
+ *
+ * Принимает строку, а также байты (ArrayBuffer / Uint8Array): кодировку
+ * определяет сам парсер. При ошибках валидации модель не строится —
+ * возвращается только отчёт.
+ * @param {string|Uint8Array|ArrayBuffer} input текст или байты GEDCOM
+ * @return {Object} {ok, model?, report:{persons, families, errors, warnings}}
+ */
+function loadGedcom(input) {
+  const parsed = parseGedcom(input);
+  const check = validateGedcom(parsed);
+  const report = {
+    persons: Array.isArray(parsed.persons) ? parsed.persons.length : 0,
+    families: Array.isArray(parsed.families) ? parsed.families.length : 0,
+    errors: Array.isArray(check.errors) ? check.errors.slice() : [],
+    warnings: Array.isArray(check.warnings) ? check.warnings.slice() : [],
+  };
+  if (!check.ok) {
+    return {ok: false, report: report};
+  }
+  return {ok: true, model: normalize(parsed), report: report};
+}
+
+/**
+ * Возвращает модель встроенного дерева.
+ *
+ * Данные берутся из аргумента, а без него — из глобального
+ * `window.__ROOTLORE__`. Если данных нет, отдаётся пустая модель.
+ * @param {Object=} data данные встроенного дерева
+ * @return {Object} модель дерева
+ */
+function builtinModel(data) {
+  let source = data;
+  if (!source && typeof window !== 'undefined') {
+    source = window.__ROOTLORE__;
+  }
+  if (!source || !Array.isArray(source.persons)) {
+    return normalize({persons: [], families: []});
+  }
+  return normalize(source);
+}
+
+/**
+ * Вешает на элемент выбор файла и приём drag&drop.
+ *
+ * По выбранному файлу читает его как ArrayBuffer, проверяет и показывает
+ * отчёт. Кнопка «Показать» в отчёте отдаёт модель в
+ * `handlers.onLoad(model, report)`; при отказе вызывается
+ * `handlers.onError(report)`. Пока файл тащат над элементом, он получает
+ * класс `is-drop` (подсветка).
+ * @param {Element} el зона приёма файлов (обычно холст)
+ * @param {Object=} handlers обработчики {onLoad, onError}
+ * @return {Object} {open} — открыть системный выбор файла
+ */
+function mountUpload(el, handlers) {
+  const hooks = handlers || {};
+  let depth = 0;
+  const input = uploadEl('input', 'upload-input');
+  input.type = 'file';
+  input.accept = UPLOAD_ACCEPT;
+  input.hidden = true;
+  if (el) {
+    el.appendChild(input);
+  }
+
+  /**
+   * Сообщает об отказе: зовёт onError и показывает отчёт.
+   * @param {Object} report отчёт валидации
+   * @return {void}
+   */
+  function fail(report) {
+    if (typeof hooks.onError === 'function') {
+      hooks.onError(report);
+    }
+    uploadReport({ok: false, report: report});
+  }
+
+  /**
+   * Сбрасывает подсветку зоны приёма.
+   * @return {void}
+   */
+  function unlit() {
+    depth = 0;
+    if (el) {
+      el.classList.remove('is-drop');
+    }
+  }
+
+  /**
+   * Обрабатывает выбранный файл: читает, проверяет, отчитывается.
+   * @param {File} file выбранный файл
+   * @return {void}
+   */
+  function accept(file) {
+    if (!file) {
+      return;
+    }
+    if (!uploadMatch(file)) {
+      fail({persons: 0, families: 0, errors: [t('uploadType')],
+        warnings: []});
+      return;
+    }
+    uploadRead(file).then((buffer) => {
+      const result = loadGedcom(buffer);
+      if (result.ok) {
+        uploadReport({
+          ok: true,
+          report: result.report,
+          onShow: () => {
+            if (typeof hooks.onLoad === 'function') {
+              hooks.onLoad(result.model, result.report);
+            }
+          },
+        });
+      } else {
+        fail(result.report);
+      }
+    }).catch(() => {
+      fail({persons: 0, families: 0, errors: [t('uploadReadError')],
+        warnings: []});
+    });
+  }
+
+  input.addEventListener('change', () => {
+    accept(input.files && input.files[0]);
+    input.value = '';
+  });
+
+  if (el) {
+    el.addEventListener('dragenter', (event) => {
+      event.preventDefault();
+      depth += 1;
+      el.classList.add('is-drop');
+    });
+    el.addEventListener('dragover', (event) => {
+      event.preventDefault();
+      el.classList.add('is-drop');
+    });
+    el.addEventListener('dragleave', () => {
+      depth -= 1;
+      if (depth <= 0) {
+        unlit();
+      }
+    });
+    el.addEventListener('drop', (event) => {
+      event.preventDefault();
+      unlit();
+      const transfer = event.dataTransfer;
+      accept(transfer && transfer.files ? transfer.files[0] : null);
+    });
+  }
+
+  // Гасим открытие файла браузером, если его уронили мимо зоны приёма.
+  document.addEventListener('dragover', (event) => event.preventDefault());
+  document.addEventListener('drop', (event) => event.preventDefault());
+
+  return {
+    open: function() {
+      input.click();
+    },
+  };
+}
 // --- views.js ---
 'use strict';
 
