@@ -13,6 +13,8 @@
  * @module engine/layouts/timeline
  */
 
+import {makeNodeAccessible} from '../render.js';
+
 /** Ширина карточки события, px. */
 const TL_WIDTH = 150;
 /** Высота карточки события, px (хватает на две строки имени и годы). */
@@ -180,11 +182,21 @@ export function renderTimeline(container, layout, theme, handlers, describe) {
     const label = TL_LABELS[point.kind] || point.kind;
     node.appendChild(tlEl('div', 'node-years',
         point.year + ' · ' + label));
-    node.addEventListener('click', () => {
+    const confirmed = info.status === 'CONFIRMED';
+    node.appendChild(tlEl('span', 'node-badge' +
+        (confirmed ? ' is-ok' : ''), confirmed ? '✓' : '?'));
+    /**
+     * Открывает персону события (клик и клавиатура).
+     * @return {void}
+     */
+    const activate = () => {
       if (handlers && typeof handlers.onNodeClick === 'function') {
         handlers.onNodeClick(point.id);
       }
-    });
+    };
+    node.addEventListener('click', activate);
+    makeNodeAccessible(node, {name: info.name || point.id,
+      years: point.year + ' · ' + label}, activate);
     if (container) {
       container.appendChild(node);
     }

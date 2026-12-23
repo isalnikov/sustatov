@@ -50,6 +50,11 @@ function maskPerson(person) {
       copy[field] = '';
     }
   }
+  // Массивы связей копируем: пометки на маскированной персоне не должны
+  // задевать исходную модель (raw).
+  copy.parents = Array.isArray(person.parents) ? person.parents.slice() : [];
+  copy.fams = Array.isArray(person.fams) ? person.fams.slice() : [];
+  copy.famc = Array.isArray(person.famc) ? person.famc.slice() : [];
   copy.alive = true;
   copy.masked = true;
   return copy;

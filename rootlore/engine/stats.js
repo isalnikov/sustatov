@@ -53,12 +53,57 @@ function stPlaces(person) {
 }
 
 /**
+ * Считает поколения всех персон за один проход (общая памятка значений).
+ *
+ * Поколение — длина самой длинной цепочки предков, у раннего предка 0.
+ * Обход защищён от циклов: повторно встреченный узел даёт обрыв ветви,
+ * значение всегда конечно. Общая памятка не даёт пересчитывать одних и
+ * тех же предков для каждой персоны.
+ * @param {Object} model модель дерева
+ * @return {Map<string, number>} карта «id → поколение»
+ */
+function statGenerations(model) {
+  const out = new Map();
+  if (typeof model.parents !== 'function') {
+    for (const person of model.persons.values()) {
+      out.set(person.id, 0);
+    }
+    return out;
+  }
+  const memo = new Map();
+  const visiting = new Set();
+  const calc = (id) => {
+    if (memo.has(id)) {
+      return memo.get(id);
+    }
+    if (visiting.has(id)) {
+      return 0;
+    }
+    visiting.add(id);
+    let best = 0;
+    for (const parent of model.parents(id)) {
+      const deeper = calc(parent) + 1;
+      if (deeper > best) {
+        best = deeper;
+      }
+    }
+    visiting.delete(id);
+    memo.set(id, best);
+    return best;
+  };
+  for (const person of model.persons.values()) {
+    out.set(person.id, calc(person.id));
+  }
+  return out;
+}
+
+/**
  * Считает статистику по модели дерева.
  *
  * Сумма значений `byStatus`, `bySurname` и `byGeneration` равна числу
  * персон. `byPlace` включает только непустые места, поэтому его сумма
- * может быть меньше числа персон. `generation` для каждой персоны
- * берётся из модели и всегда конечна.
+ * может быть меньше числа персон. Поколения считаются одним проходом
+ * (см. `statGenerations`) и совпадают с `model.generation`.
  * @param {Object} model модель дерева (см. engine/model.js)
  * @return {Object} счётчики и распределения
  */
@@ -74,10 +119,10 @@ export function computeStats(model) {
   if (!model || !model.persons) {
     return stats;
   }
-  const generations = typeof model.generation === 'function';
+  const generations = statGenerations(model);
   for (const person of model.persons.values()) {
     stats.persons += 1;
-    const gen = generations ? model.generation(person.id) : 0;
+    const gen = generations.get(person.id);
     stBump(stats.byGeneration, Number.isFinite(gen) ? gen : 0);
     stBump(stats.byStatus, person.status || '');
     stBump(stats.bySurname, String(person.surname || '').trim());

@@ -131,3 +131,14 @@ test('статистика: пустое дерево даёт нули и пу�
   assert.equal(sum(stats.byGeneration), 0);
   assert.equal(sum(stats.byPlace), 0);
 });
+
+test('статистика: поколения совпадают с model.generation', () => {
+  const model = normalize(FIXTURE);
+  const stats = computeStats(model);
+  const expected = {};
+  for (const person of model.persons.values()) {
+    const gen = model.generation(person.id);
+    expected[gen] = (expected[gen] || 0) + 1;
+  }
+  assert.deepEqual(stats.byGeneration, expected);
+});

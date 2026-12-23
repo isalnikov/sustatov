@@ -187,7 +187,7 @@ test('раскладка: «разрядка» расширяет иерархи
 });
 
 test('производительность: 5000 персон раскладываются и отсекаются < 2 с', {
-  timeout: 10000,
+  timeout: 20000,
 }, () => {
   const total = 5000;
   const model = normalize(synthetic(total));
@@ -205,4 +205,16 @@ test('производительность: 5000 персон раскладыв
         `NaN у узла ${node.id}`);
   }
   assert.ok(elapsed < 2000, `слишком долго: ${elapsed} мс`);
+  // Дефолтные «разрядка» и «длина связей» в иерархии не дают наложений.
+  const nodes = layout.nodes;
+  for (let i = 0; i < nodes.length; i += 1) {
+    for (let j = i + 1; j < nodes.length; j += 1) {
+      const a = nodes[i];
+      const b = nodes[j];
+      const gapX = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+      const gapY = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+      assert.ok(!(gapX > 0 && gapY > 0),
+          `наложение ${a.id} и ${b.id} на 5000 персон`);
+    }
+  }
 });

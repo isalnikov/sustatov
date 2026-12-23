@@ -55,6 +55,24 @@ export const CSS = `
   --speed: 220ms;
 }
 
+/* Тёмная тема: графит и золото (включается атрибутом data-theme). */
+[data-theme="dark"] {
+  --bg: #23262B;
+  --surface: #2C3037;
+  --ink: #E8E2D4;
+  --ink-muted: #A79E8C;
+  --line: #43474F;
+  --line-soft: #34383F;
+  --accent: #D6B25E;
+  --gold: #E0C878;
+  --green: #8FA07C;
+  --ok: #7FB08D;
+  --warn: #D6A44A;
+  --hyp: #C9806E;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.5),
+    0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
 * {
   box-sizing: border-box;
 }
@@ -197,12 +215,33 @@ body {
   cursor: grabbing;
 }
 
+/* Зона приёма GEDCOM: подсветка на всём приложении (drag&drop). */
+.is-drop {
+  outline: 2px dashed var(--accent);
+  outline-offset: -8px;
+  background-color: rgba(169, 113, 63, 0.07);
+}
+
 .viewport {
   position: absolute;
   top: 0;
   left: 0;
   transform-origin: 0 0;
   will-change: transform;
+}
+
+@keyframes view-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Плавная смена вида: контейнер сцены проявляется заново. */
+.viewport.view-in {
+  animation: view-in var(--speed) ease-out backwards;
 }
 
 .edges {
@@ -215,17 +254,37 @@ body {
   pointer-events: none;
 }
 
+@keyframes edge-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
 .edge {
   fill: none;
   stroke: var(--accent);
   stroke-width: 1.8;
   stroke-linecap: round;
   opacity: 0.85;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: edge-draw var(--speed) ease-out forwards;
 }
 
 .edge-spouse {
   stroke: var(--gold);
   stroke-width: 2;
+}
+
+@keyframes node-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 .node {
@@ -237,6 +296,7 @@ body {
   box-shadow: var(--shadow);
   overflow: hidden;
   cursor: pointer;
+  animation: node-in var(--speed) ease-out backwards;
   transition: border-color var(--speed) ease-out,
     opacity var(--speed) ease-out,
     transform var(--speed) ease-out;
@@ -244,6 +304,13 @@ body {
 
 .node:hover {
   border-color: var(--accent);
+}
+
+.node.is-selected {
+  z-index: 2;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px var(--gold), var(--shadow);
+  transform: scale(1.02);
 }
 
 .node.dimmed {
@@ -614,12 +681,6 @@ body {
   display: none;
 }
 
-.canvas.is-drop {
-  outline: 2px dashed var(--accent);
-  outline-offset: -8px;
-  background-color: rgba(169, 113, 63, 0.07);
-}
-
 .report-backdrop {
   position: fixed;
   inset: 0;
@@ -819,5 +880,36 @@ body {
 .stats-count {
   color: var(--ink-muted);
   font-variant-numeric: tabular-nums;
+}
+
+/* Доступность: заметная обводка фокуса для клавиатуры. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.node:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* Уважение к системной настройке «меньше движения». */
+@media (prefers-reduced-motion: reduce) {
+  .node,
+  .viewport.view-in,
+  .edge {
+    animation: none;
+  }
+
+  .edge {
+    stroke-dashoffset: 0;
+  }
+
+  .button,
+  .tab,
+  .node,
+  .zoom-button {
+    transition: none;
+  }
 }
 `;

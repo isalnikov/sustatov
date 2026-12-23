@@ -26,6 +26,24 @@
   --speed: 220ms;
 }
 
+/* Тёмная тема: графит и золото (включается атрибутом data-theme). */
+[data-theme="dark"] {
+  --bg: #23262B;
+  --surface: #2C3037;
+  --ink: #E8E2D4;
+  --ink-muted: #A79E8C;
+  --line: #43474F;
+  --line-soft: #34383F;
+  --accent: #D6B25E;
+  --gold: #E0C878;
+  --green: #8FA07C;
+  --ok: #7FB08D;
+  --warn: #D6A44A;
+  --hyp: #C9806E;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.5),
+    0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
 * {
   box-sizing: border-box;
 }
@@ -168,12 +186,33 @@ body {
   cursor: grabbing;
 }
 
+/* Зона приёма GEDCOM: подсветка на всём приложении (drag&drop). */
+.is-drop {
+  outline: 2px dashed var(--accent);
+  outline-offset: -8px;
+  background-color: rgba(169, 113, 63, 0.07);
+}
+
 .viewport {
   position: absolute;
   top: 0;
   left: 0;
   transform-origin: 0 0;
   will-change: transform;
+}
+
+@keyframes view-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Плавная смена вида: контейнер сцены проявляется заново. */
+.viewport.view-in {
+  animation: view-in var(--speed) ease-out backwards;
 }
 
 .edges {
@@ -186,17 +225,37 @@ body {
   pointer-events: none;
 }
 
+@keyframes edge-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
 .edge {
   fill: none;
   stroke: var(--accent);
   stroke-width: 1.8;
   stroke-linecap: round;
   opacity: 0.85;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: edge-draw var(--speed) ease-out forwards;
 }
 
 .edge-spouse {
   stroke: var(--gold);
   stroke-width: 2;
+}
+
+@keyframes node-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 .node {
@@ -208,6 +267,7 @@ body {
   box-shadow: var(--shadow);
   overflow: hidden;
   cursor: pointer;
+  animation: node-in var(--speed) ease-out backwards;
   transition: border-color var(--speed) ease-out,
     opacity var(--speed) ease-out,
     transform var(--speed) ease-out;
@@ -215,6 +275,13 @@ body {
 
 .node:hover {
   border-color: var(--accent);
+}
+
+.node.is-selected {
+  z-index: 2;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px var(--gold), var(--shadow);
+  transform: scale(1.02);
 }
 
 .node.dimmed {
@@ -585,12 +652,6 @@ body {
   display: none;
 }
 
-.canvas.is-drop {
-  outline: 2px dashed var(--accent);
-  outline-offset: -8px;
-  background-color: rgba(169, 113, 63, 0.07);
-}
-
 .report-backdrop {
   position: fixed;
   inset: 0;
@@ -790,6 +851,37 @@ body {
 .stats-count {
   color: var(--ink-muted);
   font-variant-numeric: tabular-nums;
+}
+
+/* Доступность: заметная обводка фокуса для клавиатуры. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.node:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* Уважение к системной настройке «меньше движения». */
+@media (prefers-reduced-motion: reduce) {
+  .node,
+  .viewport.view-in,
+  .edge {
+    animation: none;
+  }
+
+  .edge {
+    stroke-dashoffset: 0;
+  }
+
+  .button,
+  .tab,
+  .node,
+  .zoom-button {
+    transition: none;
+  }
 }
 </style>
 </head>
@@ -1092,6 +1184,118 @@ function parseDate(raw) {
     return makeDate(Number(match[1]), null, null);
   }
   return null;
+}
+// --- dialog.js ---
+'use strict';
+
+/**
+ * Модальные окна «Корнеслова»: роль диалога, ловушка Tab и возврат фокуса.
+ *
+ * `openDialog` вешает обработку Escape и Tab на документ в фазе
+ * перехвата (поэтому Esc закрывает окно, а не панель под ним), переводит
+ * фокус внутрь окна при открытии и возвращает его на прежний элемент
+ * при закрытии.
+ * @module engine/dialog
+ */
+
+/** Что считается фокусируемым внутри диалога. */
+const DIALOG_FOCUSABLE = 'button, [href], input, select, textarea, ' +
+  '[tabindex]:not([tabindex="-1"])';
+
+/**
+ * Собирает список видимых фокусируемых элементов диалога.
+ * @param {Element} box корневой элемент диалога
+ * @return {Array<Element>} фокусируемые элементы в порядке следования
+ */
+function dialogItems(box) {
+  const items = [];
+  if (!box || typeof box.querySelectorAll !== 'function') {
+    return items;
+  }
+  for (const item of box.querySelectorAll(DIALOG_FOCUSABLE)) {
+    if (!item.disabled && item.offsetParent !== null) {
+      items.push(item);
+    }
+  }
+  return items;
+}
+
+/**
+ * Открывает модальное окно: ловушка Tab, Escape, возврат фокуса.
+ *
+ * Возвращает функцию закрытия: она снимает слушатель, убирает фон,
+ * возвращает фокус на прежний элемент и зовёт `onClose`. Повторный
+ * вызов закрытия безопасен.
+ * @param {Element} backdrop затемнённый фон (удаляется при закрытии)
+ * @param {Element} box панель диалога
+ * @param {Function=} onClose обработчик закрытия
+ * @return {Function} функция закрытия диалога
+ */
+function openDialog(backdrop, box, onClose) {
+  const previous = document.activeElement;
+  let closed = false;
+
+  /**
+   * Закрывает диалог: снимает слушатель и возвращает фокус.
+   * @return {void}
+   */
+  function close() {
+    if (closed) {
+      return;
+    }
+    closed = true;
+    document.removeEventListener('keydown', keydown, true);
+    if (backdrop.parentNode) {
+      backdrop.remove();
+    }
+    if (previous && typeof previous.focus === 'function') {
+      previous.focus();
+    }
+    if (typeof onClose === 'function') {
+      onClose();
+    }
+  }
+
+  /**
+   * Обрабатывает Escape и циклический обход Tab внутри окна.
+   * @param {KeyboardEvent} event событие клавиатуры
+   * @return {void}
+   */
+  function keydown(event) {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      close();
+      return;
+    }
+    if (event.key !== 'Tab') {
+      return;
+    }
+    const items = dialogItems(box);
+    if (items.length === 0) {
+      event.preventDefault();
+      return;
+    }
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
+  document.addEventListener('keydown', keydown, true);
+  const items = dialogItems(box);
+  if (items.length > 0) {
+    items[0].focus();
+  } else {
+    box.setAttribute('tabindex', '-1');
+    box.focus();
+  }
+  return close;
 }
 // --- focus.js ---
 'use strict';
@@ -1561,6 +1765,225 @@ function validateGedcom(parsed) {
   }
   return {ok: errors.length === 0, errors: errors, warnings: warnings};
 }
+// --- hash.js ---
+'use strict';
+
+/**
+ * Состояние «Корнеслова» в адресе страницы.
+ *
+ * `readHash` разбирает фрагмент адреса (`#view=…&person=…`), `writeHash`
+ * собирает его обратно, `applyHash` записывает состояние в адрес через
+ * `history.replaceState` (без новых записей истории). Фильтры и настройки
+ * раскладки кодируются одним параметром `filter` в виде пар
+ * `ключ:значение`, соединённых тильдой; значения по умолчанию не пишутся,
+ * поэтому адрес остаётся коротким.
+ * @module engine/hash
+ */
+
+/**
+ * Значения по умолчанию для фильтров и раскладки.
+ * @return {Object} настройки по умолчанию
+ */
+function hashDefaults() {
+  return {
+    years: [null, null],
+    status: 'all',
+    aliveOnly: false,
+    slice: {on: false, year: null},
+    layout: {mode: 'hierarchy', spread: 1, linkLength: 1},
+  };
+}
+
+/**
+ * Приводит строку к конечному числу (иначе null).
+ * @param {string} value текстовое значение
+ * @return {?number} число или null
+ */
+function hashNumber(value) {
+  const number = Number(value);
+  return Number.isFinite(number) ? number : null;
+}
+
+/**
+ * Безопасно декодирует значение параметра (битый ввод не роняет разбор).
+ * @param {string} value закодированное значение
+ * @return {string} декодированное значение
+ */
+function hashDecode(value) {
+  try {
+    return decodeURIComponent(value);
+  } catch (error) {
+    return value;
+  }
+}
+
+/**
+ * Разбирает параметр `filter`.
+ * @param {?string} text строка вида `status:CONFIRMED~from:1600`
+ * @return {Object} настройки фильтра и раскладки
+ */
+function hashParseFilter(text) {
+  const filter = hashDefaults();
+  if (!text) {
+    return filter;
+  }
+  for (const part of String(text).split('~')) {
+    const colon = part.indexOf(':');
+    const key = colon === -1 ? part : part.slice(0, colon);
+    const value = colon === -1 ? '' : part.slice(colon + 1);
+    if (key === 'status' && value) {
+      filter.status = value;
+    } else if (key === 'from') {
+      filter.years[0] = hashNumber(value);
+    } else if (key === 'to') {
+      filter.years[1] = hashNumber(value);
+    } else if (key === 'alive') {
+      filter.aliveOnly = value === '1';
+    } else if (key === 'slice') {
+      const year = hashNumber(value);
+      filter.slice = {on: year !== null, year: year};
+    } else if (key === 'mode' && value) {
+      filter.layout.mode = value;
+    } else if (key === 'spread') {
+      const spread = hashNumber(value);
+      if (spread !== null) {
+        filter.layout.spread = spread;
+      }
+    } else if (key === 'link') {
+      const link = hashNumber(value);
+      if (link !== null) {
+        filter.layout.linkLength = link;
+      }
+    }
+  }
+  return filter;
+}
+
+/**
+ * Собирает параметр `filter` (значения по умолчанию не пишутся).
+ * @param {Object=} filter настройки фильтра и раскладки
+ * @return {string} строка фильтра (пустая, если всё по умолчанию)
+ */
+function hashBuildFilter(filter) {
+  const source = filter || {};
+  const years = Array.isArray(source.years) ? source.years : [null, null];
+  const slice = source.slice || {};
+  const layout = source.layout || {};
+  const parts = [];
+  if (source.status && source.status !== 'all') {
+    parts.push('status:' + source.status);
+  }
+  if (years[0] !== null && years[0] !== undefined) {
+    parts.push('from:' + years[0]);
+  }
+  if (years[1] !== null && years[1] !== undefined) {
+    parts.push('to:' + years[1]);
+  }
+  if (source.aliveOnly) {
+    parts.push('alive:1');
+  }
+  if (slice.on && slice.year !== null && slice.year !== undefined) {
+    parts.push('slice:' + slice.year);
+  }
+  if (layout.mode && layout.mode !== 'hierarchy') {
+    parts.push('mode:' + layout.mode);
+  }
+  if (typeof layout.spread === 'number' && layout.spread !== 1) {
+    parts.push('spread:' + layout.spread);
+  }
+  if (typeof layout.linkLength === 'number' && layout.linkLength !== 1) {
+    parts.push('link:' + layout.linkLength);
+  }
+  return parts.join('~');
+}
+
+/**
+ * Разбирает фрагмент адреса в состояние интерфейса.
+ * @param {string=} text фрагмент (без параметра берётся из адреса)
+ * @return {Object} {view, person, public, theme, filter}
+ */
+function readHash(text) {
+  let source = text;
+  if (source === undefined || source === null) {
+    source = (typeof window !== 'undefined' && window.location) ?
+      window.location.hash : '';
+  }
+  const params = new Map();
+  for (const part of String(source).replace(/^#/, '').split('&')) {
+    if (part === '') {
+      continue;
+    }
+    const eq = part.indexOf('=');
+    const key = eq === -1 ? part : part.slice(0, eq);
+    const value = eq === -1 ? '' : hashDecode(part.slice(eq + 1));
+    params.set(key, value);
+  }
+  const theme = params.has('theme') ?
+    (params.get('theme') === 'dark' ? 'dark' : 'light') : null;
+  return {
+    view: params.get('view') || null,
+    person: params.get('person') || null,
+    public: params.get('public') === '1',
+    theme: theme,
+    filter: hashParseFilter(params.get('filter')),
+  };
+}
+
+/**
+ * Собирает фрагмент адреса из состояния интерфейса.
+ * @param {Object=} state состояние {view, person, public, theme, filter}
+ * @return {string} фрагмент с ведущей решёткой (пустая строка — нет данных)
+ */
+function writeHash(state) {
+  const source = state || {};
+  const parts = [];
+  if (source.view) {
+    parts.push('view=' + encodeURIComponent(source.view));
+  }
+  if (source.person) {
+    parts.push('person=' + encodeURIComponent(source.person));
+  }
+  if (source.public) {
+    parts.push('public=1');
+  }
+  if (source.theme === 'dark') {
+    parts.push('theme=dark');
+  }
+  const filter = hashBuildFilter(source.filter);
+  if (filter) {
+    parts.push('filter=' + filter);
+  }
+  return parts.length === 0 ? '' : '#' + parts.join('&');
+}
+
+/**
+ * Записывает состояние в адрес без новой записи истории.
+ *
+ * Если `history` недоступна (например, вне браузера), функция лишь
+ * возвращает собранный фрагмент. Ошибки `replaceState` (некоторые схемы
+ * адресов) перехватываются: адрес остаётся прежним, интерфейс — рабочим.
+ * @param {Object=} state состояние интерфейса
+ * @param {Object=} target объект истории (по умолчанию `window.history`)
+ * @return {string} собранный фрагмент
+ */
+function applyHash(state, target) {
+  const hash = writeHash(state);
+  const history = target || (typeof window !== 'undefined' ?
+    window.history : null);
+  if (!history || typeof history.replaceState !== 'function') {
+    return hash;
+  }
+  const loc = typeof window !== 'undefined' ? window.location : null;
+  const url = loc ? loc.pathname + loc.search + hash : hash;
+  try {
+    history.replaceState(null, '', url);
+  } catch (error) {
+    if (loc && 'hash' in loc) {
+      loc.hash = hash;
+    }
+  }
+  return hash;
+}
 // --- kinship.js ---
 'use strict';
 
@@ -1873,6 +2296,8 @@ const ru = {
   publicMode: 'Публичный режим',
   publicModeHint: 'Скрыть данные живых персон',
   theme: 'Тема',
+  themeLight: 'Светлая тема',
+  themeDark: 'Тёмная тема',
 
   filters: 'Фильтры',
   filterYears: 'Годы',
@@ -1974,6 +2399,8 @@ function t(key) {
 
 
 
+
+
 /** Минимальный масштаб сцены (позволяет уместить очень большое дерево). */
 const MIN_SCALE = 0.05;
 /** Максимальный масштаб сцены. */
@@ -1984,6 +2411,8 @@ const GLIDE = 0.25;
 const DRAG_THRESHOLD = 4;
 /** Шаг кнопок зума. */
 const ZOOM_STEP = 1.2;
+/** Шаг пана стрелками клавиатуры, px. */
+const PAN_STEP = 60;
 /** Отступ «уместить всё», px. */
 const FIT_PADDING = 40;
 /**
@@ -2014,10 +2443,16 @@ function el(tag, className, text) {
 
 /**
  * Собирает строку годов жизни персоны.
+ *
+ * У живых персон в публичном режиме годы скрыты — вместо них подпись
+ * «жив», как в карточке персоны.
  * @param {Object} person персона модели
  * @return {string} годы (пустая строка, если данных нет)
  */
 function yearsOf(person) {
+  if (person && person.masked) {
+    return t('aliveHidden');
+  }
   const birth = person.birth && person.birth.y ? person.birth.y : '';
   const death = person.death && person.death.y ? person.death.y : '';
   if (birth && death) {
@@ -2278,6 +2713,18 @@ function createCamera(canvas, viewport, onPaint) {
     schedule();
   }
 
+  /**
+   * Смещает сцену на заданный вектор (шаг пана клавиатуры).
+   * @param {number} dx смещение по X, px
+   * @param {number} dy смещение по Y, px
+   * @return {void}
+   */
+  function panBy(dx, dy) {
+    view.x += dx;
+    view.y += dy;
+    schedule();
+  }
+
   return {
     view: view,
     paint: paint,
@@ -2285,6 +2732,7 @@ function createCamera(canvas, viewport, onPaint) {
     fit: fit,
     center: center,
     centerWorld: centerWorld,
+    panBy: panBy,
   };
 }
 
@@ -2325,6 +2773,8 @@ function buildToolbar() {
   stats.setAttribute('aria-label', t('statsTitle'));
   const theme = el('button', 'button', t('theme'));
   theme.type = 'button';
+  theme.setAttribute('aria-label', t('themeLight'));
+  theme.setAttribute('aria-pressed', 'false');
   actions.appendChild(gedcom);
   actions.appendChild(builtin);
   actions.appendChild(publicMode);
@@ -2332,7 +2782,8 @@ function buildToolbar() {
   actions.appendChild(theme);
   bar.appendChild(actions);
   return {bar: bar, search: search, results: results,
-    gedcom: gedcom, builtin: builtin, publicMode: publicMode, stats: stats};
+    gedcom: gedcom, builtin: builtin, publicMode: publicMode, stats: stats,
+    theme: theme};
 }
 
 /**
@@ -2444,6 +2895,10 @@ function buildFilters(range, onChange) {
   reset.type = 'button';
   bar.appendChild(reset);
 
+  // Активный вид запоминается, чтобы выключить «разрядку» в радиальном
+  // режиме: там она бесполезна и вызывала бы лишнюю перерисовку.
+  let activeView = 'ancestry';
+
   /**
    * Обновляет подпись «Срез» (год или «выкл»).
    * @return {void}
@@ -2451,6 +2906,21 @@ function buildFilters(range, onChange) {
   const refreshSlice = () => {
     sliceValue.textContent = sliceBox.checked ?
       sliceYear.value : t('sliceOff');
+  };
+
+  /**
+   * Включает и выключает регуляторы раскладки по виду и режиму.
+   * @return {void}
+   */
+  const refreshLayout = () => {
+    const canMode = activeView === 'ancestry';
+    const canSpacing = activeView === 'ancestry' ||
+      activeView === 'hourglass';
+    const radial = mode.value === 'radial';
+    mode.disabled = !canMode;
+    spread.disabled = !canSpacing || (canMode && radial);
+    link.disabled = !canSpacing;
+    layout.classList.toggle('is-disabled', !canSpacing);
   };
 
   /**
@@ -2486,7 +2956,10 @@ function buildFilters(range, onChange) {
     refreshSlice();
     emit();
   });
-  mode.addEventListener('change', emit);
+  mode.addEventListener('change', () => {
+    refreshLayout();
+    emit();
+  });
   spread.addEventListener('input', emit);
   link.addEventListener('input', emit);
   reset.addEventListener('click', () => {
@@ -2500,6 +2973,7 @@ function buildFilters(range, onChange) {
     spread.value = '1';
     link.value = '1';
     refreshSlice();
+    refreshLayout();
     emit();
   });
 
@@ -2520,17 +2994,44 @@ function buildFilters(range, onChange) {
     },
 
     /**
-     * Включает регуляторы раскладки только для поддерживающих видов.
+     * Переключает регуляторы под активный вид.
      * @param {string} viewId идентификатор активного вида
      * @return {void}
      */
     setView(viewId) {
-      const canMode = viewId === 'ancestry';
-      const canSpacing = viewId === 'ancestry' || viewId === 'hourglass';
-      mode.disabled = !canMode;
-      spread.disabled = !canSpacing;
-      link.disabled = !canSpacing;
-      layout.classList.toggle('is-disabled', !canSpacing);
+      activeView = viewId;
+      refreshLayout();
+    },
+
+    /**
+     * Записывает в элементы управления настройки из адреса.
+     * @param {Object=} settings настройки в форме emit()
+     * @return {void}
+     */
+    setFilter(settings) {
+      const source = settings || {};
+      const years = Array.isArray(source.years) ? source.years : [];
+      from.value = years[0] === null || years[0] === undefined ?
+        '' : String(years[0]);
+      to.value = years[1] === null || years[1] === undefined ?
+        '' : String(years[1]);
+      select.value = source.status || 'all';
+      aliveBox.checked = Boolean(source.aliveOnly);
+      const slice = source.slice || {};
+      sliceBox.checked = Boolean(slice.on);
+      if (slice.on && slice.year !== null && slice.year !== undefined) {
+        sliceYear.value = String(slice.year);
+      }
+      const settingsLayout = source.layout || {};
+      mode.value = settingsLayout.mode || 'hierarchy';
+      if (typeof settingsLayout.spread === 'number') {
+        spread.value = String(settingsLayout.spread);
+      }
+      if (typeof settingsLayout.linkLength === 'number') {
+        link.value = String(settingsLayout.linkLength);
+      }
+      refreshSlice();
+      refreshLayout();
     },
   };
 }
@@ -2661,12 +3162,17 @@ function buildKinship(getModel, onPick) {
  */
 function buildTabs(activeId, onSelect) {
   const bar = el('nav', 'tabs');
+  bar.setAttribute('role', 'tablist');
   const buttons = new Map();
   for (const view of views.list()) {
     const enabled = Boolean(view.layout && view.render);
     const button = el('button', 'tab', view.title);
     button.type = 'button';
     button.dataset.view = view.id;
+    button.setAttribute('role', 'tab');
+    button.setAttribute('aria-label', view.title);
+    button.setAttribute('aria-selected', view.id === activeId ?
+      'true' : 'false');
     if (enabled) {
       button.addEventListener('click', () => onSelect(view.id));
     } else {
@@ -2718,13 +3224,16 @@ function buildLegend(counts, handlers) {
   const minus = el('button', 'zoom-button', '−');
   minus.type = 'button';
   minus.title = t('zoomOut');
+  minus.setAttribute('aria-label', t('zoomOut'));
   minus.addEventListener('click', handlers.onZoomOut);
   const plus = el('button', 'zoom-button', '+');
   plus.type = 'button';
   plus.title = t('zoomIn');
+  plus.setAttribute('aria-label', t('zoomIn'));
   plus.addEventListener('click', handlers.onZoomIn);
   const fit = el('button', 'button', t('fit'));
   fit.type = 'button';
+  fit.setAttribute('aria-label', t('fit'));
   fit.addEventListener('click', handlers.onFit);
   zoom.appendChild(minus);
   zoom.appendChild(plus);
@@ -2770,6 +3279,9 @@ function openStats(model) {
   const stats = computeStats(model);
   const backdrop = el('div', 'report-backdrop');
   const box = el('div', 'report');
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+  box.setAttribute('aria-label', t('statsTitle'));
   box.appendChild(el('h2', 'report-title', t('statsTitle')));
 
   const grid = el('div', 'stats-grid');
@@ -2821,38 +3333,18 @@ function openStats(model) {
   const actions = el('div', 'report-actions');
   const close = el('button', 'button', t('statsClose'));
   close.type = 'button';
-  close.addEventListener('click', destroy);
   actions.appendChild(close);
   box.appendChild(actions);
   backdrop.appendChild(box);
-
-  /**
-   * Закрывает модалку и снимает слушатели.
-   * @return {void}
-   */
-  function destroy() {
-    document.removeEventListener('keydown', onKey);
-    backdrop.remove();
-  }
-
-  /**
-   * Закрывает модалку по Esc.
-   * @param {KeyboardEvent} event событие клавиатуры
-   * @return {void}
-   */
-  function onKey(event) {
-    if (event.key === 'Escape') {
-      destroy();
-    }
-  }
-
+  document.body.appendChild(backdrop);
+  // Фокус, Escape и Tab берёт на себя общий механизм диалогов.
+  const dismiss = openDialog(backdrop, box, null);
+  close.addEventListener('click', dismiss);
   backdrop.addEventListener('click', (event) => {
     if (event.target === backdrop) {
-      destroy();
+      dismiss();
     }
   });
-  document.addEventListener('keydown', onKey);
-  document.body.appendChild(backdrop);
 }
 
 /**
@@ -2871,11 +3363,35 @@ function boot() {
     data : {persons: [], families: []});
   let model = raw;
 
-  const state = {view: 'ancestry', focus: pickFocus(model), allowed: null,
-    pair: {a: null, b: null}, selected: null, privacy: false,
-    mode: 'hierarchy', spread: 1, linkLength: 1,
-    slice: {on: false, year: null}, sliceSet: null};
-  const filter = {years: [null, null], status: 'all', aliveOnly: false};
+  // Состояние из адреса восстанавливается до первой отрисовки.
+  const initial = readHash();
+  const initialEntry = initial.view ? views.get(initial.view) : null;
+  const initialView = initialEntry && initialEntry.layout &&
+    initialEntry.render ? initial.view : 'ancestry';
+  const initialPrivacy = Boolean(initial.public);
+  model = initialPrivacy ? applyPrivacy(raw, true) : raw;
+  const initialPerson = initial.person && model.person(initial.person) ?
+    initial.person : null;
+
+  const state = {
+    view: initialView,
+    focus: initialPerson || pickFocus(model),
+    allowed: null,
+    pair: {a: null, b: null},
+    selected: initialPerson,
+    privacy: initialPrivacy,
+    theme: initial.theme === 'dark' ? 'dark' : 'light',
+    mode: initial.filter.layout.mode,
+    spread: initial.filter.layout.spread,
+    linkLength: initial.filter.layout.linkLength,
+    slice: initial.filter.slice,
+    sliceSet: null,
+  };
+  const filter = {
+    years: initial.filter.years,
+    status: initial.filter.status,
+    aliveOnly: initial.filter.aliveOnly,
+  };
 
   const canvas = el('div', 'canvas');
   const viewport = el('div', 'viewport');
@@ -2887,7 +3403,8 @@ function boot() {
   let nodeElements = [];
   let minimapApi = null;
   let cullActive = false;
-  let lastLayoutKey = 'hierarchy|1|1';
+  let lastLayoutKey = state.mode + '|' + state.spread + '|' +
+    state.linkLength;
 
   const minimapBox = el('div', 'minimap');
   minimapBox.hidden = true;
@@ -3039,6 +3556,111 @@ function boot() {
   }
 
   /**
+   * Собирает состояние интерфейса для адреса страницы.
+   * @return {Object} состояние {view, person, public, theme, filter}
+   */
+  function hashState() {
+    return {
+      view: state.view,
+      person: state.selected || state.focus || null,
+      public: state.privacy,
+      theme: state.theme,
+      filter: {
+        years: filter.years,
+        status: filter.status,
+        aliveOnly: filter.aliveOnly,
+        slice: state.slice,
+        layout: {
+          mode: state.mode,
+          spread: state.spread,
+          linkLength: state.linkLength,
+        },
+      },
+    };
+  }
+
+  /**
+   * Записывает состояние в адрес без новой записи истории.
+   * @return {void}
+   */
+  function syncHash() {
+    applyHash(hashState());
+  }
+
+  /**
+   * Применяет тему к корню документа и кнопке (без записи в адрес).
+   * @return {void}
+   */
+  function paintTheme() {
+    const dark = state.theme === 'dark';
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    toolbar.theme.textContent = dark ? t('themeDark') : t('themeLight');
+    toolbar.theme.setAttribute('aria-pressed', dark ? 'true' : 'false');
+    toolbar.theme.setAttribute('aria-label',
+        dark ? t('themeDark') : t('themeLight'));
+  }
+
+  /**
+   * Переключает тему и обновляет адрес.
+   * @param {string} name 'dark' | 'light'
+   * @return {void}
+   */
+  function setTheme(name) {
+    state.theme = name === 'dark' ? 'dark' : 'light';
+    paintTheme();
+    syncHash();
+  }
+
+  /**
+   * Применяет настройки панели фильтров и раскладки.
+   *
+   * Перерисовка запускается только при смене режима или зазоров,
+   * чтобы фильтры по-прежнему не перестраивали раскладку.
+   * @param {Object} settings настройки в форме buildFilters.emit()
+   * @return {void}
+   */
+  function applySettings(settings) {
+    filter.years = settings.years;
+    filter.status = settings.status;
+    filter.aliveOnly = settings.aliveOnly;
+    state.slice = settings.slice;
+    state.mode = settings.layout.mode;
+    state.spread = settings.layout.spread;
+    state.linkLength = settings.layout.linkLength;
+    const key = state.mode + '|' + state.spread + '|' +
+      state.linkLength;
+    const relayout = key !== lastLayoutKey;
+    lastLayoutKey = key;
+    applyFilter();
+    if (relayout) {
+      draw();
+    }
+    syncHash();
+  }
+
+  /**
+   * Подсвечивает выбранную персону среди узлов сцены.
+   * @return {void}
+   */
+  function markSelected() {
+    for (const element of nodeElements) {
+      element.classList.toggle('is-selected',
+          element.dataset.id === state.selected);
+    }
+  }
+
+  /**
+   * Запускает плавную смену вида (проявление сцены).
+   * @return {void}
+   */
+  function animateViewport() {
+    viewport.classList.remove('view-in');
+    // Форсируем перезапуск анимации (чтение offsetWidth).
+    void viewport.offsetWidth;
+    viewport.classList.add('view-in');
+  }
+
+  /**
    * Пересобирает сцену активного вида.
    * @return {void}
    */
@@ -3058,6 +3680,7 @@ function boot() {
       onNodeClick: select,
     }, describePerson);
     nodeElements = Array.from(viewport.querySelectorAll('.node'));
+    markSelected();
     cullActive = false;
     const kinshipView = view.id === 'kinship';
     // Панель «Связь» живёт поверх холста; подпись родства обновляем
@@ -3094,7 +3717,9 @@ function boot() {
       return;
     }
     for (const [id, button] of tabs.buttons) {
-      button.classList.toggle('is-active', id === state.view);
+      const active = id === state.view;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-selected', active ? 'true' : 'false');
     }
   }
 
@@ -3113,7 +3738,9 @@ function boot() {
     if (filters) {
       filters.setView(id);
     }
+    animateViewport();
     draw();
+    syncHash();
   }
 
   /**
@@ -3122,19 +3749,49 @@ function boot() {
    */
   function refreshPanel() {
     openPanel(panel, model, state.selected,
-        {onFocus: select, onLink: linkFrom});
+        {onFocus: focusPerson, onLink: linkFrom});
   }
 
   /**
-   * Делает персону фокусом и открывает её карточку в панели.
+   * Открывает карточку персоны без перецентровки камеры.
+   *
+   * Обычный клик по узлу не меняет фокус раскладки: камера остаётся на
+   * месте, перецентровка — только по кнопке «в фокус» (focusPerson).
    * @param {string} id идентификатор персоны
    * @return {void}
    */
   function select(id) {
+    state.selected = id;
+    refreshPanel();
+    markSelected();
+    syncHash();
+  }
+
+  /**
+   * Делает персону фокусом, перерисовывает сцену и открывает карточку.
+   * @param {string} id идентификатор персоны
+   * @return {void}
+   */
+  function focusPerson(id) {
     state.focus = id;
     state.selected = id;
     refreshPanel();
     draw();
+    syncHash();
+  }
+
+  /**
+   * Закрывает карточку персоны (клавиша Escape).
+   * @return {void}
+   */
+  function closePanel() {
+    if (!state.selected) {
+      return;
+    }
+    state.selected = null;
+    refreshPanel();
+    markSelected();
+    syncHash();
   }
 
   /**
@@ -3153,6 +3810,7 @@ function boot() {
     applyFilter();
     refreshPanel();
     draw();
+    syncHash();
   }
 
   /**
@@ -3185,6 +3843,7 @@ function boot() {
     applyFilter();
     refreshPanel();
     draw();
+    syncHash();
   }
 
   /**
@@ -3222,7 +3881,7 @@ function boot() {
       const hit = el('button', 'search-hit', person ? person.name : id);
       hit.type = 'button';
       hit.addEventListener('click', () => {
-        select(id);
+        focusPerson(id);
         toolbar.search.value = person ? person.name : id;
         toolbar.results.hidden = true;
       });
@@ -3260,16 +3919,65 @@ function boot() {
     openStats(model);
   });
 
+  // «Тема» — переключение светлой и тёмной темы.
+  toolbar.theme.addEventListener('click', () => {
+    setTheme(state.theme === 'dark' ? 'light' : 'dark');
+  });
+
+  // Клавиатура: зум, пан, закрытие панели и фокус в поиск.
+  document.addEventListener('keydown', (event) => {
+    if (event.defaultPrevented) {
+      return;
+    }
+    const target = event.target;
+    const typing = Boolean(target && (target.tagName === 'INPUT' ||
+      target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' ||
+      target.isContentEditable === true));
+    const modal = document.querySelector('.report-backdrop') !== null;
+    if (event.key === 'Escape') {
+      // В поле ввода Esc чистит поиск, в модалке — закрывает её.
+      if (!typing && !modal) {
+        closePanel();
+      }
+      return;
+    }
+    if (typing || modal) {
+      return;
+    }
+    if (event.key === '+' || event.key === '=') {
+      camera.zoomBy(ZOOM_STEP);
+      event.preventDefault();
+    } else if (event.key === '-' || event.key === '_') {
+      camera.zoomBy(1 / ZOOM_STEP);
+      event.preventDefault();
+    } else if (event.key === 'ArrowLeft') {
+      camera.panBy(PAN_STEP, 0);
+      event.preventDefault();
+    } else if (event.key === 'ArrowRight') {
+      camera.panBy(-PAN_STEP, 0);
+      event.preventDefault();
+    } else if (event.key === 'ArrowUp') {
+      camera.panBy(0, PAN_STEP);
+      event.preventDefault();
+    } else if (event.key === 'ArrowDown') {
+      camera.panBy(0, -PAN_STEP);
+      event.preventDefault();
+    } else if (event.key === '/') {
+      toolbar.search.focus();
+      event.preventDefault();
+    }
+  });
+
   tabs = buildTabs(state.view, activate);
 
-  // Загрузка GEDCOM: кнопка в шапке, drag&drop на холст и отчёт.
-  const upload = mountUpload(canvas, {
-    onLoad: (next) => {
-      setDataset(next);
+  // Загрузка GEDCOM: кнопка в шапке, drag&drop на всё приложение и отчёт.
+  const upload = mountUpload(app, {
+    onLoad: (next, report) => {
+      setDataset(pickupDataset(raw, {ok: true, model: next, report: report}));
       toolbar.builtin.hidden = false;
     },
     onError: () => {
-      // Отчёт об ошибке уже показан в модалке загрузки.
+      // Отчёт об ошибке уже показан в модалке загрузки, дерево не меняем.
     },
   });
   toolbar.gedcom.addEventListener('click', () => upload.open());
@@ -3290,29 +3998,21 @@ function boot() {
   app.textContent = '';
   app.appendChild(toolbar.bar);
   app.appendChild(tabs.bar);
-  filters = buildFilters(yearRange(model), (settings) => {
-    filter.years = settings.years;
-    filter.status = settings.status;
-    filter.aliveOnly = settings.aliveOnly;
-    state.slice = settings.slice;
-    state.mode = settings.layout.mode;
-    state.spread = settings.layout.spread;
-    state.linkLength = settings.layout.linkLength;
-    const key = state.mode + '|' + state.spread + '|' +
-      state.linkLength;
-    const relayout = key !== lastLayoutKey;
-    lastLayoutKey = key;
-    applyFilter();
-    if (relayout) {
-      draw();
-    }
-  });
+  filters = buildFilters(yearRange(model), applySettings);
   filters.setView(state.view);
+  filters.setFilter(initial.filter);
   app.appendChild(filters.bar);
   app.appendChild(workspace);
   app.appendChild(legend.el);
 
-  openPanel(panel, model, null, {onFocus: select, onLink: linkFrom});
+  if (state.privacy) {
+    toolbar.publicMode.classList.add('is-active');
+    toolbar.publicMode.setAttribute('aria-pressed', 'true');
+  }
+  paintTheme();
+  applyFilter();
+  openPanel(panel, model, state.selected,
+      {onFocus: focusPerson, onLink: linkFrom});
 
   // Первая отрисовка — после того, как холст получит размеры.
   requestAnimationFrame(draw);
@@ -4016,6 +4716,11 @@ function maskPerson(person) {
       copy[field] = '';
     }
   }
+  // Массивы связей копируем: пометки на маскированной персоне не должны
+  // задевать исходную модель (raw).
+  copy.parents = Array.isArray(person.parents) ? person.parents.slice() : [];
+  copy.fams = Array.isArray(person.fams) ? person.fams.slice() : [];
+  copy.famc = Array.isArray(person.famc) ? person.famc.slice() : [];
   copy.alive = true;
   copy.masked = true;
   return copy;
@@ -4161,9 +4866,42 @@ function buildEdges(layout) {
     path.setAttribute('class', isSpouse ? 'edge edge-spouse' : 'edge');
     path.setAttribute('d', isSpouse ?
       spousePath(from, to) : parentPath(from, to));
+    // Нормируем длину пути: связь «прорисовывается» анимацией
+    // stroke-dashoffset независимо от реальной длины кривой.
+    path.setAttribute('pathLength', '1');
     svg.appendChild(path);
   }
   return svg;
+}
+
+/**
+ * Делает узел карточки доступным: фокус, роль, подпись и клавиши.
+ *
+ * Узел получает `tabindex`, роль `button` и текстовую подпись; Enter и
+ * Пробел запускают то же действие, что и клик.
+ * @param {Element} element элемент .node
+ * @param {Object=} info подпись персоны {name, years, status}
+ * @param {Function=} onActivate действие по Enter/Пробелу
+ * @return {void}
+ */
+function makeNodeAccessible(element, info, onActivate) {
+  const source = info || {};
+  const name = source.name || '';
+  const label = source.years ? name + ', ' + source.years : name;
+  element.tabIndex = 0;
+  element.setAttribute('role', 'button');
+  if (label !== '') {
+    element.setAttribute('aria-label', label);
+  }
+  element.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ' ||
+        event.key === 'Spacebar') {
+      event.preventDefault();
+      if (typeof onActivate === 'function') {
+        onActivate();
+      }
+    }
+  });
 }
 
 /**
@@ -4201,11 +4939,17 @@ function buildNode(node, describe, handlers) {
   badge.textContent = confirmed ? '✓' : '?';
   element.appendChild(badge);
 
-  element.addEventListener('click', () => {
+  /**
+   * Открывает персону узла (клик и клавиатура).
+   * @return {void}
+   */
+  const activate = () => {
     if (handlers && typeof handlers.onNodeClick === 'function') {
       handlers.onNodeClick(node.id);
     }
-  });
+  };
+  element.addEventListener('click', activate);
+  makeNodeAccessible(element, info, activate);
   return element;
 }
 
@@ -4614,12 +5358,57 @@ function stPlaces(person) {
 }
 
 /**
+ * Считает поколения всех персон за один проход (общая памятка значений).
+ *
+ * Поколение — длина самой длинной цепочки предков, у раннего предка 0.
+ * Обход защищён от циклов: повторно встреченный узел даёт обрыв ветви,
+ * значение всегда конечно. Общая памятка не даёт пересчитывать одних и
+ * тех же предков для каждой персоны.
+ * @param {Object} model модель дерева
+ * @return {Map<string, number>} карта «id → поколение»
+ */
+function statGenerations(model) {
+  const out = new Map();
+  if (typeof model.parents !== 'function') {
+    for (const person of model.persons.values()) {
+      out.set(person.id, 0);
+    }
+    return out;
+  }
+  const memo = new Map();
+  const visiting = new Set();
+  const calc = (id) => {
+    if (memo.has(id)) {
+      return memo.get(id);
+    }
+    if (visiting.has(id)) {
+      return 0;
+    }
+    visiting.add(id);
+    let best = 0;
+    for (const parent of model.parents(id)) {
+      const deeper = calc(parent) + 1;
+      if (deeper > best) {
+        best = deeper;
+      }
+    }
+    visiting.delete(id);
+    memo.set(id, best);
+    return best;
+  };
+  for (const person of model.persons.values()) {
+    out.set(person.id, calc(person.id));
+  }
+  return out;
+}
+
+/**
  * Считает статистику по модели дерева.
  *
  * Сумма значений `byStatus`, `bySurname` и `byGeneration` равна числу
  * персон. `byPlace` включает только непустые места, поэтому его сумма
- * может быть меньше числа персон. `generation` для каждой персоны
- * берётся из модели и всегда конечна.
+ * может быть меньше числа персон. Поколения считаются одним проходом
+ * (см. `statGenerations`) и совпадают с `model.generation`.
  * @param {Object} model модель дерева (см. engine/model.js)
  * @return {Object} счётчики и распределения
  */
@@ -4635,10 +5424,10 @@ function computeStats(model) {
   if (!model || !model.persons) {
     return stats;
   }
-  const generations = typeof model.generation === 'function';
+  const generations = statGenerations(model);
   for (const person of model.persons.values()) {
     stats.persons += 1;
-    const gen = generations ? model.generation(person.id) : 0;
+    const gen = generations.get(person.id);
     stBump(stats.byGeneration, Number.isFinite(gen) ? gen : 0);
     stBump(stats.byStatus, person.status || '');
     stBump(stats.bySurname, String(person.surname || '').trim());
@@ -4707,6 +5496,24 @@ const CSS = `
   --shadow: 0 1px 2px rgba(74, 59, 42, 0.10),
     0 6px 18px rgba(74, 59, 42, 0.08);
   --speed: 220ms;
+}
+
+/* Тёмная тема: графит и золото (включается атрибутом data-theme). */
+[data-theme="dark"] {
+  --bg: #23262B;
+  --surface: #2C3037;
+  --ink: #E8E2D4;
+  --ink-muted: #A79E8C;
+  --line: #43474F;
+  --line-soft: #34383F;
+  --accent: #D6B25E;
+  --gold: #E0C878;
+  --green: #8FA07C;
+  --ok: #7FB08D;
+  --warn: #D6A44A;
+  --hyp: #C9806E;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.5),
+    0 6px 18px rgba(0, 0, 0, 0.35);
 }
 
 * {
@@ -4851,12 +5658,33 @@ body {
   cursor: grabbing;
 }
 
+/* Зона приёма GEDCOM: подсветка на всём приложении (drag&drop). */
+.is-drop {
+  outline: 2px dashed var(--accent);
+  outline-offset: -8px;
+  background-color: rgba(169, 113, 63, 0.07);
+}
+
 .viewport {
   position: absolute;
   top: 0;
   left: 0;
   transform-origin: 0 0;
   will-change: transform;
+}
+
+@keyframes view-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Плавная смена вида: контейнер сцены проявляется заново. */
+.viewport.view-in {
+  animation: view-in var(--speed) ease-out backwards;
 }
 
 .edges {
@@ -4869,17 +5697,37 @@ body {
   pointer-events: none;
 }
 
+@keyframes edge-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
 .edge {
   fill: none;
   stroke: var(--accent);
   stroke-width: 1.8;
   stroke-linecap: round;
   opacity: 0.85;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: edge-draw var(--speed) ease-out forwards;
 }
 
 .edge-spouse {
   stroke: var(--gold);
   stroke-width: 2;
+}
+
+@keyframes node-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 .node {
@@ -4891,6 +5739,7 @@ body {
   box-shadow: var(--shadow);
   overflow: hidden;
   cursor: pointer;
+  animation: node-in var(--speed) ease-out backwards;
   transition: border-color var(--speed) ease-out,
     opacity var(--speed) ease-out,
     transform var(--speed) ease-out;
@@ -4898,6 +5747,13 @@ body {
 
 .node:hover {
   border-color: var(--accent);
+}
+
+.node.is-selected {
+  z-index: 2;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px var(--gold), var(--shadow);
+  transform: scale(1.02);
 }
 
 .node.dimmed {
@@ -5268,12 +6124,6 @@ body {
   display: none;
 }
 
-.canvas.is-drop {
-  outline: 2px dashed var(--accent);
-  outline-offset: -8px;
-  background-color: rgba(169, 113, 63, 0.07);
-}
-
 .report-backdrop {
   position: fixed;
   inset: 0;
@@ -5474,6 +6324,37 @@ body {
   color: var(--ink-muted);
   font-variant-numeric: tabular-nums;
 }
+
+/* Доступность: заметная обводка фокуса для клавиатуры. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.node:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* Уважение к системной настройке «меньше движения». */
+@media (prefers-reduced-motion: reduce) {
+  .node,
+  .viewport.view-in,
+  .edge {
+    animation: none;
+  }
+
+  .edge {
+    stroke-dashoffset: 0;
+  }
+
+  .button,
+  .tab,
+  .node,
+  .zoom-button {
+    transition: none;
+  }
+}
 `;
 // --- upload.js ---
 'use strict';
@@ -5488,6 +6369,7 @@ body {
  * файла.
  * @module engine/upload
  */
+
 
 
 
@@ -5591,8 +6473,9 @@ function uploadReport(options) {
   const dialog = uploadEl('div', 'report');
   dialog.setAttribute('role', 'dialog');
   dialog.setAttribute('aria-modal', 'true');
-  dialog.appendChild(uploadEl('h2', 'report-title', options.ok ?
-    uploadOkTitle(report) : t('uploadFailed')));
+  const title = options.ok ? uploadOkTitle(report) : t('uploadFailed');
+  dialog.setAttribute('aria-label', title);
+  dialog.appendChild(uploadEl('h2', 'report-title', title));
   const errors = report.errors || [];
   const warnings = report.warnings || [];
   if (!options.ok && errors.length > 0) {
@@ -5605,32 +6488,13 @@ function uploadReport(options) {
     dialog.appendChild(uploadList(warnings));
   }
   const actions = uploadEl('div', 'report-actions');
-
-  /**
-   * Закрывает модалку и снимает подписку на Escape.
-   * @return {void}
-   */
-  function close() {
-    document.removeEventListener('keydown', uploadEscape);
-    backdrop.remove();
-  }
-
-  /**
-   * Обрабатывает Escape: закрывает модалку.
-   * @param {KeyboardEvent} event событие клавиатуры
-   * @return {void}
-   */
-  function uploadEscape(event) {
-    if (event.key === 'Escape') {
-      close();
-    }
-  }
+  let closeDialog = () => {};
 
   if (options.ok) {
     const show = uploadEl('button', 'button is-active', t('uploadShow'));
     show.type = 'button';
     show.addEventListener('click', () => {
-      close();
+      closeDialog();
       if (typeof options.onShow === 'function') {
         options.onShow();
       }
@@ -5640,7 +6504,7 @@ function uploadReport(options) {
   const cancel = uploadEl('button', 'button', t('uploadCancel'));
   cancel.type = 'button';
   cancel.addEventListener('click', () => {
-    close();
+    closeDialog();
     if (typeof options.onClose === 'function') {
       options.onClose();
     }
@@ -5649,13 +6513,14 @@ function uploadReport(options) {
   dialog.appendChild(actions);
 
   backdrop.appendChild(dialog);
+  document.body.appendChild(backdrop);
+  // Фокус, Escape и Tab берёт на себя общий механизм диалогов.
+  closeDialog = openDialog(backdrop, dialog, null);
   backdrop.addEventListener('click', (event) => {
     if (event.target === backdrop) {
-      close();
+      closeDialog();
     }
   });
-  document.addEventListener('keydown', uploadEscape);
-  document.body.appendChild(backdrop);
 }
 
 /**
@@ -5680,6 +6545,23 @@ function loadGedcom(input) {
     return {ok: false, report: report};
   }
   return {ok: true, model: normalize(parsed), report: report};
+}
+
+/**
+ * Решает, какое дерево показывать после разбора GEDCOM.
+ *
+ * Удачный разбор (с готовой моделью) отдаёт новую модель; неудачный
+ * разбор или результат без модели оставляет текущее дерево как есть —
+ * сломанный файл не подменяет открытое дерево.
+ * @param {Object} current текущая модель дерева
+ * @param {Object} result результат loadGedcom
+ * @return {Object} модель для показа
+ */
+function pickupDataset(current, result) {
+  if (result && result.ok && result.model) {
+    return result.model;
+  }
+  return current;
 }
 
 /**
@@ -7421,11 +8303,21 @@ function renderRegister(container, layout, theme, handlers, describe) {
     if (info.years) {
       node.appendChild(regEl('div', 'node-years', info.years));
     }
-    node.addEventListener('click', () => {
+    const confirmed = info.status === 'CONFIRMED';
+    node.appendChild(regEl('span', 'node-badge' +
+        (confirmed ? ' is-ok' : ''), confirmed ? '✓' : '?'));
+    /**
+     * Открывает персону строки (клик и клавиатура).
+     * @return {void}
+     */
+    const activate = () => {
       if (handlers && typeof handlers.onNodeClick === 'function') {
         handlers.onNodeClick(row.id);
       }
-    });
+    };
+    node.addEventListener('click', activate);
+    makeNodeAccessible(node, {name: row.num + '. ' + (info.name || row.id),
+      years: info.years}, activate);
     if (container) {
       container.appendChild(node);
     }
@@ -7618,11 +8510,21 @@ function renderTimeline(container, layout, theme, handlers, describe) {
     const label = TL_LABELS[point.kind] || point.kind;
     node.appendChild(tlEl('div', 'node-years',
         point.year + ' · ' + label));
-    node.addEventListener('click', () => {
+    const confirmed = info.status === 'CONFIRMED';
+    node.appendChild(tlEl('span', 'node-badge' +
+        (confirmed ? ' is-ok' : ''), confirmed ? '✓' : '?'));
+    /**
+     * Открывает персону события (клик и клавиатура).
+     * @return {void}
+     */
+    const activate = () => {
       if (handlers && typeof handlers.onNodeClick === 'function') {
         handlers.onNodeClick(point.id);
       }
-    });
+    };
+    node.addEventListener('click', activate);
+    makeNodeAccessible(node, {name: info.name || point.id,
+      years: point.year + ' · ' + label}, activate);
     if (container) {
       container.appendChild(node);
     }

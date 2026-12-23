@@ -30,6 +30,8 @@ export const ru = {
   publicMode: 'Публичный режим',
   publicModeHint: 'Скрыть данные живых персон',
   theme: 'Тема',
+  themeLight: 'Светлая тема',
+  themeDark: 'Тёмная тема',
 
   filters: 'Фильтры',
   filterYears: 'Годы',

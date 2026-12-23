@@ -292,5 +292,140 @@ console.log('OVERFLOW', JSON.stringify({
 }));
 console.log('ERRORS', JSON.stringify({errors, consoleErrors}));
 
+/**
+ * Кладёт в страницу хелпер для поиска кнопки по тексту.
+ * @return {Promise<void>}
+ */
+async function pageHelpers() {
+  await evaluate(`(() => {
+    window.__byText = (text) => Array.from(
+      document.querySelectorAll('.toolbar-actions .button'))
+      .find((b) => b.textContent.includes(text));
+    window.__rect = (el) => {
+      const r = el.getBoundingClientRect();
+      return {x: r.left + r.width / 2, y: r.top + r.height / 2};
+    };
+  })()`);
+}
+
+/**
+ * Кликает элемент, найденный по тексту, настоящей мышью.
+ * @param {string} text подстрока текста кнопки
+ * @return {Promise<void>}
+ */
+async function clickText(text) {
+  const at = await evaluate(
+      `window.__rect(window.__byText(${JSON.stringify(text)}))`);
+  await mouse('mouseMoved', at.x, at.y, {buttons: 0});
+  await mouse('mousePressed', at.x, at.y, {buttons: 1});
+  await mouse('mouseReleased', at.x, at.y, {buttons: 0});
+  await sleep(220);
+}
+
+/**
+ * Отправляет нажатие клавиши через CDP.
+ * @param {string} key значение клавиши
+ * @param {number} code виртуальный код клавиши
+ * @param {string=} domCode код клавиши
+ * @return {Promise<void>}
+ */
+async function press(key, code, domCode) {
+  const base = {key: key, code: domCode || key, windowsVirtualKeyCode: code,
+    nativeVirtualKeyCode: code};
+  await send('Input.dispatchKeyEvent', Object.assign({type: 'keyDown'}, base));
+  await send('Input.dispatchKeyEvent', Object.assign({type: 'keyUp'}, base));
+  await sleep(120);
+}
+
+await pageHelpers();
+
+// --- тёмная тема: переключение и сохранение в адресе ---
+await clickText('Светлая тема');
+const theme = JSON.parse(await evaluate(`JSON.stringify({
+  attr: document.documentElement.dataset.theme,
+  hash: location.hash,
+  label: window.__byText('тема').textContent,
+})`));
+
+// --- модалка статистики: роль, фокус, Escape, возврат фокуса ---
+await clickText('Статистика');
+const modal = JSON.parse(await evaluate(`(() => {
+  const box = document.querySelector('.report');
+  return JSON.stringify({
+    role: box.getAttribute('role'),
+    ariaModal: box.getAttribute('aria-modal'),
+    focusInside: box.contains(document.activeElement),
+  });
+})()`));
+await press('Escape', 27);
+const modalClosed = JSON.parse(await evaluate(`JSON.stringify({
+  backdrop: document.querySelector('.report-backdrop') !== null,
+  focusBack: document.activeElement === window.__byText('Статистика'),
+})`));
+
+// --- клавиатура: пан, зум, поиск, закрытие панели ---
+const beforeArrow = await transform();
+await press('ArrowLeft', 37, 'ArrowLeft');
+const arrowPanned = beforeArrow !== await transform();
+const beforePlus = await transform();
+await press('+', 187, 'Equal');
+const plusZoomed = beforePlus !== await transform();
+await press('/', 191, 'Slash');
+const searchFocused = await evaluate(
+    'document.activeElement === document.querySelector(".search")');
+await evaluate('document.activeElement.blur()');
+await press('Escape', 27);
+const panelClosed = await evaluate(
+    'document.querySelector(".panel-note") !== null');
+
+// --- режим «Радиальная»: «разрядка» отключена ---
+const radial = JSON.parse(await evaluate(`(() => {
+  const select = document.querySelector('.layout-mode');
+  select.value = 'radial';
+  select.dispatchEvent(new Event('change', {bubbles: true}));
+  return JSON.stringify({
+    spreadDisabled: document.querySelector('.layout-spread').disabled,
+    linkDisabled: document.querySelector('.layout-link').disabled,
+    mode: select.value,
+  });
+})()`));
+
+// --- состояние из адреса: перезагрузка восстанавливает тему и вид ---
+const currentHash = await evaluate('location.hash');
+const restoreUrl = URL_FILE + '?p11=1#view=fan&theme=dark&public=1';
+await send('Page.navigate', {url: restoreUrl});
+await sleep(2200);
+const restore = JSON.parse(await evaluate(`JSON.stringify({
+  theme: document.documentElement.dataset.theme,
+  activeTab: document.querySelector('.tab.is-active').textContent,
+  publicOn: document.querySelector('.toolbar-actions .button.is-active') ?
+    document.querySelector('.toolbar-actions .button.is-active')
+      .textContent : '',
+  maskedNodes: document.querySelectorAll('.node').length,
+  aliveNodes: Array.from(document.querySelectorAll('.node-years'))
+    .filter((el) => el.textContent.includes('жив')).length,
+})`));
+
+console.log('THEME', JSON.stringify(theme));
+console.log('MODAL', JSON.stringify({open: modal, closed: modalClosed}));
+console.log('KEYBOARD', JSON.stringify({arrowPanned: arrowPanned,
+  plusZoomed: plusZoomed, searchFocused: searchFocused,
+  panelClosed: panelClosed}));
+console.log('RADIAL', JSON.stringify(radial));
+
+// В «Родословной» публичного режима у живых узлов подпись «жив».
+await evaluate(`(() => {
+  Array.from(document.querySelectorAll('.tab'))
+    .find((t) => t.textContent.includes('Родословная')).click();
+})()`);
+await sleep(300);
+const aliveInAncestry = await evaluate(
+    `Array.from(document.querySelectorAll('.node-years'))
+      .filter((el) => el.textContent.includes('жив')).length`);
+console.log('RESTORE', JSON.stringify(Object.assign(restore,
+    {aliveInAncestry: aliveInAncestry})));
+console.log('PREVHASH', JSON.stringify(currentHash));
+console.log('ERRORS2', JSON.stringify({errors, consoleErrors}));
+
 ws.close();
 chrome.kill('SIGKILL');

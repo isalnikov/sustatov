@@ -186,3 +186,52 @@ test('пустая модель и отсутствие модели не бро
   assert.equal(applyPrivacy(null, true), null);
   assert.equal(applyPrivacy(model, false), model);
 });
+
+test('идемпотентность: повторная маскировка даёт тот же результат', () => {
+  const model = normalize(FIXTURE);
+  const once = applyPrivacy(model, true);
+  const twice = applyPrivacy(once, true);
+  for (const id of ['I1', 'I2', 'I5']) {
+    assert.equal(JSON.stringify(twice.person(id)),
+        JSON.stringify(once.person(id)), id + ': повтор изменил данные');
+  }
+});
+
+test('идемпотентность: вкл → выкл возвращает исходные данные', () => {
+  const model = normalize(FIXTURE);
+  const snapshot = JSON.stringify(Array.from(model.persons.values()));
+  const masked = applyPrivacy(model, true);
+  assert.notEqual(JSON.stringify(masked.person('I5')),
+      JSON.stringify(model.person('I5')), 'I5 не замаскирована');
+  // Выключение отдаёт исходную модель без изменений.
+  const back = applyPrivacy(model, false);
+  assert.equal(back, model);
+  assert.equal(JSON.stringify(Array.from(model.persons.values())), snapshot,
+      'исходные данные испорчены маскировкой');
+});
+
+test('маскированная персона не делит массивы связей с raw', () => {
+  const persons = new Map();
+  persons.set('P1', {
+    id: 'P1',
+    name: 'Живой Тестов',
+    sex: 'M',
+    birth: null,
+    death: null,
+    birthRaw: '',
+    deathRaw: '',
+    status: 'CONFIRMED',
+    parents: ['P0'],
+    fams: ['F1'],
+    famc: ['F0'],
+  });
+  const model = createModel(persons, new Map());
+  const masked = applyPrivacy(model, true);
+  const copy = masked.person('P1');
+  copy.parents.push('X');
+  copy.fams.push('Y');
+  copy.famc.push('Z');
+  assert.deepEqual(model.person('P1').parents, ['P0']);
+  assert.deepEqual(model.person('P1').fams, ['F1']);
+  assert.deepEqual(model.person('P1').famc, ['F0']);
+});

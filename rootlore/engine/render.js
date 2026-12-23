@@ -117,9 +117,42 @@ function buildEdges(layout) {
     path.setAttribute('class', isSpouse ? 'edge edge-spouse' : 'edge');
     path.setAttribute('d', isSpouse ?
       spousePath(from, to) : parentPath(from, to));
+    // Нормируем длину пути: связь «прорисовывается» анимацией
+    // stroke-dashoffset независимо от реальной длины кривой.
+    path.setAttribute('pathLength', '1');
     svg.appendChild(path);
   }
   return svg;
+}
+
+/**
+ * Делает узел карточки доступным: фокус, роль, подпись и клавиши.
+ *
+ * Узел получает `tabindex`, роль `button` и текстовую подпись; Enter и
+ * Пробел запускают то же действие, что и клик.
+ * @param {Element} element элемент .node
+ * @param {Object=} info подпись персоны {name, years, status}
+ * @param {Function=} onActivate действие по Enter/Пробелу
+ * @return {void}
+ */
+export function makeNodeAccessible(element, info, onActivate) {
+  const source = info || {};
+  const name = source.name || '';
+  const label = source.years ? name + ', ' + source.years : name;
+  element.tabIndex = 0;
+  element.setAttribute('role', 'button');
+  if (label !== '') {
+    element.setAttribute('aria-label', label);
+  }
+  element.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ' ||
+        event.key === 'Spacebar') {
+      event.preventDefault();
+      if (typeof onActivate === 'function') {
+        onActivate();
+      }
+    }
+  });
 }
 
 /**
@@ -157,11 +190,17 @@ function buildNode(node, describe, handlers) {
   badge.textContent = confirmed ? '✓' : '?';
   element.appendChild(badge);
 
-  element.addEventListener('click', () => {
+  /**
+   * Открывает персону узла (клик и клавиатура).
+   * @return {void}
+   */
+  const activate = () => {
     if (handlers && typeof handlers.onNodeClick === 'function') {
       handlers.onNodeClick(node.id);
     }
-  });
+  };
+  element.addEventListener('click', activate);
+  makeNodeAccessible(element, info, activate);
   return element;
 }
 

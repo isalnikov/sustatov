@@ -16,6 +16,8 @@
  * @module engine/layouts/register
  */
 
+import {makeNodeAccessible} from '../render.js';
+
 /** Высота строки росписи, px. */
 const REG_ROW_HEIGHT = 72;
 /** Ширина строки росписи, px. */
@@ -174,11 +176,21 @@ export function renderRegister(container, layout, theme, handlers, describe) {
     if (info.years) {
       node.appendChild(regEl('div', 'node-years', info.years));
     }
-    node.addEventListener('click', () => {
+    const confirmed = info.status === 'CONFIRMED';
+    node.appendChild(regEl('span', 'node-badge' +
+        (confirmed ? ' is-ok' : ''), confirmed ? '✓' : '?'));
+    /**
+     * Открывает персону строки (клик и клавиатура).
+     * @return {void}
+     */
+    const activate = () => {
       if (handlers && typeof handlers.onNodeClick === 'function') {
         handlers.onNodeClick(row.id);
       }
-    });
+    };
+    node.addEventListener('click', activate);
+    makeNodeAccessible(node, {name: row.num + '. ' + (info.name || row.id),
+      years: info.years}, activate);
     if (container) {
       container.appendChild(node);
     }

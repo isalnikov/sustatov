@@ -13,6 +13,7 @@
 
 import {parseGedcom, validateGedcom} from './gedcom.js';
 import {normalize} from './dataset.js';
+import {openDialog} from './dialog.js';
 import {t} from './labels.js';
 
 /** Расширения файлов, которые принимаем как GEDCOM. */
@@ -115,8 +116,9 @@ function uploadReport(options) {
   const dialog = uploadEl('div', 'report');
   dialog.setAttribute('role', 'dialog');
   dialog.setAttribute('aria-modal', 'true');
-  dialog.appendChild(uploadEl('h2', 'report-title', options.ok ?
-    uploadOkTitle(report) : t('uploadFailed')));
+  const title = options.ok ? uploadOkTitle(report) : t('uploadFailed');
+  dialog.setAttribute('aria-label', title);
+  dialog.appendChild(uploadEl('h2', 'report-title', title));
   const errors = report.errors || [];
   const warnings = report.warnings || [];
   if (!options.ok && errors.length > 0) {
@@ -129,32 +131,13 @@ function uploadReport(options) {
     dialog.appendChild(uploadList(warnings));
   }
   const actions = uploadEl('div', 'report-actions');
-
-  /**
-   * Закрывает модалку и снимает подписку на Escape.
-   * @return {void}
-   */
-  function close() {
-    document.removeEventListener('keydown', uploadEscape);
-    backdrop.remove();
-  }
-
-  /**
-   * Обрабатывает Escape: закрывает модалку.
-   * @param {KeyboardEvent} event событие клавиатуры
-   * @return {void}
-   */
-  function uploadEscape(event) {
-    if (event.key === 'Escape') {
-      close();
-    }
-  }
+  let closeDialog = () => {};
 
   if (options.ok) {
     const show = uploadEl('button', 'button is-active', t('uploadShow'));
     show.type = 'button';
     show.addEventListener('click', () => {
-      close();
+      closeDialog();
       if (typeof options.onShow === 'function') {
         options.onShow();
       }
@@ -164,7 +147,7 @@ function uploadReport(options) {
   const cancel = uploadEl('button', 'button', t('uploadCancel'));
   cancel.type = 'button';
   cancel.addEventListener('click', () => {
-    close();
+    closeDialog();
     if (typeof options.onClose === 'function') {
       options.onClose();
     }
@@ -173,13 +156,14 @@ function uploadReport(options) {
   dialog.appendChild(actions);
 
   backdrop.appendChild(dialog);
+  document.body.appendChild(backdrop);
+  // Фокус, Escape и Tab берёт на себя общий механизм диалогов.
+  closeDialog = openDialog(backdrop, dialog, null);
   backdrop.addEventListener('click', (event) => {
     if (event.target === backdrop) {
-      close();
+      closeDialog();
     }
   });
-  document.addEventListener('keydown', uploadEscape);
-  document.body.appendChild(backdrop);
 }
 
 /**
@@ -204,6 +188,23 @@ export function loadGedcom(input) {
     return {ok: false, report: report};
   }
   return {ok: true, model: normalize(parsed), report: report};
+}
+
+/**
+ * Решает, какое дерево показывать после разбора GEDCOM.
+ *
+ * Удачный разбор (с готовой моделью) отдаёт новую модель; неудачный
+ * разбор или результат без модели оставляет текущее дерево как есть —
+ * сломанный файл не подменяет открытое дерево.
+ * @param {Object} current текущая модель дерева
+ * @param {Object} result результат loadGedcom
+ * @return {Object} модель для показа
+ */
+export function pickupDataset(current, result) {
+  if (result && result.ok && result.model) {
+    return result.model;
+  }
+  return current;
 }
 
 /**
