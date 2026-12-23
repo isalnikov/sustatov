@@ -107,6 +107,79 @@ for rec in records:
     families.append(f)
     xref2fam[xref] = f
 
+# ---------- вывод фамилий (Подпроект 3) ----------
+def year_of(d):
+    m = re.search(r'(\d{4})', d or '')
+    return int(m.group(1)) if m else 9999
+
+PRE_YEAR = 1700  # до этого фамилий не присваиваем (анахронизм)
+
+def fem(s):
+    s = (s or '').strip()
+    if not s: return s
+    if s.endswith(('ов', 'ев', 'ин', 'ын')): return s + 'а'
+    if s.endswith(('ий', 'ой')): return s[:-2] + 'ая'
+    return s
+
+def fam_name(px):
+    p = by_xref.get(px)
+    if not p: return ''
+    return (p['marnm'] or p['surn'] or '').strip()
+
+father_of, spouses = {}, {}
+for f in families:
+    for c in f['ch']:
+        if f['h']: father_of[c] = f['h']
+    if f['h'] and f['w']:
+        spouses.setdefault(f['h'], []).append(f['w'])
+        spouses.setdefault(f['w'], []).append(f['h'])
+
+derived, presurname = [], []
+
+def pre_surname(p):
+    y = year_of(p['birt'])
+    return y != 9999 and y <= PRE_YEAR
+
+for p in persons:
+    if pre_surname(p) and not (p['surn'] or p['marnm']).strip():
+        if 'Фамилия не присваивалась' not in p['note']:
+            p['note'] = ((p['note'] + ' | ') if p['note'].strip() else '') + \
+                'Фамилия не присваивалась — до распространения фамилий (до ~1700 г.).'
+        presurname.append(p)
+
+changed, guard = True, 0
+while changed and guard < 10:
+    changed, guard = False, guard + 1
+    for p in persons:
+        if (p['surn'] or p['marnm']).strip() or pre_surname(p):
+            continue
+        pre = p['name_line'].split('/', 1)[0].strip() or p['name_line']
+        fth = father_of.get(p['xref'])
+        fname = fam_name(fth) if fth else ''
+        hus = next((fam_name(sp) for sp in spouses.get(p['xref'], []) if fam_name(sp)), '')
+        new_s, new_m = '', ''
+        if p['sex'] == 'F' and hus:
+            new_m = fem(hus)
+            if fname: new_s = fem(fname)
+        elif fname:
+            new_s = fem(fname) if p['sex'] == 'F' else fname
+        else:
+            continue
+        if not (new_s or new_m):
+            continue
+        p['surn'], p['marnm'] = new_s, new_m
+        if new_m and new_s:
+            kind = 'по мужу (девичья — от отца)'
+        elif new_m:
+            kind = 'по мужу (девичья неизвестна)'
+        else:
+            kind = 'от отца (девичья)' if p['sex'] == 'F' else 'от отца'
+        p['note'] = ((p['note'] + ' | ') if p['note'].strip() else '') + \
+            '❗Фамилия выведена логически (' + kind + '); PROBABLE — требует подтверждения.'
+        derived.append({'xref': p['xref'], 'name': pre, 'surname': new_m or new_s,
+                        'maiden': new_s if new_m else '', 'kind': kind, 'birth': p['birt']})
+        changed = True
+
 # ---------- отображаемое имя ----------
 def display_name(p):
     np = p['name_line']
@@ -122,11 +195,6 @@ def display_name(p):
     if surn:
         return f"{surn} {pre}".strip()
     return pre
-
-# ---------- год из даты (для сортировки детей) ----------
-def year_of(d):
-    m = re.search(r'(\d{4})', d or '')
-    return int(m.group(1)) if m else 9999
 
 # ---------- GEDCOM-дата → DD.MM.YYYY ----------
 MON = {'JAN':1,'FEB':2,'MAR':3,'APR':4,'MAY':5,'JUN':6,'JUL':7,'AUG':8,'SEP':9,'OCT':10,'NOV':11,'DEC':12}
@@ -169,6 +237,7 @@ for p in persons:
         'id': p['nid'],
         'name': display_name(p),
         'surn': p['surn'].strip(),
+        'marnm': p['marnm'].strip(),
         'given': p['name_line'].split('/', 1)[0].strip(),
         'sex': p['sex'],
         'birth': from_gdate(p['birt']),
@@ -275,6 +344,7 @@ for p in persons_out:
     lines.append(f"1 NAME {p['name']}")
     if p['given']: lines.append(f"2 GIVN {p['given']}")
     if p['surn']:  lines.append(f"2 SURN {p['surn']}")
+    if p.get('marnm') and p['marnm'] != p['surn']: lines.append(f"2 _MARNM {p['marnm']}")
     lines.append(f"1 SEX {p['sex'] or ('F' if re.search(r'(овна|евна|ична)$', p['given']) else 'M')}")
     b = gdate(p['birth'])
     if b: lines.append('1 BIRT'); lines.append(f'2 DATE {b}')
@@ -311,6 +381,38 @@ if n:
     open(idx, 'w', encoding='utf-8').write(html2)
 
 print('persons', len(persons_out), 'families', len(families_out), 'index.html updated:', bool(n))
+
+# ---------- отчёт по фамилиям ----------
+def newid(xref):
+    return idmap.get(xref2n.get(xref, ''), xref2n.get(xref, xref))
+
+report = [{'id': newid(d_['xref']), 'name': d_['name'], 'surname': d_['surname'],
+           'maiden': d_['maiden'], 'kind': d_['kind'], 'birth': d_['birth'],
+           'mpworld_id': d_['xref']} for d_ in derived]
+json.dump({'derived': report, 'presurname': [p['xref'] for p in presurname]},
+          open(os.path.join(HERE, 'вывод_фамилий.json'), 'w', encoding='utf-8'),
+          ensure_ascii=False, indent=1)
+
+rep_path = os.path.join(os.path.dirname(HERE), 'документы', 'Фамилии_отчёт.md')
+md = ['# Отчёт: вывод фамилий (Подпроект 3)', '',
+      f'> Составлено {datetime.date.today().strftime("%d.%m.%Y")} сборщиком `древо/build_from_export.py`.',
+      f'> Выведено фамилий: **{len(derived)}**. До-фамильный период (без присвоения): **{len(presurname)}** персон.', '',
+      'Правила: дети берут фамилию отца; жёны — фамилию по мужу (+ девичья от отца, если известен);',
+      'до ~1700 г. фамилии НЕ присваиваются (анахронизм). Все выведенные фамилии — **PROBABLE**.', '',
+      '## Выведенные фамилии', '',
+      '| ID | Персона (как было) | Фамилия | Девичья | Как выведена |',
+      '|---|---|---|---|---|']
+for r in sorted(report, key=lambda x: x['id']):
+    md.append(f"| {r['id']} | {r['name']} | {r['surname']} | {r['maiden'] or '—'} | {r['kind']} |")
+md += ['', '## До-фамильный период (фамилия не присваивалась)', '',
+       '| ID | Персона | Год |', '|---|---|---|']
+for p in presurname:
+    md.append(f"| {newid(p['xref'])} | {p['name_line'].split('/',1)[0].strip()} | {year_of(p['birt']) if year_of(p['birt'])!=9999 else '—'} |")
+md.append('')
+os.makedirs(os.path.dirname(rep_path), exist_ok=True)
+open(rep_path, 'w', encoding='utf-8').write('\n'.join(md) + '\n')
+print('выведено фамилий:', len(derived), '| до-фамильных:', len(presurname), '| отчёт:', rep_path)
+
 for nm in ['Сустатов Никита Иванович', 'Сустатов Пётр Никитич', 'Иван Андреевич', 'Сустатова (Королёва) Параскева Фёдоровна',
            'Сальникова (Ботвинина) Агафья', 'Агафия (Ботвинина)']:
     for p in persons_out:
