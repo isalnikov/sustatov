@@ -1,0 +1,16 @@
+{
+  "name": "rootlore",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Корнеслов — движок визуализации родословного дерева",
+  "scripts": {
+    "build": "python3 build.py",
+    "test": "node --test",
+    "lint": "eslint engine tests --ext .js,.mjs"
+  },
+  "devDependencies": {
+    "eslint": "^8.57.0",
+    "eslint-config-google": "^0.14.0"
+  }
+}

@@ -40,7 +40,7 @@ def is_legit(tok: str) -> bool:
 def scan(root: str):
     bad = {}
     for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = [d for d in dirnames if d != '.git']
+        dirnames[:] = [d for d in dirnames if d not in ('.git', 'node_modules')]
         for fn in filenames:
             if not fn.endswith(EXTS):
                 continue
