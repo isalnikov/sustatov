@@ -15,6 +15,7 @@ import {TOKENS} from './theme.js';
 import {views} from './views.js';
 import {openPanel} from './panel.js';
 import {filterPersons, find} from './search.js';
+import {pickFocus} from './focus.js';
 import {t} from './labels.js';
 
 /** Минимальный масштаб сцены (позволяет уместить очень большое дерево). */
@@ -46,53 +47,6 @@ function el(tag, className, text) {
     node.textContent = text;
   }
   return node;
-}
-
-/**
- * Считает число потомков персоны (обход без зацикливания).
- * @param {Object} model модель дерева
- * @param {string} id идентификатор персоны
- * @return {number} число потомков (без самой персоны)
- */
-function descendantsCount(model, id) {
-  const seen = new Set([id]);
-  const stack = [id];
-  while (stack.length > 0) {
-    const current = stack.pop();
-    for (const child of model.children(current)) {
-      if (!seen.has(child)) {
-        seen.add(child);
-        stack.push(child);
-      }
-    }
-  }
-  return seen.size - 1;
-}
-
-/**
- * Выбирает фокус по умолчанию: персона с наибольшим числом потомков.
- *
- * Обход не зацикливается (множество посещённых). При равенстве числа
- * потомков берётся старшая по году рождения, затем — меньший id.
- * @param {Object} model модель дерева
- * @return {?string} идентификатор фокус-персоны
- */
-function pickFocus(model) {
-  let best = null;
-  let bestSize = -1;
-  let bestYear = 0;
-  for (const person of model.persons.values()) {
-    const size = descendantsCount(model, person.id);
-    const year = person.birth && person.birth.y ? person.birth.y : Infinity;
-    if (best === null || size > bestSize ||
-        (size === bestSize && year < bestYear) ||
-        (size === bestSize && year === bestYear && person.id < best.id)) {
-      best = person;
-      bestSize = size;
-      bestYear = year;
-    }
-  }
-  return best ? best.id : null;
 }
 
 /**
@@ -622,7 +576,10 @@ export function boot() {
     lastBounds = view.render(viewport, layout, TOKENS, {
       onNodeClick: select,
     }, describePerson);
-    const focusNode = layout.nodes.find((node) => node.id === state.focus);
+    // Не все виды дают узлы («Роспись» и «Таймлайн» — списки),
+    // поэтому фокус ищем только среди настоящих узлов.
+    const nodes = Array.isArray(layout.nodes) ? layout.nodes : [];
+    const focusNode = nodes.find((node) => node.id === state.focus);
     if (focusNode) {
       camera.center(focusNode, 1);
     } else {

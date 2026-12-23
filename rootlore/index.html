@@ -830,6 +830,81 @@ function parseDate(raw) {
   }
   return null;
 }
+// --- focus.js ---
+'use strict';
+
+/**
+ * Выбор фокус-персоны по умолчанию для «Корнеслов».
+ *
+ * Фокусом становится самая «плодовитая» подтверждённая персона —
+ * у неё больше всех потомков. Гипотезы (без источника) не выбираются,
+ * пока есть хоть одна подтверждённая персона; если подтверждённых
+ * нет вовсе, выбор идёт среди всех (чтобы холст не оставался пустым).
+ * Тай-брейки: сначала год рождения (старший), затем — меньший id.
+ * Обход потомков защищён множеством посещённых и не зацикливается.
+ * @module engine/focus
+ */
+
+/**
+ * Считает число потомков персоны (обход без зацикливания).
+ * @param {Object} model модель дерева
+ * @param {string} id идентификатор персоны
+ * @return {number} число потомков (без самой персоны)
+ */
+function descendantsCount(model, id) {
+  const seen = new Set([id]);
+  const stack = [id];
+  while (stack.length > 0) {
+    const current = stack.pop();
+    for (const child of model.children(current)) {
+      if (!seen.has(child)) {
+        seen.add(child);
+        stack.push(child);
+      }
+    }
+  }
+  return seen.size - 1;
+}
+
+/**
+ * Выбирает фокус по умолчанию: самого многодетного среди CONFIRMED.
+ *
+ * При равенстве числа потомков берётся старшая по году рождения
+ * (неизвестный год — бесконечность, то есть худший вариант), затем —
+ * меньший идентификатор. Функция детерминирована и необратимо не
+ * зависит от порядка обхода персон.
+ * @param {Object} model модель дерева (см. engine/model.js)
+ * @return {?string} идентификатор фокус-персоны или null
+ */
+function pickFocus(model) {
+  if (!model || !model.persons ||
+      typeof model.persons.values !== 'function') {
+    return null;
+  }
+  const all = Array.from(model.persons.values());
+  if (all.length === 0) {
+    return null;
+  }
+  const confirmed = all.filter((person) => person.status === 'CONFIRMED');
+  const pool = confirmed.length > 0 ? confirmed : all;
+  let best = null;
+  let bestSize = -1;
+  let bestYear = 0;
+  for (const person of pool) {
+    const size = descendantsCount(model, person.id);
+    const year = person.birth && person.birth.y ? person.birth.y : Infinity;
+    const betterSize = best === null || size > bestSize;
+    const betterYear = size === bestSize && year < bestYear;
+    const betterId = size === bestSize && year === bestYear && person.id <
+      best.id;
+    if (betterSize || betterYear || betterId) {
+      best = person;
+      bestSize = size;
+      bestYear = year;
+    }
+  }
+  return best ? best.id : null;
+}
 // --- gedcom.js ---
 'use strict';
 
@@ -1295,6 +1370,7 @@ function t(key) {
 
 
 
+
 /** Минимальный масштаб сцены (позволяет уместить очень большое дерево). */
 const MIN_SCALE = 0.05;
 /** Максимальный масштаб сцены. */
@@ -1324,53 +1400,6 @@ function el(tag, className, text) {
     node.textContent = text;
   }
   return node;
-}
-
-/**
- * Считает число потомков персоны (обход без зацикливания).
- * @param {Object} model модель дерева
- * @param {string} id идентификатор персоны
- * @return {number} число потомков (без самой персоны)
- */
-function descendantsCount(model, id) {
-  const seen = new Set([id]);
-  const stack = [id];
-  while (stack.length > 0) {
-    const current = stack.pop();
-    for (const child of model.children(current)) {
-      if (!seen.has(child)) {
-        seen.add(child);
-        stack.push(child);
-      }
-    }
-  }
-  return seen.size - 1;
-}
-
-/**
- * Выбирает фокус по умолчанию: персона с наибольшим числом потомков.
- *
- * Обход не зацикливается (множество посещённых). При равенстве числа
- * потомков берётся старшая по году рождения, затем — меньший id.
- * @param {Object} model модель дерева
- * @return {?string} идентификатор фокус-персоны
- */
-function pickFocus(model) {
-  let best = null;
-  let bestSize = -1;
-  let bestYear = 0;
-  for (const person of model.persons.values()) {
-    const size = descendantsCount(model, person.id);
-    const year = person.birth && person.birth.y ? person.birth.y : Infinity;
-    if (best === null || size > bestSize ||
-        (size === bestSize && year < bestYear) ||
-        (size === bestSize && year === bestYear && person.id < best.id)) {
-      best = person;
-      bestSize = size;
-      bestYear = year;
-    }
-  }
-  return best ? best.id : null;
 }
 
 /**
@@ -1900,7 +1929,10 @@ function boot() {
     lastBounds = view.render(viewport, layout, TOKENS, {
       onNodeClick: select,
     }, describePerson);
-    const focusNode = layout.nodes.find((node) => node.id === state.focus);
+    // Не все виды дают узлы («Роспись» и «Таймлайн» — списки),
+    // поэтому фокус ищем только среди настоящих узлов.
+    const nodes = Array.isArray(layout.nodes) ? layout.nodes : [];
+    const focusNode = nodes.find((node) => node.id === state.focus);
     if (focusNode) {
       camera.center(focusNode, 1);
     } else {
@@ -3294,6 +3326,11 @@ body {
  */
 
 
+
+
+
+
+
 /**
  * Реестр видов с методами register/get/list.
  * @type {Object}
@@ -3338,11 +3375,33 @@ views.register('ancestry', {
   layout: layoutAncestry,
   render: renderScene,
 });
-views.register('hourglass', {title: 'Часы'});
-views.register('fan', {title: 'Веер'});
-views.register('descendants', {title: 'Потомки'});
-views.register('register', {title: 'Роспись'});
-views.register('timeline', {title: 'Таймлайн'});
+views.register('hourglass', {
+  title: 'Часы',
+  layout: layoutHourglass,
+  render: renderScene,
+});
+views.register('fan', {
+  title: 'Веер',
+  layout: layoutFan,
+  render: renderScene,
+});
+views.register('descendants', {
+  title: 'Потомки',
+  layout: layoutDescendants,
+  render: renderScene,
+});
+views.register('register', {
+  title: 'Роспись',
+  layout: layoutRegister,
+  render: renderRegister,
+});
+// «Таймлайн» не зависит от фокус-персоны: обёртка отбрасывает его,
+// сохраняя общую сигнатуру раскладки (model, focusId, options).
+views.register('timeline', {
+  title: 'Таймлайн',
+  layout: (model, focusId, options) => layoutTimeline(model, options),
+  render: renderTimeline,
+});
 views.register('kinship', {title: 'Связь'});
 // --- ancestry.js ---
 'use strict';
@@ -3717,6 +3776,1094 @@ function layoutAncestry(model, focusId, options) {
   const ancestorRoot = ancestorNode(model, members, 0, state);
   const descendantRoot = descendantNode(model, members, 0, state);
   return compose(model, ancestorRoot, descendantRoot);
+}
+// --- descendants.js ---
+'use strict';
+
+/**
+ * Раскладка вида «Потомки» для «Корнеслов».
+ *
+ * Дерево строится вниз от фокус-персоны: глубина растёт сверху вниз,
+ * `y` потомков больше. Супруги стоят рядом и служат опорой для общих
+ * детей, дети упорядочены по году рождения. Алгоритм — «аккуратное
+ * дерево»: снизу вверх считается ширина поддерева, сверху вниз
+ * раздаются полосы, поэтому узлы одного уровня не пересекаются, а
+ * уровни разнесены больше высоты карточки. Обход защищён от циклов,
+ * результат детерминирован. Функция чистая.
+ * @module engine/layouts/descendants
+ */
+
+/** Ширина карточки персоны, px. */
+const DSC_CARD_WIDTH = 176;
+/** Высота карточки персоны, px. */
+const DSC_CARD_HEIGHT = 72;
+/** Горизонтальный зазор между супругами в юните, px. */
+const DSC_SPOUSE_GAP = 28;
+/** Зазор между соседними ветвями, px. */
+const DSC_BRANCH_GAP = 44;
+/** Вертикальный шаг между поколениями, px (больше высоты карточки). */
+const DSC_ROW_HEIGHT = 150;
+/** Ограничение глубины по умолчанию: без ограничения. */
+const DSC_DEPTH = Infinity;
+/** Ограничение числа узлов (защита от гигантских деревьев). */
+const DSC_LIMIT = 4000;
+
+/**
+ * Сравнивает идентификаторы по возрастанию (для детерминизма).
+ * @param {string} a первый идентификатор
+ * @param {string} b второй идентификатор
+ * @return {number} результат сравнения
+ */
+function dscCompareId(a, b) {
+  if (a < b) {
+    return -1;
+  }
+  if (a > b) {
+    return 1;
+  }
+  return 0;
+}
+
+/**
+ * Возвращает год рождения персоны (бесконечность, если он неизвестен).
+ * @param {Object} model модель дерева
+ * @param {string} id идентификатор персоны
+ * @return {number} год рождения или Infinity
+ */
+function dscBirthYear(model, id) {
+  const person = model.person(id);
+  if (person && person.birth && person.birth.y) {
+    return person.birth.y;
+  }
+  return Infinity;
+}
+
+/**
+ * Возвращает детей персоны, упорядоченных по году рождения и id.
+ * @param {Object} model модель дерева
+ * @param {string} id идентификатор персоны
+ * @return {Array<string>} идентификаторы детей
+ */
+function dscOrderedChildren(model, id) {
+  return model.children(id).slice().sort((a, b) =>
+    dscBirthYear(model, a) - dscBirthYear(model, b) || dscCompareId(a, b));
+}
+
+/**
+ * Строит узел дерева потомков (сверху вниз по поколениям).
+ * @param {Object} model модель дерева
+ * @param {Array<string>} members состав юнита (персона и супруги)
+ * @param {number} depth уровень (0 — фокус, положительный — вниз)
+ * @param {Object} state общее состояние обхода {seen, options}
+ * @return {Object} узел дерева раскладки
+ */
+function dscBuildNode(model, members, depth, state) {
+  const node = {members: members.slice(), depth: depth, children: []};
+  if (depth >= state.options.depth) {
+    return node;
+  }
+  const units = [];
+  for (const member of members) {
+    for (const child of dscOrderedChildren(model, member)) {
+      if (state.seen.has(child)) {
+        continue;
+      }
+      state.seen.add(child);
+      const unit = [child];
+      for (const spouse of model.spouses(child).slice().sort(dscCompareId)) {
+        if (!state.seen.has(spouse)) {
+          state.seen.add(spouse);
+          unit.push(spouse);
+        }
+      }
+      units.push(unit);
+    }
+  }
+  units.sort((a, b) => dscBirthYear(model, a[0]) - dscBirthYear(model, b[0]) ||
+    dscCompareId(a[0], b[0]));
+  if (state.seen.size > state.options.limit) {
+    return node;
+  }
+  for (const unit of units) {
+    node.children.push(dscBuildNode(model, unit, depth + 1, state));
+  }
+  return node;
+}
+
+/**
+ * Считает ширину юнита (карточки супругов и зазоры между ними).
+ * @param {Object} node узел дерева раскладки
+ * @return {number} ширина юнита, px
+ */
+function dscUnitWidth(node) {
+  const count = node.members.length;
+  return count * DSC_CARD_WIDTH + (count - 1) * DSC_SPOUSE_GAP;
+}
+
+/**
+ * Считает ширину поддерева снизу вверх и раскладывает юниты.
+ * @param {Object} node узел дерева раскладки
+ * @return {number} ширина поддерева, px
+ */
+function dscMeasure(node) {
+  const own = dscUnitWidth(node);
+  if (node.children.length === 0) {
+    node.subtree = own;
+    return own;
+  }
+  let total = 0;
+  node.children.forEach((child, index) => {
+    if (index > 0) {
+      total += DSC_BRANCH_GAP;
+    }
+    total += dscMeasure(child);
+  });
+  node.subtree = Math.max(own, total);
+  return node.subtree;
+}
+
+/**
+ * Раздаёт узлам горизонтальные позиции сверху вниз.
+ * @param {Object} node узел дерева раскладки
+ * @param {number} left левая граница полосы поддерева
+ * @param {Map<string, Object>} out карта размещений id → {cx, depth}
+ * @return {void}
+ */
+function dscAssign(node, left, out) {
+  const center = left + node.subtree / 2;
+  const own = dscUnitWidth(node);
+  let cursor = center - own / 2;
+  for (const id of node.members) {
+    if (!out.has(id)) {
+      out.set(id, {id: id, cx: cursor + DSC_CARD_WIDTH / 2, depth: node.depth});
+    }
+    cursor += DSC_CARD_WIDTH + DSC_SPOUSE_GAP;
+  }
+  if (node.children.length === 0) {
+    return;
+  }
+  let total = 0;
+  node.children.forEach((child, index) => {
+    if (index > 0) {
+      total += DSC_BRANCH_GAP;
+    }
+    total += child.subtree;
+  });
+  let next = center - total / 2;
+  for (const child of node.children) {
+    dscAssign(child, next, out);
+    next += child.subtree + DSC_BRANCH_GAP;
+  }
+}
+
+/**
+ * Собирает все юниты дерева (для последующего разбора связей).
+ * @param {Object} node корень дерева раскладки
+ * @param {Array<Array<string>>} out накопитель юнитов
+ * @return {Array<Array<string>>} список юнитов
+ */
+function dscCollectUnits(node, out) {
+  out.push(node.members);
+  for (const child of node.children) {
+    dscCollectUnits(child, out);
+  }
+  return out;
+}
+
+/**
+ * Собирает связи раскладки: супружеские и родительские.
+ * @param {Object} model модель дерева
+ * @param {Map<string, Object>} placements размещения персон
+ * @param {Array<Array<string>>} units все юниты
+ * @return {Array<Object>} список связей {from, to, kind}
+ */
+function dscCollectEdges(model, placements, units) {
+  const edges = [];
+  const seen = new Set();
+  const push = (from, to, kind) => {
+    const key = from + '|' + to + '|' + kind;
+    if (from === to || seen.has(key)) {
+      return;
+    }
+    seen.add(key);
+    edges.push({from: from, to: to, kind: kind});
+  };
+  for (const unit of units) {
+    for (let i = 1; i < unit.length; i += 1) {
+      push(unit[0], unit[i], 'spouse');
+    }
+  }
+  const ids = Array.from(placements.keys()).sort(dscCompareId);
+  for (const id of ids) {
+    for (const parent of model.parents(id).slice().sort(dscCompareId)) {
+      if (placements.has(parent)) {
+        push(parent, id, 'parent');
+      }
+    }
+  }
+  return edges;
+}
+
+/**
+ * Складывает юниты дерева потомков в единую раскладку сцены.
+ * @param {Object} model модель дерева
+ * @param {Object} root корень дерева потомков
+ * @return {Object} {nodes, edges}
+ */
+function dscCompose(model, root) {
+  dscMeasure(root);
+  const placements = new Map();
+  dscAssign(root, -root.subtree / 2, placements);
+  const units = dscCollectUnits(root, []);
+  const nodes = [];
+  for (const placement of placements.values()) {
+    nodes.push({
+      id: placement.id,
+      x: placement.cx - DSC_CARD_WIDTH / 2,
+      y: placement.depth * DSC_ROW_HEIGHT,
+      w: DSC_CARD_WIDTH,
+      h: DSC_CARD_HEIGHT,
+      depth: placement.depth,
+    });
+  }
+  nodes.sort((a, b) => a.depth - b.depth || a.x - b.x ||
+    dscCompareId(a.id, b.id));
+  return {nodes: nodes, edges: dscCollectEdges(model, placements, units)};
+}
+
+/**
+ * Раскладывает вид «Потомки» вниз от фокус-персоны.
+ * @param {Object} model модель дерева (см. engine/model.js)
+ * @param {string} focusId идентификатор фокус-персоны
+ * @param {Object=} options настройки: depth — предел поколений, limit —
+ *     предел числа узлов
+ * @return {Object} {nodes, edges} — координаты узлов и связи
+ */
+function layoutDescendants(model, focusId, options) {
+  const source = options || {};
+  const settings = {
+    depth: typeof source.depth === 'number' ? source.depth : DSC_DEPTH,
+    limit: typeof source.limit === 'number' ? source.limit : DSC_LIMIT,
+  };
+  const focus = model.person(focusId);
+  if (!focus) {
+    return {nodes: [], edges: []};
+  }
+  const state = {seen: new Set([focus.id]), options: settings};
+  const members = [focus.id];
+  for (const spouse of model.spouses(focus.id).slice().sort(dscCompareId)) {
+    if (!state.seen.has(spouse)) {
+      state.seen.add(spouse);
+      members.push(spouse);
+    }
+  }
+  const root = dscBuildNode(model, members, 0, state);
+  return dscCompose(model, root);
+}
+// --- fan.js ---
+'use strict';
+
+/**
+ * Раскладка вида «Веер» для «Корнеслов».
+ *
+ * Показывает только предков: фокус-персона стоит внизу по центру,
+ * поколения предков ложатся концентрическими дугами полукруга — угол
+ * каждой карточки лежит в пределах `[0,180]°`, подписи идут вдоль
+ * дуги. Отец всегда занимает левую половину слота, мать — правую,
+ * поэтому раскладка детерминирована. Радиус кольца подбирается так,
+ * что соседние карточки любого поколения отстоят не меньше диагонали
+ * карточки — этого достаточно, чтобы прямоугольники не накладывались
+ * при любой ориентации. Обход защищён от циклов.
+ * @module engine/layouts/fan
+ */
+
+/** Ширина карточки, px. */
+const FAN_CARD_WIDTH = 176;
+/** Высота карточки, px (хватает на две строки имени и годы). */
+const FAN_CARD_HEIGHT = 72;
+/** Число поколений предков по умолчанию. */
+const FAN_GENERATIONS = 5;
+/** Минимальный шаг между кольцами (радиус поколения), px. */
+const FAN_MIN_RING = 210;
+/** Ограничение числа узлов (защита от гигантских деревьев). */
+const FAN_LIMIT = 4000;
+
+/**
+ * Сравнивает идентификаторы по возрастанию (для детерминизма).
+ * @param {string} a первый идентификатор
+ * @param {string} b второй идентификатор
+ * @return {number} результат сравнения
+ */
+function fanCompareId(a, b) {
+  if (a < b) {
+    return -1;
+  }
+  if (a > b) {
+    return 1;
+  }
+  return 0;
+}
+
+/**
+ * Возвращает вес пола для порядка родителей (отец — слева).
+ * @param {string} sex пол персоны
+ * @return {number} вес: 0 — мужской, 1 — женский, 2 — иной
+ */
+function fanSexRank(sex) {
+  if (sex === 'M') {
+    return 0;
+  }
+  if (sex === 'F') {
+    return 1;
+  }
+  return 2;
+}
+
+/**
+ * Возвращает родителей персоны в порядке «отец, мать».
+ * @param {Object} model модель дерева
+ * @param {string} id идентификатор персоны
+ * @return {Array<string>} идентификаторы родителей
+ */
+function fanParents(model, id) {
+  const ids = model.parents(id).slice();
+  ids.sort((a, b) => {
+    const left = model.person(a);
+    const right = model.person(b);
+    const rankA = left ? fanSexRank(left.sex) : 2;
+    const rankB = right ? fanSexRank(right.sex) : 2;
+    return rankA - rankB || fanCompareId(a, b);
+  });
+  return ids;
+}
+
+/**
+ * Подбирает радиус кольца, при котором карточки не накладываются.
+ *
+ * Хорда между соседними слотами самого глубокого поколения должна
+ * быть не меньше диагонали карточки (достаточное условие отсутствия
+ * наложения двух прямоугольников любой ориентации).
+ * @param {number} deepest номер самого глубокого размещённого поколения
+ * @return {number} радиус кольца, px
+ */
+function fanRing(deepest) {
+  const diagonal = Math.sqrt(FAN_CARD_WIDTH * FAN_CARD_WIDTH +
+    FAN_CARD_HEIGHT * FAN_CARD_HEIGHT);
+  const gens = deepest > 0 ? deepest : 1;
+  const factor = gens * Math.PI / Math.pow(2, gens);
+  const need = factor > 0 ? diagonal / factor : FAN_MIN_RING;
+  return Math.max(FAN_MIN_RING, need * 1.15);
+}
+
+/**
+ * Обходит предков в глубину, назначая каждому угловой слот.
+ *
+ * Слот задаётся долей полукруга `[start, end]`; персона садится в
+ * середину, отец забирает левую половину, мать — правую. Повторно
+ * встреченная персона (цикл) ветвь обрывает.
+ * @param {Object} model модель дерева
+ * @param {string} id идентификатор персоны
+ * @param {number} gen номер поколения (0 — фокус)
+ * @param {number} maxGen предел поколений
+ * @param {number} start левая граница слота (доля)
+ * @param {number} end правая граница слота (доля)
+ * @param {Object} state общее состояние обхода {seen, out}
+ * @return {void}
+ */
+function fanWalk(model, id, gen, maxGen, start, end, state) {
+  if (!id || gen > maxGen || state.seen.has(id) ||
+      state.out.length >= FAN_LIMIT) {
+    return;
+  }
+  state.seen.add(id);
+  state.out.push({id: id, gen: gen, angle: 180 * (start + end) / 2});
+  if (gen >= maxGen) {
+    return;
+  }
+  const parents = fanParents(model, id);
+  const mid = (start + end) / 2;
+  if (parents.length > 0) {
+    fanWalk(model, parents[0], gen + 1, maxGen, start, mid, state);
+  }
+  if (parents.length > 1) {
+    fanWalk(model, parents[1], gen + 1, maxGen, mid, end, state);
+  }
+}
+
+/**
+ * Раскладывает вид «Веер»: предки фокус-персоны по полукругу.
+ * @param {Object} model модель дерева (см. engine/model.js)
+ * @param {string} focusId идентификатор фокус-персоны
+ * @param {Object=} options настройки: generations — число поколений
+ *     предков (по умолчанию 5)
+ * @return {Object} {nodes, edges} — координаты узлов и связи
+ */
+function layoutFan(model, focusId, options) {
+  const source = options || {};
+  const maxGen = typeof source.generations === 'number' ?
+    source.generations : FAN_GENERATIONS;
+  const focus = model.person(focusId);
+  if (!focus) {
+    return {nodes: [], edges: []};
+  }
+  const state = {seen: new Set(), out: []};
+  fanWalk(model, focus.id, 0, maxGen, 0, 1, state);
+  let deepest = 0;
+  for (const item of state.out) {
+    if (item.gen > deepest) {
+      deepest = item.gen;
+    }
+  }
+  const ring = fanRing(deepest);
+  const nodes = [];
+  const places = new Map();
+  for (const item of state.out) {
+    let cx = 0;
+    let cy = 0;
+    if (item.gen > 0) {
+      const radius = item.gen * ring;
+      const angle = item.angle * Math.PI / 180;
+      cx = radius * Math.cos(angle);
+      cy = -radius * Math.sin(angle);
+    }
+    const node = {
+      id: item.id,
+      x: cx - FAN_CARD_WIDTH / 2,
+      y: cy - FAN_CARD_HEIGHT / 2,
+      w: FAN_CARD_WIDTH,
+      h: FAN_CARD_HEIGHT,
+      depth: -item.gen,
+    };
+    nodes.push(node);
+    places.set(item.id, node);
+  }
+  const edges = [];
+  const seenEdge = new Set();
+  for (const item of state.out) {
+    for (const parent of fanParents(model, item.id)) {
+      if (places.has(parent)) {
+        const key = parent + '|' + item.id;
+        if (!seenEdge.has(key)) {
+          seenEdge.add(key);
+          edges.push({from: parent, to: item.id, kind: 'parent'});
+        }
+      }
+    }
+  }
+  nodes.sort((a, b) => a.depth - b.depth || a.x - b.x ||
+    fanCompareId(a.id, b.id));
+  return {nodes: nodes, edges: edges};
+}
+// --- hourglass.js ---
+'use strict';
+
+/**
+ * Раскладка вида «Часы» для «Корнеслов».
+ *
+ * Фокус-персона стоит в центре: предки поднимаются уровнями вверх
+ * (глубина отрицательная, `y` меньше), потомки опускаются вниз
+ * (глубина положительная, `y` больше). Каждое поколение занимает свою
+ * горизонтальную полосу; внутри полосы карточки разнесены с зазором,
+ * а полосы отстоят друг от друга на высоту больше карточки, поэтому
+ * прямоугольники узлов не накладываются. Супруги стоят на полосе
+ * персоны. Обход защищён от циклов множеством посещённых, результат
+ * детерминирован. Функция чистая: работает только с моделью.
+ * @module engine/layouts/hourglass
+ */
+
+/** Ширина карточки персоны, px. */
+const HG_CARD_WIDTH = 176;
+/** Высота карточки персоны, px. */
+const HG_CARD_HEIGHT = 72;
+/** Вертикальный шаг между поколениями, px (больше высоты карточки). */
+const HG_ROW_HEIGHT = 150;
+/** Горизонтальный зазор между карточками одной полосы, px. */
+const HG_GAP = 40;
+/** Ограничение глубины по умолчанию: без ограничения. */
+const HG_DEPTH = Infinity;
+/** Ограничение числа узлов по умолчанию (защита от гигантских деревьев). */
+const HG_LIMIT = 4000;
+
+/**
+ * Сравнивает идентификаторы по возрастанию (для детерминизма).
+ * @param {string} a первый идентификатор
+ * @param {string} b второй идентификатор
+ * @return {number} результат сравнения
+ */
+function hgCompareId(a, b) {
+  if (a < b) {
+    return -1;
+  }
+  if (a > b) {
+    return 1;
+  }
+  return 0;
+}
+
+/**
+ * Возвращает год рождения персоны (бесконечность, если он неизвестен).
+ * @param {Object} model модель дерева
+ * @param {string} id идентификатор персоны
+ * @return {number} год рождения или Infinity
+ */
+function hgBirthYear(model, id) {
+  const person = model.person(id);
+  if (person && person.birth && person.birth.y) {
+    return person.birth.y;
+  }
+  return Infinity;
+}
+
+/**
+ * Сортирует идентификаторы по году рождения и id.
+ * @param {Object} model модель дерева
+ * @param {Array<string>} ids идентификаторы
+ * @return {Array<string>} новый отсортированный список
+ */
+function hgOrderIds(model, ids) {
+  return ids.slice().sort((a, b) =>
+    hgBirthYear(model, a) - hgBirthYear(model, b) || hgCompareId(a, b));
+}
+
+/**
+ * Собирает соседей одной полосы: родителей (вверх) или детей (вниз).
+ *
+ * Вместе с каждым родственником в полосу попадают его супруги, чтобы
+ * пара стояла рядом. Повторно встреченные персоны (в том числе по
+ * циклу) отбрасываются множеством `seen`.
+ * @param {Object} model модель дерева
+ * @param {Array<string>} frontier персоны предыдущей полосы
+ * @param {boolean} up true — подниматься к предкам, false — к потомкам
+ * @param {Set<string>} seen множество уже размещённых персон
+ * @return {Array<string>} персоны новой полосы
+ */
+function hgNeighbors(model, frontier, up, seen) {
+  const out = [];
+  const add = (id) => {
+    if (id && !seen.has(id)) {
+      seen.add(id);
+      out.push(id);
+    }
+  };
+  for (const id of frontier) {
+    const list = up ? model.parents(id) : model.children(id);
+    for (const relative of list.slice().sort(hgCompareId)) {
+      add(relative);
+      for (const spouse of model.spouses(relative).slice().sort(hgCompareId)) {
+        add(spouse);
+      }
+    }
+  }
+  return out;
+}
+
+/**
+ * Собирает полосы поколений от фокуса вверх и вниз.
+ * @param {Object} model модель дерева
+ * @param {string} focusId идентификатор фокус-персоны
+ * @param {Object} options настройки {depth, limit}
+ * @return {Array<Object>} полосы [{depth, ids}]
+ */
+function hgLevels(model, focusId, options) {
+  const seen = new Set([focusId]);
+  const center = [focusId];
+  for (const spouse of model.spouses(focusId).slice().sort(hgCompareId)) {
+    if (!seen.has(spouse)) {
+      seen.add(spouse);
+      center.push(spouse);
+    }
+  }
+  const levels = [{depth: 0, ids: hgOrderIds(model, center)}];
+  const grow = (up) => {
+    let frontier = center;
+    for (let depth = 1; depth <= options.depth; depth += 1) {
+      if (seen.size > options.limit) {
+        break;
+      }
+      const next = hgNeighbors(model, frontier, up, seen);
+      if (next.length === 0) {
+        break;
+      }
+      levels.push({depth: up ? -depth : depth, ids: hgOrderIds(model, next)});
+      frontier = next;
+    }
+  };
+  grow(true);
+  grow(false);
+  return levels;
+}
+
+/**
+ * Собирает связи раскладки: родительские и супружеские.
+ * @param {Object} model модель дерева
+ * @param {Map<string, Object>} places размещения персон (id → узел)
+ * @return {Array<Object>} список связей {from, to, kind}
+ */
+function hgEdges(model, places) {
+  const edges = [];
+  const seen = new Set();
+  const push = (from, to, kind) => {
+    const key = from + '|' + to + '|' + kind;
+    if (from === to || seen.has(key)) {
+      return;
+    }
+    seen.add(key);
+    edges.push({from: from, to: to, kind: kind});
+  };
+  const ids = Array.from(places.keys()).sort(hgCompareId);
+  for (const id of ids) {
+    for (const parent of model.parents(id).slice().sort(hgCompareId)) {
+      if (places.has(parent)) {
+        push(parent, id, 'parent');
+      }
+    }
+    for (const child of model.children(id).slice().sort(hgCompareId)) {
+      if (places.has(child)) {
+        push(id, child, 'parent');
+      }
+    }
+    for (const spouse of model.spouses(id).slice().sort(hgCompareId)) {
+      const inside = places.has(spouse) &&
+        places.get(id).depth === places.get(spouse).depth;
+      if (inside && hgCompareId(id, spouse) < 0) {
+        push(id, spouse, 'spouse');
+      }
+    }
+  }
+  return edges;
+}
+
+/**
+ * Раскладывает вид «Часы» вокруг фокус-персоны.
+ * @param {Object} model модель дерева (см. engine/model.js)
+ * @param {string} focusId идентификатор фокус-персоны
+ * @param {Object=} options настройки: depth — предел поколений, limit —
+ *     предел числа узлов
+ * @return {Object} {nodes, edges} — координаты узлов и связи
+ */
+function layoutHourglass(model, focusId, options) {
+  const source = options || {};
+  const settings = {
+    depth: typeof source.depth === 'number' ? source.depth : HG_DEPTH,
+    limit: typeof source.limit === 'number' ? source.limit : HG_LIMIT,
+  };
+  const focus = model.person(focusId);
+  if (!focus) {
+    return {nodes: [], edges: []};
+  }
+  const levels = hgLevels(model, focus.id, settings);
+  const nodes = [];
+  const places = new Map();
+  for (const level of levels) {
+    const count = level.ids.length;
+    const total = count * HG_CARD_WIDTH +
+      Math.max(0, count - 1) * HG_GAP;
+    let cursor = -total / 2;
+    for (const id of level.ids) {
+      const node = {
+        id: id,
+        x: cursor,
+        y: level.depth * HG_ROW_HEIGHT,
+        w: HG_CARD_WIDTH,
+        h: HG_CARD_HEIGHT,
+        depth: level.depth,
+      };
+      cursor += HG_CARD_WIDTH + HG_GAP;
+      places.set(id, node);
+      nodes.push(node);
+    }
+  }
+  nodes.sort((a, b) => a.depth - b.depth || a.x - b.x ||
+    hgCompareId(a.id, b.id));
+  return {nodes: nodes, edges: hgEdges(model, places)};
+}
+// --- register.js ---
+'use strict';
+
+/**
+ * Раскладка вида «Роспись» (поколенная роспись) для «Корнеслов».
+ *
+ * Вид отдаёт не сцену, а список строк `{id, num, depth}` — текст
+ * поколенной росписи вниз от фокус-персоны. Нумерация — по системе
+ * Регентов: фокус получает номер «1», ребёнок — номер родителя плюс
+ * свой порядковый индекс среди братьев и сестёр (`1`, `11`, `12`,
+ * `111` и так далее). Двузначный индекс отделяется дефисом
+ * (`1-10`), иначе номера могли бы совпасть; так уникальность
+ * гарантирована для любого числа детей. Обход защищён от циклов.
+ * Строки упорядочены по поколениям и году рождения. `renderRegister`
+ * рисует строки карточками `.node` (кликабельными и участвующими в
+ * фильтрации). Раскладка — чистая функция.
+ * @module engine/layouts/register
+ */
+
+/** Высота строки росписи, px. */
+const REG_ROW_HEIGHT = 72;
+/** Ширина строки росписи, px. */
+const REG_WIDTH = 360;
+/** Горизонтальный отступ вложенного поколения, px. */
+const REG_INDENT = 28;
+/** Вертикальный зазор между строками, px. */
+const REG_GAP = 10;
+/** Ограничение глубины по умолчанию: без ограничения. */
+const REG_DEPTH = Infinity;
+/** Ограничение числа строк (защита от гигантских росписей). */
+const REG_LIMIT = 4000;
+
+/**
+ * Сравнивает идентификаторы по возрастанию (для детерминизма).
+ * @param {string} a первый идентификатор
+ * @param {string} b второй идентификатор
+ * @return {number} результат сравнения
+ */
+function regCompareId(a, b) {
+  if (a < b) {
+    return -1;
+  }
+  if (a > b) {
+    return 1;
+  }
+  return 0;
+}
+
+/**
+ * Возвращает год рождения персоны (бесконечность, если он неизвестен).
+ * @param {Object} model модель дерева
+ * @param {string} id идентификатор персоны
+ * @return {number} год рождения или Infinity
+ */
+function regBirthYear(model, id) {
+  const person = model.person(id);
+  if (person && person.birth && person.birth.y) {
+    return person.birth.y;
+  }
+  return Infinity;
+}
+
+/**
+ * Возвращает детей персоны, упорядоченных по году рождения и id.
+ * @param {Object} model модель дерева
+ * @param {string} id идентификатор персоны
+ * @return {Array<string>} идентификаторы детей
+ */
+function regOrderedChildren(model, id) {
+  return model.children(id).slice().sort((a, b) =>
+    regBirthYear(model, a) - regBirthYear(model, b) || regCompareId(a, b));
+}
+
+/**
+ * Создаёт элемент с классом и текстом (локальный хелпер рендера).
+ * @param {string} tag имя тега
+ * @param {string=} className класс (CSS)
+ * @param {string=} text текст содержимого
+ * @return {Element} готовый элемент
+ */
+function regEl(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) {
+    node.className = className;
+  }
+  if (text !== undefined && text !== null) {
+    node.textContent = text;
+  }
+  return node;
+}
+
+/**
+ * Строит поколенную роспись потомков фокус-персоны.
+ * @param {Object} model модель дерева (см. engine/model.js)
+ * @param {string} focusId идентификатор фокус-персоны
+ * @param {Object=} options настройки: depth — предел поколений, limit —
+ *     предел числа строк
+ * @return {Object} {rows: [{id, num, depth}]}
+ */
+function layoutRegister(model, focusId, options) {
+  const source = options || {};
+  const limit = typeof source.limit === 'number' ? source.limit : REG_LIMIT;
+  const maxDepth = typeof source.depth === 'number' ?
+    source.depth : REG_DEPTH;
+  const focus = model.person(focusId);
+  if (!focus) {
+    return {rows: []};
+  }
+  const rows = [];
+  const seen = new Set([focus.id]);
+  // Суффикс ребёнка: порядковый индекс (1..N). Двузначный индекс
+  // отделяем дефисом — тогда «1-10» (десятый ребёнок фокуса) не
+  // спутается с «110» (номер через ветви), и номера уникальны.
+  const suffixOf = (index) => {
+    const ord = index + 1;
+    return ord < 10 ? String(ord) : '-' + ord;
+  };
+  const walk = (id, num, depth) => {
+    if (rows.length >= limit) {
+      return;
+    }
+    rows.push({id: id, num: num, depth: depth});
+    if (depth >= maxDepth) {
+      return;
+    }
+    const children = regOrderedChildren(model, id);
+    children.forEach((child, index) => {
+      if (rows.length >= limit || seen.has(child)) {
+        return;
+      }
+      seen.add(child);
+      walk(child, num + suffixOf(index), depth + 1);
+    });
+  };
+  walk(focus.id, '1', 0);
+  rows.sort((a, b) => a.depth - b.depth ||
+    regBirthYear(model, a.id) - regBirthYear(model, b.id) ||
+    regCompareId(a.id, b.id));
+  return {rows: rows};
+}
+
+/**
+ * Рисует роспись карточками `.node` в контейнере-вьюпорте.
+ *
+ * Каждая строка — кликабельная карточка с номером и годами; вложенные
+ * поколения смещаются вправо. Возвращаются границы сцены для
+ * «уместить всё» и центрирования.
+ * @param {Element} container контейнер `.viewport`
+ * @param {Object} layout результат layoutRegister
+ * @param {Object} theme токены темы (не используется, для единого API)
+ * @param {Object=} handlers обработчики {onNodeClick}
+ * @param {Function=} describe функция id → {name, years}
+ * @return {Object} границы сцены
+ */
+function renderRegister(container, layout, theme, handlers, describe) {
+  const rows = layout && Array.isArray(layout.rows) ? layout.rows : [];
+  const step = REG_ROW_HEIGHT + REG_GAP;
+  let maxX = 0;
+  let maxY = 0;
+  if (container) {
+    container.textContent = '';
+  }
+  rows.forEach((row, index) => {
+    const info = describe ? describe(row.id) : {};
+    const left = row.depth * REG_INDENT;
+    const top = index * step;
+    const node = regEl('div', 'node');
+    node.dataset.id = row.id;
+    node.style.left = left + 'px';
+    node.style.top = top + 'px';
+    node.style.width = REG_WIDTH + 'px';
+    node.style.height = REG_ROW_HEIGHT + 'px';
+    node.appendChild(regEl('div', 'node-name',
+        row.num + '. ' + (info.name || row.id)));
+    if (info.years) {
+      node.appendChild(regEl('div', 'node-years', info.years));
+    }
+    node.addEventListener('click', () => {
+      if (handlers && typeof handlers.onNodeClick === 'function') {
+        handlers.onNodeClick(row.id);
+      }
+    });
+    if (container) {
+      container.appendChild(node);
+    }
+    maxX = Math.max(maxX, left + REG_WIDTH);
+    maxY = Math.max(maxY, top + REG_ROW_HEIGHT);
+  });
+  return {minX: 0, minY: 0, maxX: maxX, maxY: maxY,
+    width: maxX, height: maxY};
+}
+// --- timeline.js ---
+'use strict';
+
+/**
+ * Раскладка вида «Таймлайн» для «Корнеслов».
+ *
+ * Собирает события рода в один поток: рождение и смерть персон, а
+ * также браки семей. Точки `{id, x, year, kind}` отсортированы по
+ * году (при равенстве — по виду события и id), `x` — порядковый
+ * сдвиг вдоль ленты, поэтому соседние точки не сливаются. Персоны и
+ * браки без читаемого года пропускаются; годи везде числа, `NaN`
+ * невозможен. `renderTimeline` рисует три дорожки (рождение, брак,
+ * смерть) карточками `.node`. Раскладка — чистая функция.
+ * @module engine/layouts/timeline
+ */
+
+/** Ширина карточки события, px. */
+const TL_WIDTH = 150;
+/** Высота карточки события, px (хватает на две строки имени и годы). */
+const TL_HEIGHT = 72;
+/** Горизонтальный шаг между событиями, px. */
+const TL_STEP = 170;
+/** Вертикальный шаг между дорожками (рождение/брак/смерть), px. */
+const TL_LANE = 170;
+/** Ограничение числа точек (защита от гигантских лент). */
+const TL_LIMIT = 6000;
+
+/** Русские подписи событий таймлайна. */
+const TL_LABELS = {
+  birth: 'рождение',
+  marriage: 'брак',
+  death: 'смерть',
+};
+
+/** Порядок дорожек и тай-брейк сортировки событий одного года. */
+const TL_RANK = {
+  birth: 0,
+  marriage: 1,
+  death: 2,
+};
+
+/**
+ * Сравнивает идентификаторы по возрастанию (для детерминизма).
+ * @param {string} a первый идентификатор
+ * @param {string} b второй идентификатор
+ * @return {number} результат сравнения
+ */
+function tlCompareId(a, b) {
+  if (a < b) {
+    return -1;
+  }
+  if (a > b) {
+    return 1;
+  }
+  return 0;
+}
+
+/**
+ * Разбирает год брака семьи: сначала готовую дату, затем строку.
+ * @param {Object} family семья модели
+ * @return {?number} год брака или null
+ */
+function tlMarriageYear(family) {
+  if (family.marry && family.marry.y) {
+    return family.marry.y;
+  }
+  const raw = family.marryRaw !== undefined && family.marryRaw !== '' ?
+    family.marryRaw : family.mdate;
+  if (raw) {
+    const match = /(\d{3,4})/.exec(String(raw));
+    if (match) {
+      return Number(match[1]);
+    }
+  }
+  return null;
+}
+
+/**
+ * Создаёт элемент с классом и текстом (локальный хелпер рендера).
+ * @param {string} tag имя тега
+ * @param {string=} className класс (CSS)
+ * @param {string=} text текст содержимого
+ * @return {Element} готовый элемент
+ */
+function tlEl(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) {
+    node.className = className;
+  }
+  if (text !== undefined && text !== null) {
+    node.textContent = text;
+  }
+  return node;
+}
+
+/**
+ * Собирает события рода, отсортированные по году.
+ * @param {Object} model модель дерева (см. engine/model.js)
+ * @param {Object=} options настройки: limit — предел числа точек
+ * @return {Object} {points: [{id, x, year, kind}]}
+ */
+function layoutTimeline(model, options) {
+  const source = options || {};
+  const limit = typeof source.limit === 'number' ? source.limit : TL_LIMIT;
+  const points = [];
+  if (!model || !model.persons ||
+      typeof model.persons.values !== 'function') {
+    return {points: points};
+  }
+  for (const person of model.persons.values()) {
+    const birth = person.birth && person.birth.y ? person.birth.y : null;
+    if (birth) {
+      points.push({id: person.id, x: 0, year: birth, kind: 'birth'});
+    }
+    const death = person.death && person.death.y ? person.death.y : null;
+    if (death) {
+      points.push({id: person.id, x: 0, year: death, kind: 'death'});
+    }
+  }
+  if (model.families && typeof model.families.values === 'function') {
+    for (const family of model.families.values()) {
+      const year = tlMarriageYear(family);
+      if (year) {
+        points.push({id: family.h || family.w || family.id, x: 0,
+          year: year, kind: 'marriage'});
+      }
+    }
+  }
+  points.sort((a, b) => a.year - b.year ||
+    TL_RANK[a.kind] - TL_RANK[b.kind] || tlCompareId(a.id, b.id));
+  const size = Math.min(points.length, limit);
+  const result = [];
+  for (let i = 0; i < size; i += 1) {
+    const point = points[i];
+    result.push({id: point.id, x: i * TL_STEP, year: point.year,
+      kind: point.kind});
+  }
+  return {points: result};
+}
+
+/**
+ * Рисует таймлайн тремя дорожками карточек `.node`.
+ *
+ * Дорожки сверху вниз: рождение, брак, смерть. Карточки кликабельны
+ * и участвуют в фильтрации. Возвращаются границы сцены.
+ * @param {Element} container контейнер `.viewport`
+ * @param {Object} layout результат layoutTimeline
+ * @param {Object} theme токены темы (цвет оси)
+ * @param {Object=} handlers обработчики {onNodeClick}
+ * @param {Function=} describe функция id → {name, years}
+ * @return {Object} границы сцены
+ */
+function renderTimeline(container, layout, theme, handlers, describe) {
+  const points = layout && Array.isArray(layout.points) ? layout.points : [];
+  if (container) {
+    container.textContent = '';
+  }
+  let maxX = 0;
+  if (container && points.length > 0) {
+    const axis = tlEl('div', 'timeline-axis');
+    axis.style.position = 'absolute';
+    axis.style.left = '0';
+    axis.style.top = '0';
+    axis.style.width = Math.max(1,
+        (points.length - 1) * TL_STEP + TL_WIDTH) + 'px';
+    axis.style.height = '0';
+    axis.style.borderTop = '1px solid ' +
+      (theme && theme.line ? theme.line : '#D8C9AE');
+    container.appendChild(axis);
+  }
+  for (const point of points) {
+    const info = describe ? describe(point.id) : {};
+    const rank = TL_RANK[point.kind] !== undefined ? TL_RANK[point.kind] : 0;
+    const node = tlEl('div', 'node');
+    node.dataset.id = point.id;
+    node.style.left = point.x + 'px';
+    node.style.top = rank * TL_LANE + 'px';
+    node.style.width = TL_WIDTH + 'px';
+    node.style.height = TL_HEIGHT + 'px';
+    node.appendChild(tlEl('div', 'node-name', info.name || point.id));
+    const label = TL_LABELS[point.kind] || point.kind;
+    node.appendChild(tlEl('div', 'node-years',
+        point.year + ' · ' + label));
+    node.addEventListener('click', () => {
+      if (handlers && typeof handlers.onNodeClick === 'function') {
+        handlers.onNodeClick(point.id);
+      }
+    });
+    if (container) {
+      container.appendChild(node);
+    }
+    maxX = Math.max(maxX, point.x + TL_WIDTH);
+  }
+  const height = 2 * TL_LANE + TL_HEIGHT;
+  return {minX: 0, minY: 0, maxX: maxX, maxY: height,
+    width: maxX, height: height};
 }
 boot();
 </script>

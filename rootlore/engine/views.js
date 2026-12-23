@@ -10,6 +10,11 @@
  */
 
 import {layoutAncestry} from './layouts/ancestry.js';
+import {layoutHourglass} from './layouts/hourglass.js';
+import {layoutFan} from './layouts/fan.js';
+import {layoutDescendants} from './layouts/descendants.js';
+import {layoutRegister, renderRegister} from './layouts/register.js';
+import {layoutTimeline, renderTimeline} from './layouts/timeline.js';
 import {renderScene} from './render.js';
 
 /**
@@ -56,9 +61,31 @@ views.register('ancestry', {
   layout: layoutAncestry,
   render: renderScene,
 });
-views.register('hourglass', {title: 'Часы'});
-views.register('fan', {title: 'Веер'});
-views.register('descendants', {title: 'Потомки'});
-views.register('register', {title: 'Роспись'});
-views.register('timeline', {title: 'Таймлайн'});
+views.register('hourglass', {
+  title: 'Часы',
+  layout: layoutHourglass,
+  render: renderScene,
+});
+views.register('fan', {
+  title: 'Веер',
+  layout: layoutFan,
+  render: renderScene,
+});
+views.register('descendants', {
+  title: 'Потомки',
+  layout: layoutDescendants,
+  render: renderScene,
+});
+views.register('register', {
+  title: 'Роспись',
+  layout: layoutRegister,
+  render: renderRegister,
+});
+// «Таймлайн» не зависит от фокус-персоны: обёртка отбрасывает его,
+// сохраняя общую сигнатуру раскладки (model, focusId, options).
+views.register('timeline', {
+  title: 'Таймлайн',
+  layout: (model, focusId, options) => layoutTimeline(model, options),
+  render: renderTimeline,
+});
 views.register('kinship', {title: 'Связь'});
