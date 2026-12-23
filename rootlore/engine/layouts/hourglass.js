@@ -26,6 +26,28 @@ const HG_GAP = 40;
 const HG_DEPTH = Infinity;
 /** Ограничение числа узлов по умолчанию (защита от гигантских деревьев). */
 const HG_LIMIT = 4000;
+/** Минимальная «разрядка» (множитель горизонтального зазора). */
+const HG_MIN_SPREAD = 0.4;
+/** Максимальная «разрядка». */
+const HG_MAX_SPREAD = 3;
+/** Минимальная «длина связей» (множитель вертикального шага). */
+const HG_MIN_LINK = 0.5;
+/** Максимальная «длина связей». */
+const HG_MAX_LINK = 3;
+
+/**
+ * Приводит числовой параметр раскладки к допустимому диапазону.
+ * @param {*} value значение из настроек
+ * @param {number} fallback значение по умолчанию
+ * @param {number} min нижняя граница
+ * @param {number} max верхняя граница
+ * @return {number} ограниченное число
+ */
+function hgNumber(value, fallback, min, max) {
+  const number = typeof value === 'number' && Number.isFinite(value) ?
+    value : fallback;
+  return Math.max(min, Math.min(max, number));
+}
 
 /**
  * Сравнивает идентификаторы по возрастанию (для детерминизма).
@@ -189,6 +211,9 @@ export function layoutHourglass(model, focusId, options) {
   const settings = {
     depth: typeof source.depth === 'number' ? source.depth : HG_DEPTH,
     limit: typeof source.limit === 'number' ? source.limit : HG_LIMIT,
+    gap: HG_GAP * hgNumber(source.spread, 1, HG_MIN_SPREAD, HG_MAX_SPREAD),
+    row: HG_ROW_HEIGHT *
+      hgNumber(source.linkLength, 1, HG_MIN_LINK, HG_MAX_LINK),
   };
   const focus = model.person(focusId);
   if (!focus) {
@@ -200,18 +225,18 @@ export function layoutHourglass(model, focusId, options) {
   for (const level of levels) {
     const count = level.ids.length;
     const total = count * HG_CARD_WIDTH +
-      Math.max(0, count - 1) * HG_GAP;
+      Math.max(0, count - 1) * settings.gap;
     let cursor = -total / 2;
     for (const id of level.ids) {
       const node = {
         id: id,
         x: cursor,
-        y: level.depth * HG_ROW_HEIGHT,
+        y: level.depth * settings.row,
         w: HG_CARD_WIDTH,
         h: HG_CARD_HEIGHT,
         depth: level.depth,
       };
-      cursor += HG_CARD_WIDTH + HG_GAP;
+      cursor += HG_CARD_WIDTH + settings.gap;
       places.set(id, node);
       nodes.push(node);
     }

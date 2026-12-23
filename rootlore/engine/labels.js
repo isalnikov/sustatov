@@ -70,6 +70,31 @@ export const ru = {
   zoomIn: 'Увеличить',
   zoomOut: 'Уменьшить',
   fit: 'Уместить всё',
+  minimap: 'Обзор дерева',
+
+  slice: 'Срез',
+  sliceOff: 'выкл',
+  sliceHint: 'Приглушить персон, не живших в выбранном году',
+
+  layout: 'Раскладка',
+  layoutMode: 'Режим',
+  modeHierarchy: 'Иерархия',
+  modeRadial: 'Радиальная',
+  spread: 'Разрядка',
+  linkLength: 'Длина связей',
+
+  stats: 'Статистика',
+  statsTitle: 'Статистика дерева',
+  statsPersons: 'персон',
+  statsFamilies: 'семей',
+  statsByStatus: 'По статусам',
+  statsByGeneration: 'По поколениям',
+  statsBySurname: 'Топ фамилий',
+  statsByPlace: 'Топ мест',
+  statsNoSurname: 'без фамилии',
+  statsGeneration: 'Поколение',
+  statsNone: 'нет данных',
+  statsClose: 'Закрыть',
 };
 
 /**

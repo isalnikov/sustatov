@@ -679,4 +679,145 @@ body {
   gap: 8px;
   margin-top: 18px;
 }
+
+.range {
+  width: 130px;
+}
+
+.slice-value {
+  display: inline-block;
+  min-width: 42px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.layout-group.is-disabled {
+  opacity: 0.5;
+}
+
+.layout-mode {
+  padding: 5px 8px;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-family: var(--font-ui);
+  font-size: 13px;
+}
+
+.minimap {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 12;
+  width: 190px;
+  height: 130px;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+
+.minimap[hidden] {
+  display: none;
+}
+
+.minimap-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.minimap-node {
+  fill: var(--line);
+}
+
+.minimap-frame {
+  fill: rgba(169, 113, 63, 0.14);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.viewport.lod-compact .node-years,
+.viewport.lod-compact .node-badge {
+  display: none;
+}
+
+.viewport.lod-dot .node {
+  padding: 0;
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+
+.viewport.lod-dot .node-name,
+.viewport.lod-dot .node-years,
+.viewport.lod-dot .node-badge {
+  display: none;
+}
+
+.viewport.lod-dot .node::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.node.is-culled {
+  display: none;
+}
+
+.stats-grid {
+  display: flex;
+  gap: 20px;
+  margin: 0 0 4px;
+}
+
+.stats-cell {
+  display: flex;
+  flex-direction: column;
+}
+
+.stats-value {
+  font-family: var(--font-title);
+  font-size: 24px;
+  color: var(--accent);
+}
+
+.stats-caption {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.stats-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stats-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 0;
+  line-height: 1.6;
+}
+
+.stats-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stats-count {
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
 `;

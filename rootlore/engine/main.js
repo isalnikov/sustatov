@@ -19,6 +19,10 @@ import {pickFocus} from './focus.js';
 import {applyPrivacy} from './privacy.js';
 import {mountUpload, builtinModel} from './upload.js';
 import {t} from './labels.js';
+import {aliveIn, yearRange} from './slice.js';
+import {computeStats} from './stats.js';
+import {renderMinimap} from './minimap.js';
+import {cull, lodFor} from './render.js';
 
 /** Минимальный масштаб сцены (позволяет уместить очень большое дерево). */
 const MIN_SCALE = 0.05;
@@ -32,6 +36,13 @@ const DRAG_THRESHOLD = 4;
 const ZOOM_STEP = 1.2;
 /** Отступ «уместить всё», px. */
 const FIT_PADDING = 40;
+/**
+ * Порог числа узлов, ниже которого отсечение не применяется.
+ *
+ * Малые деревья рисуются целиком (поведение не меняется), отсечение
+ * включается только на больших раскладках (Review Focus #4).
+ */
+const CULL_MIN_NODES = 400;
 
 /**
  * Создаёт элемент с классом и текстом.
@@ -75,9 +86,10 @@ function yearsOf(person) {
  * Создаёт контроллер зума и пана холста.
  * @param {Element} canvas элемент холста
  * @param {Element} viewport трансформируемый слой сцены
+ * @param {Function=} onPaint обработчик после каждой перерисовки камеры
  * @return {Object} методы управления камерой
  */
-function createCamera(canvas, viewport) {
+function createCamera(canvas, viewport, onPaint) {
   const view = {x: 0, y: 0, k: 1};
   let frame = 0;
   let velocityX = 0;
@@ -105,6 +117,9 @@ function createCamera(canvas, viewport) {
   function paint() {
     viewport.style.transform = 'translate(' + view.x + 'px, ' + view.y +
       'px) scale(' + view.k + ')';
+    if (typeof onPaint === 'function') {
+      onPaint();
+    }
   }
 
   /**
@@ -300,12 +315,26 @@ function createCamera(canvas, viewport) {
     schedule();
   }
 
+  /**
+   * Ставит произвольную точку мира в центр холста (для миникарты).
+   * @param {number} wx координата мира по X
+   * @param {number} wy координата мира по Y
+   * @return {void}
+   */
+  function centerWorld(wx, wy) {
+    const rect = canvas.getBoundingClientRect();
+    view.x = rect.width / 2 - wx * view.k;
+    view.y = rect.height / 2 - wy * view.k;
+    schedule();
+  }
+
   return {
     view: view,
     paint: paint,
     zoomBy: zoomBy,
     fit: fit,
     center: center,
+    centerWorld: centerWorld,
   };
 }
 
@@ -341,26 +370,32 @@ function buildToolbar() {
   publicMode.title = t('publicModeHint');
   publicMode.setAttribute('aria-label', t('publicModeHint'));
   publicMode.setAttribute('aria-pressed', 'false');
+  const stats = el('button', 'button', t('stats'));
+  stats.type = 'button';
+  stats.setAttribute('aria-label', t('statsTitle'));
   const theme = el('button', 'button', t('theme'));
   theme.type = 'button';
   actions.appendChild(gedcom);
   actions.appendChild(builtin);
   actions.appendChild(publicMode);
+  actions.appendChild(stats);
   actions.appendChild(theme);
   bar.appendChild(actions);
   return {bar: bar, search: search, results: results,
-    gedcom: gedcom, builtin: builtin, publicMode: publicMode};
+    gedcom: gedcom, builtin: builtin, publicMode: publicMode, stats: stats};
 }
 
 /**
- * Строит компактную панель фильтров (годы, статус, «только живые»).
+ * Строит панель фильтров, «Срез», режим раскладки и её регуляторы.
  *
  * Панель ничего не перестраивает: при любом изменении она лишь зовёт
- * `onChange` с текущими настройками фильтра.
- * @param {Function} onChange обработчик настроек фильтра
- * @return {Element} элемент .filters
+ * `onChange` с текущими настройками. Регуляторы раскладки активируются
+ * только для видов, которые их поддерживают (`setView`).
+ * @param {Object} range диапазон лет дерева {min, max}
+ * @param {Function} onChange обработчик настроек
+ * @return {Object} {bar, setRange, setView}
  */
-function buildFilters(onChange) {
+function buildFilters(range, onChange) {
   const bar = el('div', 'filters');
   bar.appendChild(el('span', 'filters-title', t('filters')));
 
@@ -402,30 +437,152 @@ function buildFilters(onChange) {
   alive.appendChild(el('span', null, t('aliveOnly')));
   bar.appendChild(alive);
 
+  // «Срез»: включение и ползунок года (диапазон берётся из данных).
+  const slice = el('label', 'filter-group slice');
+  const sliceBox = el('input', 'slice-toggle');
+  sliceBox.type = 'checkbox';
+  sliceBox.setAttribute('aria-label', t('slice'));
+  slice.appendChild(sliceBox);
+  slice.appendChild(el('span', null, t('slice')));
+  const sliceYear = el('input', 'range slice-range');
+  sliceYear.type = 'range';
+  sliceYear.min = String(range && range.min ? range.min : 0);
+  sliceYear.max = String(range && range.max ? range.max : 0);
+  sliceYear.value = String(range && range.max ? range.max : 0);
+  sliceYear.title = t('sliceHint');
+  sliceYear.setAttribute('aria-label', t('sliceHint'));
+  const sliceValue = el('span', 'slice-value', t('sliceOff'));
+  slice.appendChild(sliceYear);
+  slice.appendChild(sliceValue);
+  bar.appendChild(slice);
+
+  // Режим раскладки «Иерархия/Радиальная» и регуляторы «разрядка»,
+  // «длина связей». Применяются к «Родословной» и «Часам».
+  const layout = el('span', 'filter-group layout-group');
+  layout.appendChild(el('span', null, t('layout')));
+  const mode = el('select', 'layout-mode');
+  for (const pair of [
+    ['hierarchy', t('modeHierarchy')],
+    ['radial', t('modeRadial')],
+  ]) {
+    const option = el('option', null, pair[1]);
+    option.value = pair[0];
+    mode.appendChild(option);
+  }
+  layout.appendChild(mode);
+  layout.appendChild(el('span', null, t('spread')));
+  const spread = el('input', 'range layout-spread');
+  spread.type = 'range';
+  spread.min = '0.4';
+  spread.max = '3';
+  spread.step = '0.1';
+  spread.value = '1';
+  spread.setAttribute('aria-label', t('spread'));
+  layout.appendChild(spread);
+  layout.appendChild(el('span', null, t('linkLength')));
+  const link = el('input', 'range layout-link');
+  link.type = 'range';
+  link.min = '0.5';
+  link.max = '3';
+  link.step = '0.1';
+  link.value = '1';
+  link.setAttribute('aria-label', t('linkLength'));
+  layout.appendChild(link);
+  bar.appendChild(layout);
+
   const reset = el('button', 'button', t('reset'));
   reset.type = 'button';
   bar.appendChild(reset);
 
+  /**
+   * Обновляет подпись «Срез» (год или «выкл»).
+   * @return {void}
+   */
+  const refreshSlice = () => {
+    sliceValue.textContent = sliceBox.checked ?
+      sliceYear.value : t('sliceOff');
+  };
+
+  /**
+   * Отдаёт текущие настройки панели наружу.
+   * @return {void}
+   */
   const emit = () => {
     onChange({
       years: [from.value === '' ? null : Number(from.value),
         to.value === '' ? null : Number(to.value)],
       status: select.value,
       aliveOnly: aliveBox.checked,
+      slice: {
+        on: sliceBox.checked,
+        year: sliceYear.value === '' ? null : Number(sliceYear.value),
+      },
+      layout: {
+        mode: mode.value,
+        spread: Number(spread.value),
+        linkLength: Number(link.value),
+      },
     });
   };
   from.addEventListener('input', emit);
   to.addEventListener('input', emit);
   select.addEventListener('change', emit);
   aliveBox.addEventListener('change', emit);
+  sliceBox.addEventListener('change', () => {
+    refreshSlice();
+    emit();
+  });
+  sliceYear.addEventListener('input', () => {
+    refreshSlice();
+    emit();
+  });
+  mode.addEventListener('change', emit);
+  spread.addEventListener('input', emit);
+  link.addEventListener('input', emit);
   reset.addEventListener('click', () => {
     from.value = '';
     to.value = '';
     select.value = 'all';
     aliveBox.checked = false;
+    sliceBox.checked = false;
+    sliceYear.value = sliceYear.max;
+    mode.value = 'hierarchy';
+    spread.value = '1';
+    link.value = '1';
+    refreshSlice();
     emit();
   });
-  return bar;
+
+  return {
+    bar: bar,
+
+    /**
+     * Задаёт новый диапазон лет «Среза» (после загрузки дерева).
+     * @param {Object} next диапазон {min, max}
+     * @return {void}
+     */
+    setRange(next) {
+      sliceYear.min = String(next && next.min ? next.min : 0);
+      sliceYear.max = String(next && next.max ? next.max : 0);
+      sliceYear.value = sliceYear.max;
+      sliceBox.checked = false;
+      refreshSlice();
+    },
+
+    /**
+     * Включает регуляторы раскладки только для поддерживающих видов.
+     * @param {string} viewId идентификатор активного вида
+     * @return {void}
+     */
+    setView(viewId) {
+      const canMode = viewId === 'ancestry';
+      const canSpacing = viewId === 'ancestry' || viewId === 'hourglass';
+      mode.disabled = !canMode;
+      spread.disabled = !canSpacing;
+      link.disabled = !canSpacing;
+      layout.classList.toggle('is-disabled', !canSpacing);
+    },
+  };
 }
 
 /**
@@ -627,6 +784,128 @@ function buildLegend(counts, handlers) {
 }
 
 /**
+ * Упорядочивает счётчик «ключ → число» по убыванию.
+ * @param {Object} bucket счётчик
+ * @return {Array<Array>} пары [ключ, число], отсортированные
+ */
+function statsEntries(bucket) {
+  return Object.keys(bucket).map((key) => [key, bucket[key]])
+      .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+}
+
+/**
+ * Переводит код статуса в русскую подпись.
+ * @param {string} key код статуса
+ * @return {string} подпись
+ */
+function statsStatusLabel(key) {
+  if (key === 'CONFIRMED') {
+    return t('statusConfirmed');
+  }
+  if (key === 'HYPOTHESIS') {
+    return t('statusHypothesis');
+  }
+  return key === '' ? t('statsNone') : key;
+}
+
+/**
+ * Открывает модалку со статистикой дерева.
+ *
+ * Счётчики считаются по текущей модели в момент открытия. Модалка
+ * закрывается по кнопке, клику по фону и клавише Esc.
+ * @param {Object} model модель дерева
+ * @return {void}
+ */
+function openStats(model) {
+  const stats = computeStats(model);
+  const backdrop = el('div', 'report-backdrop');
+  const box = el('div', 'report');
+  box.appendChild(el('h2', 'report-title', t('statsTitle')));
+
+  const grid = el('div', 'stats-grid');
+  const cell = (value, caption) => {
+    const node = el('div', 'stats-cell');
+    node.appendChild(el('span', 'stats-value', String(value)));
+    node.appendChild(el('span', 'stats-caption', caption));
+    return node;
+  };
+  grid.appendChild(cell(stats.persons, t('statsPersons')));
+  grid.appendChild(cell(stats.families, t('statsFamilies')));
+  box.appendChild(grid);
+
+  /**
+   * Добавляет в модалку список «подпись → число».
+   * @param {string} title заголовок раздела
+   * @param {Array<Array>} rows пары [подпись, число]
+   * @return {void}
+   */
+  const addList = (title, rows) => {
+    box.appendChild(el('h3', 'report-heading', title));
+    if (rows.length === 0) {
+      box.appendChild(el('p', 'panel-empty', t('statsNone')));
+      return;
+    }
+    const list = el('ul', 'stats-list');
+    for (const pair of rows) {
+      const row = el('li', 'stats-row');
+      row.appendChild(el('span', 'stats-label', pair[0]));
+      row.appendChild(el('span', 'stats-count', String(pair[1])));
+      list.appendChild(row);
+    }
+    box.appendChild(list);
+  };
+
+  addList(t('statsByStatus'), statsEntries(stats.byStatus)
+      .map((pair) => [statsStatusLabel(pair[0]), pair[1]]));
+  addList(t('statsByGeneration'), Object.keys(stats.byGeneration)
+      .map(Number).sort((a, b) => a - b)
+      .map((gen) => [t('statsGeneration') + ' ' + gen,
+        stats.byGeneration[gen]]));
+  addList(t('statsBySurname'), statsEntries(stats.bySurname)
+      .slice(0, 10)
+      .map((pair) => [pair[0] === '' ? t('statsNoSurname') : pair[0],
+        pair[1]]));
+  addList(t('statsByPlace'), statsEntries(stats.byPlace)
+      .slice(0, 10));
+
+  const actions = el('div', 'report-actions');
+  const close = el('button', 'button', t('statsClose'));
+  close.type = 'button';
+  close.addEventListener('click', destroy);
+  actions.appendChild(close);
+  box.appendChild(actions);
+  backdrop.appendChild(box);
+
+  /**
+   * Закрывает модалку и снимает слушатели.
+   * @return {void}
+   */
+  function destroy() {
+    document.removeEventListener('keydown', onKey);
+    backdrop.remove();
+  }
+
+  /**
+   * Закрывает модалку по Esc.
+   * @param {KeyboardEvent} event событие клавиатуры
+   * @return {void}
+   */
+  function onKey(event) {
+    if (event.key === 'Escape') {
+      destroy();
+    }
+  }
+
+  backdrop.addEventListener('click', (event) => {
+    if (event.target === backdrop) {
+      destroy();
+    }
+  });
+  document.addEventListener('keydown', onKey);
+  document.body.appendChild(backdrop);
+}
+
+/**
  * Запускает движок: собирает каркас и рисует «Родословную».
  * @return {void}
  */
@@ -643,13 +922,28 @@ export function boot() {
   let model = raw;
 
   const state = {view: 'ancestry', focus: pickFocus(model), allowed: null,
-    pair: {a: null, b: null}, selected: null, privacy: false};
+    pair: {a: null, b: null}, selected: null, privacy: false,
+    mode: 'hierarchy', spread: 1, linkLength: 1,
+    slice: {on: false, year: null}, sliceSet: null};
   const filter = {years: [null, null], status: 'all', aliveOnly: false};
 
   const canvas = el('div', 'canvas');
   const viewport = el('div', 'viewport');
   canvas.appendChild(viewport);
-  const camera = createCamera(canvas, viewport);
+
+  // Обзор сцены: последняя раскладка, её элементы и контроллер
+  // миникарты (нужны отсечению, LOD и обновлению рамки).
+  let lastLayout = null;
+  let nodeElements = [];
+  let minimapApi = null;
+  let cullActive = false;
+  let lastLayoutKey = 'hierarchy|1|1';
+
+  const minimapBox = el('div', 'minimap');
+  minimapBox.hidden = true;
+  minimapBox.setAttribute('aria-label', t('minimap'));
+
+  const camera = createCamera(canvas, viewport, () => refreshViewport());
 
   const panel = el('aside', 'panel');
 
@@ -658,6 +952,7 @@ export function boot() {
     draw();
   });
   canvas.appendChild(kinship.bar);
+  canvas.appendChild(minimapBox);
 
   const workspace = el('div', 'workspace');
   workspace.appendChild(canvas);
@@ -666,7 +961,87 @@ export function boot() {
   const toolbar = buildToolbar();
 
   let tabs = null;
+  let filters = null;
   let lastBounds = {minX: 0, minY: 0, width: 0, height: 0};
+
+  /**
+   * Собирает описание текущего вьюпорта для отсечения и миникарты.
+   * @return {Object} {x, y, k, width, height, center}
+   */
+  function currentViewport() {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: camera.view.x,
+      y: camera.view.y,
+      k: camera.view.k,
+      width: rect.width,
+      height: rect.height,
+
+      /**
+       * Ставит точку мира в центр холста (перенаправление в камеру).
+       * @param {number} wx координата мира по X
+       * @param {number} wy координата мира по Y
+       * @return {void}
+       */
+      center(wx, wy) {
+        camera.centerWorld(wx, wy);
+      },
+    };
+  }
+
+  /**
+   * Применяет уровень детализации (LOD) к сцене по текущему масштабу.
+   * @param {number} scale масштаб камеры
+   * @return {void}
+   */
+  function applyLod(scale) {
+    const level = lodFor(scale);
+    viewport.classList.toggle('lod-dot', level === 'dot');
+    viewport.classList.toggle('lod-compact', level === 'compact');
+  }
+
+  /**
+   * Скрывает узлы вне видимой области (класс `is-culled`).
+   *
+   * Отсечение включается только на больших раскладках, поэтому малые
+   * деревья (и смоук-проверки) видят всю сцену как раньше.
+   * @param {Object} viewportInfo описание вьюпорта
+   * @return {void}
+   */
+  function applyCull(viewportInfo) {
+    const nodes = lastLayout && Array.isArray(lastLayout.nodes) ?
+      lastLayout.nodes : [];
+    if (nodes.length <= CULL_MIN_NODES) {
+      if (cullActive) {
+        for (const element of nodeElements) {
+          element.classList.remove('is-culled');
+        }
+        cullActive = false;
+      }
+      return;
+    }
+    const visible = new Set(cull(lastLayout, viewportInfo));
+    for (const element of nodeElements) {
+      const want = !visible.has(element.dataset.id);
+      if (element.classList.contains('is-culled') !== want) {
+        element.classList.toggle('is-culled', want);
+      }
+    }
+    cullActive = true;
+  }
+
+  /**
+   * Обновляет миникарту, отсечение и LOD после движения камеры.
+   * @return {void}
+   */
+  function refreshViewport() {
+    const viewportInfo = currentViewport();
+    applyLod(viewportInfo.k);
+    applyCull(viewportInfo);
+    if (minimapApi) {
+      minimapApi.update(viewportInfo);
+    }
+  }
 
   /**
    * Превращает персону в подпись узла.
@@ -686,18 +1061,20 @@ export function boot() {
   }
 
   /**
-   * Приглушает узлы, не прошедшие фильтр (класс `dimmed`).
+   * Приглушает узлы, не прошедшие фильтр или «Срез» (класс `dimmed`).
    * @return {void}
    */
   function paintDim() {
-    for (const node of viewport.querySelectorAll('.node')) {
-      const on = state.allowed === null || state.allowed.has(node.dataset.id);
-      node.classList.toggle('dimmed', !on);
+    for (const element of nodeElements) {
+      const id = element.dataset.id;
+      const byFilter = state.allowed === null || state.allowed.has(id);
+      const bySlice = state.sliceSet === null || state.sliceSet.has(id);
+      element.classList.toggle('dimmed', !(byFilter && bySlice));
     }
   }
 
   /**
-   * Пересчитывает множество разрешённых персон по текущим фильтрам.
+   * Пересчитывает множества фильтра и «Среза».
    *
    * Раскладка не меняется: несовпавшие узлы лишь получают `dimmed`.
    * @return {void}
@@ -706,6 +1083,8 @@ export function boot() {
     const active = filter.status !== 'all' || filter.aliveOnly ||
       filter.years[0] !== null || filter.years[1] !== null;
     state.allowed = active ? new Set(filterPersons(model, filter)) : null;
+    state.sliceSet = state.slice.on && state.slice.year !== null ?
+      new Set(aliveIn(model, state.slice.year)) : null;
     paintDim();
   }
 
@@ -718,10 +1097,18 @@ export function boot() {
     if (!view || !view.layout || !view.render) {
       return;
     }
-    const layout = view.layout(model, state.focus, {pair: state.pair});
+    const layout = view.layout(model, state.focus, {
+      pair: state.pair,
+      mode: state.mode,
+      spread: state.spread,
+      linkLength: state.linkLength,
+    });
+    lastLayout = layout;
     lastBounds = view.render(viewport, layout, TOKENS, {
       onNodeClick: select,
     }, describePerson);
+    nodeElements = Array.from(viewport.querySelectorAll('.node'));
+    cullActive = false;
     const kinshipView = view.id === 'kinship';
     // Панель «Связь» живёт поверх холста; подпись родства обновляем
     // только при выбранной паре, иначе показываем подсказку.
@@ -731,6 +1118,7 @@ export function boot() {
       kinship.label.textContent = pair.a && pair.b ?
         layout.text || '' : t('kinHint');
     }
+    minimapApi = renderMinimap(minimapBox, layout, currentViewport());
     // Не все виды дают узлы («Роспись» и «Таймлайн» — списки),
     // поэтому фокус ищем только среди настоящих узлов. В «Связи»
     // фокус не важен: умещаем весь путь целиком.
@@ -743,6 +1131,7 @@ export function boot() {
       camera.fit(lastBounds, kinshipView ? 1 : undefined);
     }
     camera.paint();
+    refreshViewport();
     paintDim();
   }
 
@@ -771,6 +1160,9 @@ export function boot() {
     }
     state.view = id;
     markTabs();
+    if (filters) {
+      filters.setView(id);
+    }
     draw();
   }
 
@@ -829,10 +1221,15 @@ export function boot() {
     state.selected = null;
     state.pair = {a: null, b: null};
     state.allowed = null;
+    state.slice = {on: false, year: null};
+    state.sliceSet = null;
     kinship.fill('a', null);
     kinship.fill('b', null);
     toolbar.search.value = '';
     toolbar.results.hidden = true;
+    if (filters) {
+      filters.setRange(yearRange(model));
+    }
     legend.counts.textContent = model.persons.size + ' ' + t('countPersons') +
       ' · ' + model.families.size + ' ' + t('countFamilies');
     applyFilter();
@@ -908,6 +1305,11 @@ export function boot() {
     setPrivacy(!state.privacy);
   });
 
+  // «Статистика» — модалка со счётчиками текущего дерева.
+  toolbar.stats.addEventListener('click', () => {
+    openStats(model);
+  });
+
   tabs = buildTabs(state.view, activate);
 
   // Загрузка GEDCOM: кнопка в шапке, drag&drop на холст и отчёт.
@@ -938,12 +1340,25 @@ export function boot() {
   app.textContent = '';
   app.appendChild(toolbar.bar);
   app.appendChild(tabs.bar);
-  app.appendChild(buildFilters((settings) => {
+  filters = buildFilters(yearRange(model), (settings) => {
     filter.years = settings.years;
     filter.status = settings.status;
     filter.aliveOnly = settings.aliveOnly;
+    state.slice = settings.slice;
+    state.mode = settings.layout.mode;
+    state.spread = settings.layout.spread;
+    state.linkLength = settings.layout.linkLength;
+    const key = state.mode + '|' + state.spread + '|' +
+      state.linkLength;
+    const relayout = key !== lastLayoutKey;
+    lastLayoutKey = key;
     applyFilter();
-  }));
+    if (relayout) {
+      draw();
+    }
+  });
+  filters.setView(state.view);
+  app.appendChild(filters.bar);
   app.appendChild(workspace);
   app.appendChild(legend.el);
 
