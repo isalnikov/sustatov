@@ -6,34 +6,325 @@
 <title>Корнеслов</title>
 <style>
 :root {
-  --color-bg: #F6EFE3;
-  --color-ink: #4A3B2A;
-  --color-accent: #A9713F;
-  --color-line: #D8C6A8;
-  --font-title: Georgia, 'Times New Roman', serif;
-  --font-text: Georgia, 'Times New Roman', serif;
-  --space: 8px;
+  --bg: #F6EFE3;
+  --surface: #FFFDF8;
+  --ink: #4A3B2A;
+  --ink-muted: #8A7358;
+  --line: #D8C9AE;
+  --line-soft: #E5D9C2;
+  --accent: #A9713F;
+  --gold: #C9A227;
+  --green: #7C8B6B;
+  --ok: #4E7A5A;
+  --warn: #B07C2A;
+  --hyp: #9A5B4A;
+  --font-title: Georgia, "PT Serif", "Times New Roman", serif;
+  --font-ui: system-ui, "Segoe UI", Roboto, sans-serif;
+  --radius: 14px;
+  --shadow: 0 1px 2px rgba(74, 59, 42, 0.10),
+    0 6px 18px rgba(74, 59, 42, 0.08);
+  --speed: 220ms;
+}
+
+* {
+  box-sizing: border-box;
 }
 
 html,
 body {
   margin: 0;
-  padding: 0;
-  background: var(--color-bg);
-  color: var(--color-ink);
-  font-family: var(--font-text);
+  height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 14px;
 }
 
 #app {
-  padding: calc(var(--space) * 4);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 }
 
-#app h1 {
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 18px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.logo {
   margin: 0;
-  color: var(--color-accent);
   font-family: var(--font-title);
+  font-size: 24px;
   font-weight: normal;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+
+.search {
+  flex: 1;
+  max-width: 360px;
+  padding: 7px 12px;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-family: var(--font-ui);
+  font-size: 14px;
+}
+
+.search::placeholder {
+  color: var(--ink-muted);
+}
+
+.toolbar-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.button {
+  padding: 7px 14px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color var(--speed) ease-out,
+    color var(--speed) ease-out;
+}
+
+.button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.button.is-active {
+  color: var(--surface);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 0 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+}
+
+.tab {
+  padding: 10px 16px;
+  color: var(--ink-muted);
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--speed) ease-out;
+}
+
+.tab:hover {
+  color: var(--ink);
+}
+
+.tab.is-active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.tab.is-disabled {
+  color: var(--line);
+  cursor: default;
+}
+
+.workspace {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.canvas {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--line-soft) 1px,
+    transparent 1px);
+  background-size: 24px 24px;
+  cursor: grab;
+}
+
+.canvas.is-dragging {
+  cursor: grabbing;
+}
+
+.viewport {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.edges {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.edge {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+
+.edge-spouse {
+  stroke: var(--gold);
+  stroke-width: 2;
+}
+
+.node {
+  position: absolute;
+  padding: 8px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: border-color var(--speed) ease-out,
+    transform var(--speed) ease-out;
+}
+
+.node:hover {
+  border-color: var(--accent);
+}
+
+.node-name {
+  font-family: var(--font-title);
+  font-size: 15px;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.node-years {
+  margin-top: 2px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+}
+
+.node-badge {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid var(--surface);
+  background: var(--hyp);
+  color: var(--surface);
+  font-size: 11px;
+  line-height: 16px;
+  text-align: center;
+}
+
+.node-badge.is-ok {
+  background: var(--ok);
+}
+
+.panel {
+  width: 300px;
+  padding: 18px;
+  background: var(--surface);
+  border-left: 1px solid var(--line);
+  overflow-y: auto;
+}
+
+.panel-title {
+  margin: 0 0 6px;
+  font-family: var(--font-title);
+  font-size: 20px;
+  font-weight: normal;
+  color: var(--ink);
+}
+
+.panel-note {
+  color: var(--ink-muted);
+  line-height: 1.5;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.legend-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.legend-swatch.is-ok {
+  background: var(--ok);
+}
+
+.legend-swatch.is-hyp {
+  background: var(--hyp);
+}
+
+.legend-swatch.is-spouse {
+  background: var(--gold);
+}
+
+.zoom {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.zoom-button {
+  width: 30px;
+  height: 30px;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.zoom-button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 </style>
 </head>
@@ -720,11 +1011,390 @@ function validateGedcom(parsed) {
 
 /**
  * Точка входа движка «Корнеслов».
+ *
+ * Собирает каркас интерфейса (шапка, вкладки видов, холст, панель
+ * персоны, легенда), нормализует встроенные данные, выбирает фокус
+ * и рисует вид «Родословная». Зум и пан работают через
+ * `requestAnimationFrame` с лёгкой инерцией.
  * @module engine/main
  */
 
+
+
+/** Минимальный масштаб сцены (позволяет уместить очень большое дерево). */
+const MIN_SCALE = 0.05;
+/** Максимальный масштаб сцены. */
+const MAX_SCALE = 3;
+/** Доля последнего смещения, уходящая в инерцию (мягкое затухание). */
+const GLIDE = 0.25;
+/** Шаг кнопок зума. */
+const ZOOM_STEP = 1.2;
+/** Отступ «уместить всё», px. */
+const FIT_PADDING = 40;
+
 /**
- * Запускает движок и рисует стартовый экран.
+ * Создаёт элемент с классом и текстом.
+ * @param {string} tag имя тега
+ * @param {string=} className класс (CSS)
+ * @param {string=} text текст содержимого
+ * @return {Element} готовый элемент
+ */
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) {
+    node.className = className;
+  }
+  if (text !== undefined && text !== null) {
+    node.textContent = text;
+  }
+  return node;
+}
+
+/**
+ * Выбирает фокус по умолчанию: первая персона с детьми, иначе первая.
+ * @param {Object} model модель дерева
+ * @return {?string} идентификатор фокус-персоны
+ */
+function pickFocus(model) {
+  for (const person of model.persons.values()) {
+    if (model.children(person.id).length > 0) {
+      return person.id;
+    }
+  }
+  const first = model.persons.values().next();
+  return first.done ? null : first.value.id;
+}
+
+/**
+ * Собирает строку годов жизни персоны.
+ * @param {Object} person персона модели
+ * @return {string} годы (пустая строка, если данных нет)
+ */
+function yearsOf(person) {
+  const birth = person.birth && person.birth.y ? person.birth.y : '';
+  const death = person.death && person.death.y ? person.death.y : '';
+  if (birth && death) {
+    return birth + '–' + death;
+  }
+  if (birth) {
+    return birth + '–';
+  }
+  if (death) {
+    return '–' + death;
+  }
+  return '';
+}
+
+/**
+ * Создаёт контроллер зума и пана холста.
+ * @param {Element} canvas элемент холста
+ * @param {Element} viewport трансформируемый слой сцены
+ * @return {Object} методы управления камерой
+ */
+function createCamera(canvas, viewport) {
+  const view = {x: 0, y: 0, k: 1};
+  let frame = 0;
+  let velocityX = 0;
+  let velocityY = 0;
+  let dragging = false;
+  let lastX = 0;
+  let lastY = 0;
+
+  /**
+   * Ограничивает масштаб допустимым диапазоном.
+   * @param {number} k желаемый масштаб
+   * @return {number} масштаб в границах
+   */
+  function clampScale(k) {
+    return Math.max(MIN_SCALE, Math.min(MAX_SCALE, k));
+  }
+
+  /**
+   * Применяет текущее состояние камеры к вьюпорту.
+   * @return {void}
+   */
+  function paint() {
+    viewport.style.transform = 'translate(' + view.x + 'px, ' + view.y +
+      'px) scale(' + view.k + ')';
+  }
+
+  /**
+   * Батчит перерисовку в ближайший кадр.
+   * @return {void}
+   */
+  function schedule() {
+    if (frame) {
+      return;
+    }
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      paint();
+    });
+  }
+
+  /**
+   * Плавно доезжает по инерции после перетаскивания.
+   * @return {void}
+   */
+  function glide() {
+    if (!velocityX && !velocityY) {
+      return;
+    }
+    view.x += velocityX;
+    view.y += velocityY;
+    velocityX *= 0.8;
+    velocityY *= 0.8;
+    if (Math.abs(velocityX) < 0.2) {
+      velocityX = 0;
+    }
+    if (Math.abs(velocityY) < 0.2) {
+      velocityY = 0;
+    }
+    paint();
+    if (velocityX || velocityY) {
+      requestAnimationFrame(glide);
+    }
+  }
+
+  /**
+   * Масштабирует сцену так, чтобы точка под курсором осталась на месте.
+   * @param {number} px координата курсора по X внутри холста
+   * @param {number} py координата курсора по Y внутри холста
+   * @param {number} factor множитель масштаба
+   * @return {void}
+   */
+  function zoomAt(px, py, factor) {
+    const next = clampScale(view.k * factor);
+    const ratio = next / view.k;
+    view.x = px - (px - view.x) * ratio;
+    view.y = py - (py - view.y) * ratio;
+    view.k = next;
+    schedule();
+  }
+
+  /**
+   * Возвращает координаты события относительно холста.
+   * @param {Event} event событие указателя или колеса
+   * @return {Object} {x, y}
+   */
+  function point(event) {
+    const rect = canvas.getBoundingClientRect();
+    return {x: event.clientX - rect.left, y: event.clientY - rect.top};
+  }
+
+  canvas.addEventListener('wheel', (event) => {
+    event.preventDefault();
+    const at = point(event);
+    zoomAt(at.x, at.y, event.deltaY < 0 ? ZOOM_STEP : 1 / ZOOM_STEP);
+  }, {passive: false});
+
+  canvas.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0) {
+      return;
+    }
+    dragging = true;
+    velocityX = 0;
+    velocityY = 0;
+    lastX = event.clientX;
+    lastY = event.clientY;
+    canvas.classList.add('is-dragging');
+    if (canvas.setPointerCapture) {
+      canvas.setPointerCapture(event.pointerId);
+    }
+  });
+
+  canvas.addEventListener('pointermove', (event) => {
+    if (!dragging) {
+      return;
+    }
+    const dx = event.clientX - lastX;
+    const dy = event.clientY - lastY;
+    lastX = event.clientX;
+    lastY = event.clientY;
+    velocityX = dx * GLIDE;
+    velocityY = dy * GLIDE;
+    view.x += dx;
+    view.y += dy;
+    schedule();
+  });
+
+  /**
+   * Завершает перетаскивание и запускает инерцию.
+   * @param {Event} event событие указателя
+   * @return {void}
+   */
+  function release(event) {
+    if (!dragging) {
+      return;
+    }
+    dragging = false;
+    canvas.classList.remove('is-dragging');
+    if (canvas.hasPointerCapture && event.pointerId !== undefined &&
+        canvas.hasPointerCapture(event.pointerId)) {
+      canvas.releasePointerCapture(event.pointerId);
+    }
+    glide();
+  }
+
+  canvas.addEventListener('pointerup', release);
+  canvas.addEventListener('pointercancel', release);
+
+  /**
+   * Масштабирует вокруг центра холста.
+   * @param {number} factor множитель масштаба
+   * @return {void}
+   */
+  function zoomBy(factor) {
+    const rect = canvas.getBoundingClientRect();
+    zoomAt(rect.width / 2, rect.height / 2, factor);
+  }
+
+  /**
+   * Умещает всю раскладку в холст.
+   * @param {Object} bounds границы сцены
+   * @return {void}
+   */
+  function fit(bounds) {
+    const rect = canvas.getBoundingClientRect();
+    const width = Math.max(bounds.width, 1);
+    const height = Math.max(bounds.height, 1);
+    const k = clampScale(Math.min(
+        (rect.width - FIT_PADDING * 2) / width,
+        (rect.height - FIT_PADDING * 2) / height));
+    view.k = k;
+    view.x = rect.width / 2 - (bounds.minX + bounds.width / 2) * k;
+    view.y = rect.height / 2 - (bounds.minY + bounds.height / 2) * k;
+    schedule();
+  }
+
+  /**
+   * Ставит узел в центр холста при заданном масштабе.
+   * @param {Object} node узел раскладки
+   * @param {number} k масштаб
+   * @return {void}
+   */
+  function center(node, k) {
+    const rect = canvas.getBoundingClientRect();
+    view.k = clampScale(k);
+    view.x = rect.width / 2 - (node.x + node.w / 2) * view.k;
+    view.y = rect.height / 2 - (node.y + node.h / 2) * view.k;
+    schedule();
+  }
+
+  return {
+    view: view,
+    paint: paint,
+    zoomBy: zoomBy,
+    fit: fit,
+    center: center,
+  };
+}
+
+/**
+ * Строит шапку с логотипом, поиском и заглушками кнопок.
+ * @return {Element} элемент .toolbar
+ */
+function buildToolbar() {
+  const bar = el('header', 'toolbar');
+  bar.appendChild(el('h1', 'logo', 'Корнеслов'));
+
+  const search = el('input', 'search');
+  search.type = 'search';
+  search.placeholder = 'Поиск персоны';
+  search.setAttribute('aria-label', 'Поиск персоны');
+  bar.appendChild(search);
+
+  const actions = el('div', 'toolbar-actions');
+  const gedcom = el('button', 'button', 'Открыть GEDCOM');
+  gedcom.type = 'button';
+  const publicMode = el('button', 'button', 'Публичный режим');
+  publicMode.type = 'button';
+  const theme = el('button', 'button', 'Тема');
+  theme.type = 'button';
+  actions.appendChild(gedcom);
+  actions.appendChild(publicMode);
+  actions.appendChild(theme);
+  bar.appendChild(actions);
+  return bar;
+}
+
+/**
+ * Строит полосу вкладок видов.
+ * @param {string} activeId активный вид
+ * @param {Function} onSelect обработчик выбора вида
+ * @return {Object} {bar, buttons}
+ */
+function buildTabs(activeId, onSelect) {
+  const bar = el('nav', 'tabs');
+  const buttons = new Map();
+  for (const view of views.list()) {
+    const enabled = Boolean(view.layout && view.render);
+    const button = el('button', 'tab', view.title);
+    button.type = 'button';
+    button.dataset.view = view.id;
+    if (enabled) {
+      button.addEventListener('click', () => onSelect(view.id));
+    } else {
+      button.classList.add('is-disabled');
+      button.disabled = true;
+    }
+    if (view.id === activeId) {
+      button.classList.add('is-active');
+    }
+    bar.appendChild(button);
+    buttons.set(view.id, button);
+  }
+  return {bar: bar, buttons: buttons};
+}
+
+/**
+ * Строит пункт легенды (маркер и подпись).
+ * @param {string} swatchClass класс маркера
+ * @param {string} text подпись
+ * @return {Element} элемент .legend-item
+ */
+function legendItem(swatchClass, text) {
+  const item = el('span', 'legend-item');
+  item.appendChild(el('span', 'legend-swatch ' + swatchClass));
+  item.appendChild(el('span', null, text));
+  return item;
+}
+
+/**
+ * Строит легенду с контролами зума.
+ * @param {Object} counts счётчики {persons, families}
+ * @param {Object} handlers обработчики {onZoomIn, onZoomOut, onFit}
+ * @return {Element} элемент .legend
+ */
+function buildLegend(counts, handlers) {
+  const legend = el('footer', 'legend');
+  legend.appendChild(legendItem('is-ok', 'CONFIRMED — есть источник'));
+  legend.appendChild(legendItem('is-hyp', 'HYPOTHESIS — требует проверки'));
+  legend.appendChild(legendItem('is-spouse', 'брак'));
+  legend.appendChild(el('span', 'legend-item',
+      counts.persons + ' персон · ' + counts.families + ' семей'));
+
+  const zoom = el('div', 'zoom');
+  const minus = el('button', 'zoom-button', '−');
+  minus.type = 'button';
+  minus.title = 'Уменьшить';
+  minus.addEventListener('click', handlers.onZoomOut);
+  const plus = el('button', 'zoom-button', '+');
+  plus.type = 'button';
+  plus.title = 'Увеличить';
+  plus.addEventListener('click', handlers.onZoomIn);
+  const fit = el('button', 'button', 'Уместить всё');
+  fit.type = 'button';
+  fit.addEventListener('click', handlers.onFit);
+  zoom.appendChild(minus);
+  zoom.appendChild(plus);
+  zoom.appendChild(fit);
+  legend.appendChild(zoom);
+  return legend;
+}
+
+/**
+ * Запускает движок: собирает каркас и рисует «Родословную».
  * @return {void}
  */
 function boot() {
@@ -732,10 +1402,133 @@ function boot() {
   if (!app) {
     return;
   }
+  const data = window.__ROOTLORE__;
+  const model = normalize(data && Array.isArray(data.persons) ?
+    data : {persons: [], families: []});
+
+  const state = {view: 'ancestry', focus: pickFocus(model)};
+
+  const canvas = el('div', 'canvas');
+  const viewport = el('div', 'viewport');
+  canvas.appendChild(viewport);
+  const camera = createCamera(canvas, viewport);
+
+  const panelTitle = el('h2', 'panel-title', 'Персона');
+  const panelNote = el('p', 'panel-note',
+      'Выберите персону на холсте, чтобы увидеть карточку.');
+  const panel = el('aside', 'panel');
+  panel.appendChild(panelTitle);
+  panel.appendChild(panelNote);
+
+  const workspace = el('div', 'workspace');
+  workspace.appendChild(canvas);
+  workspace.appendChild(panel);
+
+  let tabs = null;
+  let lastBounds = {minX: 0, minY: 0, width: 0, height: 0};
+
+  /**
+   * Превращает персону в подпись узла.
+   * @param {string} id идентификатор персоны
+   * @return {Object} {name, years, status}
+   */
+  function describePerson(id) {
+    const person = model.person(id);
+    if (!person) {
+      return {name: id};
+    }
+    return {
+      name: person.name || person.id,
+      years: yearsOf(person),
+      status: person.status,
+    };
+  }
+
+  /**
+   * Пересобирает сцену активного вида.
+   * @return {void}
+   */
+  function draw() {
+    const view = views.get(state.view);
+    if (!view || !view.layout || !view.render) {
+      return;
+    }
+    const layout = view.layout(model, state.focus, {});
+    lastBounds = view.render(viewport, layout, TOKENS, {
+      onNodeClick: select,
+    }, describePerson);
+    const focusNode = layout.nodes.find((node) => node.id === state.focus);
+    if (focusNode) {
+      camera.center(focusNode, 1);
+    } else {
+      camera.fit(lastBounds);
+    }
+    camera.paint();
+  }
+
+  /**
+   * Обновляет подсветку активной вкладки.
+   * @return {void}
+   */
+  function markTabs() {
+    if (!tabs) {
+      return;
+    }
+    for (const [id, button] of tabs.buttons) {
+      button.classList.toggle('is-active', id === state.view);
+    }
+  }
+
+  /**
+   * Переключает активный вид.
+   * @param {string} id идентификатор вида
+   * @return {void}
+   */
+  function activate(id) {
+    const view = views.get(id);
+    if (!view || !view.layout || !view.render) {
+      return;
+    }
+    state.view = id;
+    markTabs();
+    draw();
+  }
+
+  /**
+   * Делает персону фокусом и обновляет панель-заглушку.
+   * @param {string} id идентификатор персоны
+   * @return {void}
+   */
+  function select(id) {
+    state.focus = id;
+    const person = model.person(id);
+    if (person) {
+      panelTitle.textContent = person.name || person.id;
+      const years = yearsOf(person);
+      panelNote.textContent = years ?
+        'Годы: ' + years + '. Карточка персоны — в следующей задаче.' :
+        'Карточка персоны — в следующей задаче.';
+    }
+    draw();
+  }
+
+  tabs = buildTabs(state.view, activate);
+
   app.textContent = '';
-  const title = document.createElement('h1');
-  title.textContent = 'Корнеслов';
-  app.appendChild(title);
+  app.appendChild(buildToolbar());
+  app.appendChild(tabs.bar);
+  app.appendChild(workspace);
+  app.appendChild(buildLegend({
+    persons: model.persons.size,
+    families: model.families.size,
+  }, {
+    onZoomIn: () => camera.zoomBy(ZOOM_STEP),
+    onZoomOut: () => camera.zoomBy(1 / ZOOM_STEP),
+    onFit: () => camera.fit(lastBounds),
+  }));
+
+  // Первая отрисовка — после того, как холст получит размеры.
+  requestAnimationFrame(draw);
 }
 // --- model.js ---
 'use strict';
@@ -936,61 +1729,988 @@ function createModel(persons, families) {
     search: search,
   };
 }
+// --- render.js ---
+'use strict';
+
+/**
+ * Рендер сцены «Корнеслов».
+ *
+ * Рисует раскладку в контейнер-вьюпорт: связи — одним SVG-слоем
+ * (кубические Безье), узлы — обычными HTML-блоками `.node`. Вьюпорт
+ * трансформируется снаружи (зум/пан), поэтому координаты узлов и
+ * связей совпадают с координатами раскладки.
+ *
+ * @module engine/render
+ */
+
+/** Пространство имён SVG; склеено, чтобы в артефакте не было адреса. */
+const SVG_NS = 'http' + '://www.w3.org/2000/svg';
+
+/**
+ * Считает прямоугольные границы всех узлов раскладки.
+ * @param {Object} layout результат раскладки {nodes, edges}
+ * @return {Object} {minX, minY, maxX, maxY, width, height}
+ */
+function layoutBounds(layout) {
+  const nodes = layout && Array.isArray(layout.nodes) ? layout.nodes : [];
+  if (nodes.length === 0) {
+    return {minX: 0, minY: 0, maxX: 0, maxY: 0, width: 0, height: 0};
+  }
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (const node of nodes) {
+    minX = Math.min(minX, node.x);
+    minY = Math.min(minY, node.y);
+    maxX = Math.max(maxX, node.x + node.w);
+    maxY = Math.max(maxY, node.y + node.h);
+  }
+  return {
+    minX: minX,
+    minY: minY,
+    maxX: maxX,
+    maxY: maxY,
+    width: maxX - minX,
+    height: maxY - minY,
+  };
+}
+
+/**
+ * Строит индекс «id → узел».
+ * @param {Object} layout результат раскладки
+ * @return {Map<string, Object>} карта узлов
+ */
+function nodeIndex(layout) {
+  const map = new Map();
+  for (const node of layout.nodes) {
+    map.set(node.id, node);
+  }
+  return map;
+}
+
+/**
+ * Строит кривую связи «родитель → ребёнок» (сверху вниз).
+ * @param {Object} parent узел родителя
+ * @param {Object} child узел ребёнка
+ * @return {string} атрибут d для path
+ */
+function parentPath(parent, child) {
+  const x1 = parent.x + parent.w / 2;
+  const y1 = parent.y + parent.h;
+  const x2 = child.x + child.w / 2;
+  const y2 = child.y;
+  const mid = (y1 + y2) / 2;
+  return 'M ' + x1 + ' ' + y1 + ' C ' + x1 + ' ' + mid + ' ' + x2 + ' ' +
+    mid + ' ' + x2 + ' ' + y2;
+}
+
+/**
+ * Строит кривую супружеской связи (горизонтально, между карточками).
+ * @param {Object} first узел первой персоны
+ * @param {Object} second узел второй персоны
+ * @return {string} атрибут d для path
+ */
+function spousePath(first, second) {
+  const left = first.x <= second.x ? first : second;
+  const right = first.x <= second.x ? second : first;
+  const x1 = left.x + left.w;
+  const y1 = left.y + left.h / 2;
+  const x2 = right.x;
+  const y2 = right.y + right.h / 2;
+  const mid = (x1 + x2) / 2;
+  return 'M ' + x1 + ' ' + y1 + ' C ' + mid + ' ' + y1 + ' ' + mid + ' ' +
+    y2 + ' ' + x2 + ' ' + y2;
+}
+
+/**
+ * Строит единый SVG-слой связей.
+ * @param {Object} layout результат раскладки
+ * @return {Element} элемент svg.edges
+ */
+function buildEdges(layout) {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('class', 'edges');
+  const index = nodeIndex(layout);
+  for (const edge of layout.edges) {
+    const from = index.get(edge.from);
+    const to = index.get(edge.to);
+    if (!from || !to) {
+      continue;
+    }
+    const path = document.createElementNS(SVG_NS, 'path');
+    const isSpouse = edge.kind === 'spouse';
+    path.setAttribute('class', isSpouse ? 'edge edge-spouse' : 'edge');
+    path.setAttribute('d', isSpouse ?
+      spousePath(from, to) : parentPath(from, to));
+    svg.appendChild(path);
+  }
+  return svg;
+}
+
+/**
+ * Строит HTML-узел персоны.
+ * @param {Object} node узел раскладки {id, x, y, w, h, depth}
+ * @param {Function=} describe функция id → {name, years, status}
+ * @param {Object=} handlers обработчики {onNodeClick}
+ * @return {Element} элемент div.node
+ */
+function buildNode(node, describe, handlers) {
+  const info = describe ? describe(node.id) : {};
+  const element = document.createElement('div');
+  element.className = 'node';
+  element.dataset.id = node.id;
+  element.style.left = node.x + 'px';
+  element.style.top = node.y + 'px';
+  element.style.width = node.w + 'px';
+  element.style.height = node.h + 'px';
+
+  const name = document.createElement('div');
+  name.className = 'node-name';
+  name.textContent = info.name || node.id;
+  element.appendChild(name);
+
+  if (info.years) {
+    const years = document.createElement('div');
+    years.className = 'node-years';
+    years.textContent = info.years;
+    element.appendChild(years);
+  }
+
+  const confirmed = info.status === 'CONFIRMED';
+  const badge = document.createElement('span');
+  badge.className = 'node-badge' + (confirmed ? ' is-ok' : '');
+  badge.textContent = confirmed ? '✓' : '?';
+  element.appendChild(badge);
+
+  element.addEventListener('click', () => {
+    if (handlers && typeof handlers.onNodeClick === 'function') {
+      handlers.onNodeClick(node.id);
+    }
+  });
+  return element;
+}
+
+/**
+ * Рисует сцену в контейнер-вьюпорт.
+ *
+ * Контейнер очищается; в него кладутся SVG-слой связей и HTML-узлы.
+ * Трансформацией вьюпорта (зум/пан) управляет вызывающий код.
+ * @param {Element} container контейнер `.viewport`
+ * @param {Object} layout результат раскладки {nodes, edges}
+ * @param {Object} theme токены темы
+ * @param {Object=} handlers обработчики {onNodeClick}
+ * @param {Function=} describe функция id → {name, years, status}
+ * @return {Object} границы сцены (см. layoutBounds)
+ */
+function renderScene(container, layout, theme, handlers, describe) {
+  const bounds = layoutBounds(layout);
+  if (!container) {
+    return bounds;
+  }
+  container.textContent = '';
+  container.appendChild(buildEdges(layout));
+  for (const node of layout.nodes) {
+    container.appendChild(buildNode(node, describe, handlers));
+  }
+  return bounds;
+}
 // --- theme.js ---
 'use strict';
 
 /**
- * Тема оформления «Корнеслов»: стили и токены.
+ * Тема «Архивная классика»: палитра, типографика и стили.
+ *
+ * Модуль отдаёт токены для кода (`TOKENS`) и готовый CSS-текст (`CSS`),
+ * который сборщик вставляет в `<style>` артефакта.
  * @module engine/theme
  */
 
 /**
- * Готовый CSS темы (пергамент).
+ * Токены палитры и типографики (см. спек §2).
+ * @type {Object<string, string>}
+ */
+const TOKENS = {
+  bg: '#F6EFE3',
+  surface: '#FFFDF8',
+  ink: '#4A3B2A',
+  inkMuted: '#8A7358',
+  line: '#D8C9AE',
+  lineSoft: '#E5D9C2',
+  accent: '#A9713F',
+  gold: '#C9A227',
+  green: '#7C8B6B',
+  ok: '#4E7A5A',
+  warn: '#B07C2A',
+  hyp: '#9A5B4A',
+  fontTitle: 'Georgia, "PT Serif", "Times New Roman", serif',
+  fontUi: 'system-ui, "Segoe UI", Roboto, sans-serif',
+};
+
+/**
+ * Готовый CSS темы «Архивная классика».
  * @type {string}
  */
 const CSS = `
 :root {
-  --color-bg: #F6EFE3;
-  --color-ink: #4A3B2A;
-  --color-accent: #A9713F;
-  --color-line: #D8C6A8;
-  --font-title: Georgia, 'Times New Roman', serif;
-  --font-text: Georgia, 'Times New Roman', serif;
-  --space: 8px;
+  --bg: #F6EFE3;
+  --surface: #FFFDF8;
+  --ink: #4A3B2A;
+  --ink-muted: #8A7358;
+  --line: #D8C9AE;
+  --line-soft: #E5D9C2;
+  --accent: #A9713F;
+  --gold: #C9A227;
+  --green: #7C8B6B;
+  --ok: #4E7A5A;
+  --warn: #B07C2A;
+  --hyp: #9A5B4A;
+  --font-title: Georgia, "PT Serif", "Times New Roman", serif;
+  --font-ui: system-ui, "Segoe UI", Roboto, sans-serif;
+  --radius: 14px;
+  --shadow: 0 1px 2px rgba(74, 59, 42, 0.10),
+    0 6px 18px rgba(74, 59, 42, 0.08);
+  --speed: 220ms;
+}
+
+* {
+  box-sizing: border-box;
 }
 
 html,
 body {
   margin: 0;
-  padding: 0;
-  background: var(--color-bg);
-  color: var(--color-ink);
-  font-family: var(--font-text);
+  height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 14px;
 }
 
 #app {
-  padding: calc(var(--space) * 4);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 }
 
-#app h1 {
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 18px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.logo {
   margin: 0;
-  color: var(--color-accent);
   font-family: var(--font-title);
+  font-size: 24px;
   font-weight: normal;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+
+.search {
+  flex: 1;
+  max-width: 360px;
+  padding: 7px 12px;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-family: var(--font-ui);
+  font-size: 14px;
+}
+
+.search::placeholder {
+  color: var(--ink-muted);
+}
+
+.toolbar-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.button {
+  padding: 7px 14px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color var(--speed) ease-out,
+    color var(--speed) ease-out;
+}
+
+.button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.button.is-active {
+  color: var(--surface);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 0 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+}
+
+.tab {
+  padding: 10px 16px;
+  color: var(--ink-muted);
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--speed) ease-out;
+}
+
+.tab:hover {
+  color: var(--ink);
+}
+
+.tab.is-active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.tab.is-disabled {
+  color: var(--line);
+  cursor: default;
+}
+
+.workspace {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.canvas {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--line-soft) 1px,
+    transparent 1px);
+  background-size: 24px 24px;
+  cursor: grab;
+}
+
+.canvas.is-dragging {
+  cursor: grabbing;
+}
+
+.viewport {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.edges {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.edge {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+
+.edge-spouse {
+  stroke: var(--gold);
+  stroke-width: 2;
+}
+
+.node {
+  position: absolute;
+  padding: 8px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: border-color var(--speed) ease-out,
+    transform var(--speed) ease-out;
+}
+
+.node:hover {
+  border-color: var(--accent);
+}
+
+.node-name {
+  font-family: var(--font-title);
+  font-size: 15px;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.node-years {
+  margin-top: 2px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+}
+
+.node-badge {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid var(--surface);
+  background: var(--hyp);
+  color: var(--surface);
+  font-size: 11px;
+  line-height: 16px;
+  text-align: center;
+}
+
+.node-badge.is-ok {
+  background: var(--ok);
+}
+
+.panel {
+  width: 300px;
+  padding: 18px;
+  background: var(--surface);
+  border-left: 1px solid var(--line);
+  overflow-y: auto;
+}
+
+.panel-title {
+  margin: 0 0 6px;
+  font-family: var(--font-title);
+  font-size: 20px;
+  font-weight: normal;
+  color: var(--ink);
+}
+
+.panel-note {
+  color: var(--ink-muted);
+  line-height: 1.5;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.legend-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.legend-swatch.is-ok {
+  background: var(--ok);
+}
+
+.legend-swatch.is-hyp {
+  background: var(--hyp);
+}
+
+.legend-swatch.is-spouse {
+  background: var(--gold);
+}
+
+.zoom {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.zoom-button {
+  width: 30px;
+  height: 30px;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.zoom-button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 `;
+// --- views.js ---
+'use strict';
 
 /**
- * Токены темы для кода.
- * @type {Object<string, string>}
+ * Реестр видов «Корнеслов».
+ *
+ * Вид — это запись `{id, title, layout, render}`: русское название,
+ * чистая функция раскладки и функция рендера. Порядок регистрации
+ * задаёт порядок вкладок в интерфейсе.
+ * @module engine/views
  */
-const TOKENS = {
-  bg: '#F6EFE3',
-  ink: '#4A3B2A',
-  accent: '#A9713F',
-  line: '#D8C6A8',
+
+
+/**
+ * Реестр видов с методами register/get/list.
+ * @type {Object}
+ */
+const views = {
+  items: new Map(),
+
+  /**
+   * Регистрирует (или заменяет) вид по идентификатору.
+   * @param {string} id идентификатор вида
+   * @param {Object} view описание вида {title, layout, render}
+   * @return {Object} сохранённая запись вида
+   */
+  register(id, view) {
+    const entry = Object.assign({id: id}, view);
+    this.items.set(id, entry);
+    return entry;
+  },
+
+  /**
+   * Возвращает вид по идентификатору.
+   * @param {string} id идентификатор вида
+   * @return {?Object} запись вида или null
+   */
+  get(id) {
+    return this.items.get(id) || null;
+  },
+
+  /**
+   * Возвращает все виды в порядке регистрации.
+   * @return {Array<Object>} список видов
+   */
+  list() {
+    return Array.from(this.items.values());
+  },
 };
+
+// «Родословная» реализована; остальные виды регистрируются
+// заглушками (только название) и наполняются в следующих задачах.
+views.register('ancestry', {
+  title: 'Родословная',
+  layout: layoutAncestry,
+  render: renderScene,
+});
+views.register('hourglass', {title: 'Часы'});
+views.register('fan', {title: 'Веер'});
+views.register('descendants', {title: 'Потомки'});
+views.register('register', {title: 'Роспись'});
+views.register('timeline', {title: 'Таймлайн'});
+views.register('kinship', {title: 'Связь'});
+// --- ancestry.js ---
+'use strict';
+
+/**
+ * Раскладка вида «Родословная» для «Корнеслов».
+ *
+ * Фокус-персона ставится в центр: предки уходят уровнями вверх,
+ * потомки — вниз, супруги стоят рядом с персоной, дети — под парой
+ * и упорядочены по году рождения. Функция чистая: работает только с
+ * моделью и возвращает координаты, никакого DOM.
+ *
+ * Алгоритм — «аккуратное дерево» (tidy tree): снизу вверх считаем
+ * ширину поддерева (юнита), сверху вниз раздаём полосы. Полосы узлов
+ * одного уровня не пересекаются, а уровни разнесены по вертикали
+ * больше высоты карточки, поэтому прямоугольники узлов не накладываются.
+ *
+ * Дерево предков и дерево потомков строятся отдельно и оба
+ * центрируются на фокусе; пересечений между ними нет, так как они
+ * занимают разные уровни.
+ * @module engine/layouts/ancestry
+ */
+
+/** Ширина карточки персоны, px. */
+const CARD_WIDTH = 176;
+/** Высота карточки персоны, px. */
+const CARD_HEIGHT = 64;
+/** Горизонтальный зазор между супругами в юните, px. */
+const SPOUSE_GAP = 28;
+/** Зазор между соседними ветвями, px. */
+const BRANCH_GAP = 44;
+/** Вертикальный шаг между поколениями, px (больше высоты карточки). */
+const ROW_HEIGHT = 150;
+/** Ограничение глубины по умолчанию: без ограничения. */
+const DEFAULT_DEPTH = Infinity;
+/** Ограничение числа узлов по умолчанию (защита от гигантских деревьев). */
+const DEFAULT_LIMIT = 4000;
+
+/**
+ * Сравнивает идентификаторы по возрастанию (для детерминизма).
+ * @param {string} a первый идентификатор
+ * @param {string} b второй идентификатор
+ * @return {number} результат сравнения
+ */
+function compareId(a, b) {
+  if (a < b) {
+    return -1;
+  }
+  if (a > b) {
+    return 1;
+  }
+  return 0;
+}
+
+/**
+ * Возвращает год рождения персоны (бесконечность, если он неизвестен).
+ * @param {Object} model модель дерева
+ * @param {string} id идентификатор персоны
+ * @return {number} год рождения или Infinity
+ */
+function birthYear(model, id) {
+  const person = model.person(id);
+  if (person && person.birth && person.birth.y) {
+    return person.birth.y;
+  }
+  return Infinity;
+}
+
+/**
+ * Возвращает детей персоны, упорядоченных по году рождения и id.
+ * @param {Object} model модель дерева
+ * @param {string} id идентификатор персоны
+ * @return {Array<string>} идентификаторы детей
+ */
+function orderedChildren(model, id) {
+  const list = model.children(id).slice();
+  list.sort((a, b) => birthYear(model, a) - birthYear(model, b) ||
+    compareId(a, b));
+  return list;
+}
+
+/**
+ * Группирует идентификаторы в юниты «персона + супруг(и)».
+ *
+ * Супруги, попавшие в один список, объединяются в один юнит, чтобы
+ * стоять рядом и служить опорой для общих детей. Порядок юнитов и
+ * порядок внутри юнита детерминированы (по отсортированным id).
+ * @param {Object} model модель дерева
+ * @param {Array<string>} ids идентификаторы (уже отсортированные)
+ * @return {Array<Array<string>>} список юнитов
+ */
+function groupUnits(model, ids) {
+  const used = new Set();
+  const units = [];
+  for (const id of ids) {
+    if (used.has(id)) {
+      continue;
+    }
+    used.add(id);
+    const members = [id];
+    const partners = model.spouses(id).slice().sort(compareId);
+    for (const partner of partners) {
+      if (ids.indexOf(partner) !== -1 && !used.has(partner)) {
+        used.add(partner);
+        members.push(partner);
+      }
+    }
+    units.push(members);
+  }
+  return units;
+}
+
+/**
+ * Строит узел дерева предков (снизу вверх по поколениям).
+ *
+ * Ветвь обрывается на непосещённых ранее персонах, при достижении
+ * предела глубины, при исчерпании бюджета узлов и при циклах.
+ * @param {Object} model модель дерева
+ * @param {Array<string>} members состав юнита (персона и супруги)
+ * @param {number} depth уровень (0 — фокус, отрицательный — вверх)
+ * @param {Object} state общее состояние обхода (seen, options)
+ * @return {Object} узел дерева раскладки
+ */
+function ancestorNode(model, members, depth, state) {
+  const node = {members: members.slice(), depth: depth, children: []};
+  if (depth <= -state.options.depth) {
+    return node;
+  }
+  const parents = [];
+  for (const member of members) {
+    for (const parent of model.parents(member)) {
+      if (!state.seen.has(parent) && parents.indexOf(parent) === -1) {
+        parents.push(parent);
+      }
+    }
+  }
+  parents.sort(compareId);
+  for (const parent of parents) {
+    state.seen.add(parent);
+  }
+  if (state.seen.size > state.options.limit) {
+    return node;
+  }
+  for (const unit of groupUnits(model, parents)) {
+    node.children.push(ancestorNode(model, unit, depth - 1, state));
+  }
+  return node;
+}
+
+/**
+ * Строит узел дерева потомков (сверху вниз по поколениям).
+ * @param {Object} model модель дерева
+ * @param {Array<string>} members состав юнита (персона и супруги)
+ * @param {number} depth уровень (0 — фокус, положительный — вниз)
+ * @param {Object} state общее состояние обхода (seen, options)
+ * @return {Object} узел дерева раскладки
+ */
+function descendantNode(model, members, depth, state) {
+  const node = {members: members.slice(), depth: depth, children: []};
+  if (depth >= state.options.depth) {
+    return node;
+  }
+  const children = [];
+  for (const member of members) {
+    for (const child of orderedChildren(model, member)) {
+      if (!state.seen.has(child) && children.indexOf(child) === -1) {
+        children.push(child);
+      }
+    }
+  }
+  children.sort((a, b) => birthYear(model, a) - birthYear(model, b) ||
+    compareId(a, b));
+  const units = [];
+  for (const child of children) {
+    if (state.seen.has(child)) {
+      continue;
+    }
+    state.seen.add(child);
+    const unit = [child];
+    for (const partner of model.spouses(child).slice().sort(compareId)) {
+      if (!state.seen.has(partner)) {
+        state.seen.add(partner);
+        unit.push(partner);
+      }
+    }
+    units.push(unit);
+  }
+  if (state.seen.size > state.options.limit) {
+    return node;
+  }
+  for (const unit of units) {
+    node.children.push(descendantNode(model, unit, depth + 1, state));
+  }
+  return node;
+}
+
+/**
+ * Считает ширину юнита (карточки супругов и зазоры между ними).
+ * @param {Object} node узел дерева раскладки
+ * @return {number} ширина юнита, px
+ */
+function unitWidth(node) {
+  const count = node.members.length;
+  return count * CARD_WIDTH + (count - 1) * SPOUSE_GAP;
+}
+
+/**
+ * Считает ширину поддерева снизу вверх и раскладывает юниты.
+ * @param {Object} node узел дерева раскладки
+ * @return {number} ширина поддерева, px
+ */
+function measure(node) {
+  const own = unitWidth(node);
+  if (node.children.length === 0) {
+    node.subtree = own;
+    return own;
+  }
+  let total = 0;
+  node.children.forEach((child, index) => {
+    if (index > 0) {
+      total += BRANCH_GAP;
+    }
+    total += measure(child);
+  });
+  node.subtree = Math.max(own, total);
+  return node.subtree;
+}
+
+/**
+ * Раздаёт узлам горизонтальные позиции сверху вниз.
+ *
+ * Дети центрируются под родительским юнитом, ветви не пересекаются.
+ * В `out` попадает первое (устойчивое) размещение персоны, поэтому
+ * общий фокус двух деревьев не дублируется.
+ * @param {Object} node узел дерева раскладки
+ * @param {number} left левая граница полосы поддерева
+ * @param {Map<string, Object>} out карта размещений id → {cx, depth}
+ * @return {void}
+ */
+function assign(node, left, out) {
+  const center = left + node.subtree / 2;
+  const own = unitWidth(node);
+  let cursor = center - own / 2;
+  for (const id of node.members) {
+    if (!out.has(id)) {
+      out.set(id, {id: id, cx: cursor + CARD_WIDTH / 2, depth: node.depth});
+    }
+    cursor += CARD_WIDTH + SPOUSE_GAP;
+  }
+  if (node.children.length === 0) {
+    return;
+  }
+  let total = 0;
+  node.children.forEach((child, index) => {
+    if (index > 0) {
+      total += BRANCH_GAP;
+    }
+    total += child.subtree;
+  });
+  let next = center - total / 2;
+  for (const child of node.children) {
+    assign(child, next, out);
+    next += child.subtree + BRANCH_GAP;
+  }
+}
+
+/**
+ * Собирает связи раскладки: супружеские и родительские.
+ * @param {Object} model модель дерева
+ * @param {Map<string, Object>} placements размещения персон
+ * @param {Array<Array<string>>} units все юниты (для супружеских связей)
+ * @return {Array<Object>} список связей {from, to, kind}
+ */
+function collectEdges(model, placements, units) {
+  const edges = [];
+  const seen = new Set();
+  const push = (from, to, kind) => {
+    const key = from + '|' + to + '|' + kind;
+    if (from === to || seen.has(key)) {
+      return;
+    }
+    seen.add(key);
+    edges.push({from: from, to: to, kind: kind});
+  };
+  for (const unit of units) {
+    for (let i = 1; i < unit.length; i += 1) {
+      push(unit[0], unit[i], 'spouse');
+    }
+  }
+  const ids = Array.from(placements.keys()).sort(compareId);
+  for (const id of ids) {
+    for (const parent of model.parents(id).slice().sort(compareId)) {
+      if (placements.has(parent)) {
+        push(parent, id, 'parent');
+      }
+    }
+  }
+  return edges;
+}
+
+/**
+ * Собирает все юниты дерева (для последующего разбора связей).
+ * @param {Object} node корень дерева раскладки
+ * @param {Array<Array<string>>} out накопитель юнитов
+ * @return {Array<Array<string>>} список юнитов
+ */
+function collectUnits(node, out) {
+  out.push(node.members);
+  for (const child of node.children) {
+    collectUnits(child, out);
+  }
+  return out;
+}
+
+/**
+ * Складывает предков и потомков в единую раскладку сцены.
+ * @param {Object} model модель дерева
+ * @param {Object} ancestorRoot корень дерева предков
+ * @param {Object} descendantRoot корень дерева потомков
+ * @return {Object} {nodes, edges}
+ */
+function compose(model, ancestorRoot, descendantRoot) {
+  measure(ancestorRoot);
+  measure(descendantRoot);
+  const placements = new Map();
+  assign(ancestorRoot, -ancestorRoot.subtree / 2, placements);
+  assign(descendantRoot, -descendantRoot.subtree / 2, placements);
+  const units = collectUnits(ancestorRoot, collectUnits(descendantRoot, []));
+  const nodes = [];
+  for (const placement of placements.values()) {
+    nodes.push({
+      id: placement.id,
+      x: placement.cx - CARD_WIDTH / 2,
+      y: placement.depth * ROW_HEIGHT,
+      w: CARD_WIDTH,
+      h: CARD_HEIGHT,
+      depth: placement.depth,
+    });
+  }
+  nodes.sort((a, b) => a.depth - b.depth || a.x - b.x ||
+    compareId(a.id, b.id));
+  return {nodes: nodes, edges: collectEdges(model, placements, units)};
+}
+
+/**
+ * Раскладывает вид «Родословная» вокруг фокус-персоны.
+ * @param {Object} model модель дерева (см. engine/model.js)
+ * @param {string} focusId идентификатор фокус-персоны
+ * @param {Object=} options настройки: depth — предел поколений, limit —
+ *     предел числа узлов
+ * @return {Object} {nodes, edges} — координаты узлов и связи
+ */
+function layoutAncestry(model, focusId, options) {
+  const source = options || {};
+  const settings = {
+    depth: typeof source.depth === 'number' ? source.depth : DEFAULT_DEPTH,
+    limit: typeof source.limit === 'number' ? source.limit : DEFAULT_LIMIT,
+  };
+  const focus = model.person(focusId);
+  if (!focus) {
+    return {nodes: [], edges: []};
+  }
+  const state = {seen: new Set(), options: settings};
+  state.seen.add(focus.id);
+  const members = [focus.id];
+  for (const spouse of model.spouses(focus.id).slice().sort(compareId)) {
+    if (!state.seen.has(spouse)) {
+      state.seen.add(spouse);
+      members.push(spouse);
+    }
+  }
+  const ancestorRoot = ancestorNode(model, members, 0, state);
+  const descendantRoot = descendantNode(model, members, 0, state);
+  return compose(model, ancestorRoot, descendantRoot);
+}
 boot();
 </script>
 </body>

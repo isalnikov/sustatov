@@ -1,54 +1,358 @@
 'use strict';
 
 /**
- * Тема оформления «Корнеслов»: стили и токены.
+ * Тема «Архивная классика»: палитра, типографика и стили.
+ *
+ * Модуль отдаёт токены для кода (`TOKENS`) и готовый CSS-текст (`CSS`),
+ * который сборщик вставляет в `<style>` артефакта.
  * @module engine/theme
  */
 
 /**
- * Готовый CSS темы (пергамент).
+ * Токены палитры и типографики (см. спек §2).
+ * @type {Object<string, string>}
+ */
+export const TOKENS = {
+  bg: '#F6EFE3',
+  surface: '#FFFDF8',
+  ink: '#4A3B2A',
+  inkMuted: '#8A7358',
+  line: '#D8C9AE',
+  lineSoft: '#E5D9C2',
+  accent: '#A9713F',
+  gold: '#C9A227',
+  green: '#7C8B6B',
+  ok: '#4E7A5A',
+  warn: '#B07C2A',
+  hyp: '#9A5B4A',
+  fontTitle: 'Georgia, "PT Serif", "Times New Roman", serif',
+  fontUi: 'system-ui, "Segoe UI", Roboto, sans-serif',
+};
+
+/**
+ * Готовый CSS темы «Архивная классика».
  * @type {string}
  */
 export const CSS = `
 :root {
-  --color-bg: #F6EFE3;
-  --color-ink: #4A3B2A;
-  --color-accent: #A9713F;
-  --color-line: #D8C6A8;
-  --font-title: Georgia, 'Times New Roman', serif;
-  --font-text: Georgia, 'Times New Roman', serif;
-  --space: 8px;
+  --bg: #F6EFE3;
+  --surface: #FFFDF8;
+  --ink: #4A3B2A;
+  --ink-muted: #8A7358;
+  --line: #D8C9AE;
+  --line-soft: #E5D9C2;
+  --accent: #A9713F;
+  --gold: #C9A227;
+  --green: #7C8B6B;
+  --ok: #4E7A5A;
+  --warn: #B07C2A;
+  --hyp: #9A5B4A;
+  --font-title: Georgia, "PT Serif", "Times New Roman", serif;
+  --font-ui: system-ui, "Segoe UI", Roboto, sans-serif;
+  --radius: 14px;
+  --shadow: 0 1px 2px rgba(74, 59, 42, 0.10),
+    0 6px 18px rgba(74, 59, 42, 0.08);
+  --speed: 220ms;
+}
+
+* {
+  box-sizing: border-box;
 }
 
 html,
 body {
   margin: 0;
-  padding: 0;
-  background: var(--color-bg);
-  color: var(--color-ink);
-  font-family: var(--font-text);
+  height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 14px;
 }
 
 #app {
-  padding: calc(var(--space) * 4);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 }
 
-#app h1 {
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 18px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.logo {
   margin: 0;
-  color: var(--color-accent);
   font-family: var(--font-title);
+  font-size: 24px;
   font-weight: normal;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+
+.search {
+  flex: 1;
+  max-width: 360px;
+  padding: 7px 12px;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-family: var(--font-ui);
+  font-size: 14px;
+}
+
+.search::placeholder {
+  color: var(--ink-muted);
+}
+
+.toolbar-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.button {
+  padding: 7px 14px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color var(--speed) ease-out,
+    color var(--speed) ease-out;
+}
+
+.button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.button.is-active {
+  color: var(--surface);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 0 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+}
+
+.tab {
+  padding: 10px 16px;
+  color: var(--ink-muted);
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--speed) ease-out;
+}
+
+.tab:hover {
+  color: var(--ink);
+}
+
+.tab.is-active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.tab.is-disabled {
+  color: var(--line);
+  cursor: default;
+}
+
+.workspace {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.canvas {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--line-soft) 1px,
+    transparent 1px);
+  background-size: 24px 24px;
+  cursor: grab;
+}
+
+.canvas.is-dragging {
+  cursor: grabbing;
+}
+
+.viewport {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.edges {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.edge {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+
+.edge-spouse {
+  stroke: var(--gold);
+  stroke-width: 2;
+}
+
+.node {
+  position: absolute;
+  padding: 8px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: border-color var(--speed) ease-out,
+    transform var(--speed) ease-out;
+}
+
+.node:hover {
+  border-color: var(--accent);
+}
+
+.node-name {
+  font-family: var(--font-title);
+  font-size: 15px;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.node-years {
+  margin-top: 2px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+}
+
+.node-badge {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid var(--surface);
+  background: var(--hyp);
+  color: var(--surface);
+  font-size: 11px;
+  line-height: 16px;
+  text-align: center;
+}
+
+.node-badge.is-ok {
+  background: var(--ok);
+}
+
+.panel {
+  width: 300px;
+  padding: 18px;
+  background: var(--surface);
+  border-left: 1px solid var(--line);
+  overflow-y: auto;
+}
+
+.panel-title {
+  margin: 0 0 6px;
+  font-family: var(--font-title);
+  font-size: 20px;
+  font-weight: normal;
+  color: var(--ink);
+}
+
+.panel-note {
+  color: var(--ink-muted);
+  line-height: 1.5;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.legend-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.legend-swatch.is-ok {
+  background: var(--ok);
+}
+
+.legend-swatch.is-hyp {
+  background: var(--hyp);
+}
+
+.legend-swatch.is-spouse {
+  background: var(--gold);
+}
+
+.zoom {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.zoom-button {
+  width: 30px;
+  height: 30px;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.zoom-button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 `;
-
-/**
- * Токены темы для кода.
- * @type {Object<string, string>}
- */
-export const TOKENS = {
-  bg: '#F6EFE3',
-  ink: '#4A3B2A',
-  accent: '#A9713F',
-  line: '#D8C6A8',
-};
