@@ -7,22 +7,22 @@
 
 ```
 .
-├── древо/            ← КАНОН: данные и сборка
-│   ├── Древо_Сустатовы_mpworld_23.12.2026.ged   — экспорт с mp.world (источник, 209 персон)
-│   ├── Древо_Сустатовы_ИСПРАВЛЕННЫЙ.ged          — канонический GEDCOM (208 персон, 72 семьи)
+├── tree/            ← КАНОН: данные и сборка
+│   ├── export.ged   — экспорт с mp.world (источник, 209 персон)
+│   ├── sustatov.ged          — канонический GEDCOM (208 персон, 72 семьи)
 │   ├── tree_corrected.json                       — структурированные данные (persons/families)
-│   ├── build_from_export.py                      — сборщик: GEDCOM → JSON + GEDCOM + презентация
+│   ├── build.py                      — сборщик: GEDCOM → JSON + GEDCOM + презентация
 │   └── presentation/                             — интерактивная визуализация (index.html + data.js)
 │
-├── документы/        ← ИССЛЕДОВАНИЕ: тексты и разборы
+├── docs/        ← ИССЛЕДОВАНИЕ: тексты и разборы
 │   ├── *.md                                       — очерки, сверки, письма, планы
 │   ├── Арзамасские_поместные_акты_..._OCR.txt     — OCR первоисточника
-│   └── изображения/                               — репродукции знамён (тамг)
+│   └── images/                               — репродукции знамён (тамг)
 │
-├── источники/        ← ПЕРВОИСТОЧНИКИ: PDF
+├── sources/        ← ПЕРВОИСТОЧНИКИ: PDF
 │   └── *.pdf (Веселовский, писцовые 1677/78, Демидов, монографии)
 │
-├── архив/            ← УСТАРЕВШЕЕ и ДУБЛИ (см. архив/README.md)
+├── archive/            ← УСТАРЕВШЕЕ и ДУБЛИ (см. archive/README.md)
 │
 ├── scripts/
 │   └── check_mixed_alphabet.py                    — проверка на смешение алфавитов
@@ -37,12 +37,12 @@
 python3 scripts/check_mixed_alphabet.py
 
 # пересобрать дерево из свежего экспорта mp.world
-python3 древо/build_from_export.py
-# → обновляет древо/tree_corrected.json, древо/Древо_Сустатовы_ИСПРАВЛЕННЫЙ.ged,
-#   древо/presentation/data.js и инлайн-данные в древо/presentation/index.html
+python3 tree/build.py
+# → обновляет tree/tree_corrected.json, tree/sustatov.ged,
+#   tree/presentation/data.js и инлайн-данные в tree/presentation/index.html
 
 # открыть визуализацию
-# браузером: древо/presentation/index.html
+# браузером: tree/presentation/index.html
 ```
 
 ## Текущее состояние (23.12.2026)

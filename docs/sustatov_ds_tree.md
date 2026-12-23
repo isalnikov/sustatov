@@ -240,7 +240,7 @@
 ---
 
 ## 7. Источники
-1. GEDCOM: ../архив/gedcom/MyHeritage_GEDCOM_749073761_686021731_1_2025-02-02.ged
+1. GEDCOM: ../archive/gedcom/MyHeritage_GEDCOM_749073761_686021731_1_2025-02-02.ged
 2. ВГД-форум №86148: forum.vgd.ru/2339/86148/ (p2502352, p2578444)
 3. sarpust.ru — мемуары Н.Г. Сустатова
 4. pamyat-naroda.ru — Григорий 1912 (spisok2324860)

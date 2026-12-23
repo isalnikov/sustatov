@@ -80,7 +80,7 @@ rootlore/
 │   ├── labels.js        русские подписи интерфейса
 │   └── main.js          старт, hash-роутинг, состояние, горячие клавиши
 ├── data/
-│   └── tree.json        наше дерево по умолчанию (из древо/tree_corrected.json)
+│   └── tree.json        наше дерево по умолчанию (из tree/tree_corrected.json)
 ├── build.py             инлайнер: модули + CSS + data → один index.html
 ├── tests/               *.test.js (node --test)
 ├── package.json         ТОЛЬКО dev-инструменты (eslint) — артефакт от них не зависит
@@ -105,7 +105,7 @@ rootlore/
 
 **Внутренняя модель** (в памяти): `id → {name, sex, birth{Y,M,D,raw}, death{...}, status, source, parents[], children[], spouses[]}`. Статус выводится из наличия источника: есть архивный источник → CONFIRMED, иначе HYPOTHESIS (как в текущей презентации).
 
-**Формат `data/tree.json`** — как `древо/tree_corrected.json`: `{persons:[{id,name,birth,death,sex,note,source,parents,fams}], families:[{id,h,w,ch,mdate}]}`.
+**Формат `data/tree.json`** — как `tree/tree_corrected.json`: `{persons:[{id,name,birth,death,sex,note,source,parents,fams}], families:[{id,h,w,ch,mdate}]}`.
 
 **GEDCOM (вход).** Поддержка 5.5.1: `INDI`, `FAM`, `NAME/GIVN/SURN/_MARNM`, `SEX`, `BIRT/DEAT` + `DATE`, `NOTE/CONC/CONT`, `FAMS/FAMC/HUSB/WIFE/CHIL`, `MARR`. Кодировки: **UTF-8 и CP1251** (определение по `1 CHAR` и эвристике).
 

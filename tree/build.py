@@ -2,17 +2,17 @@
 # -*- coding: utf-8 -*-
 """Сборка «исправленного» древа Сустатовых напрямую из свежего экспорта mp.world (GEDCOM).
 
-Источник: opencode/Древо_Сустатовы_mpworld_23.12.2026.ged (209 персон, 78 семей).
+Источник: tree/export.ged (209 персон, 78 семей).
 Выход:
-  opencode/tree_corrected.json              — структурированные persons/families
-  opencode/Древо_Сустатовы_ИСПРАВЛЕННЫЙ.ged — нормализованный GEDCOM (читаемые имена, примечания)
-  opencode/presentation/data.js             — данные для презентации
-  opencode/presentation/index.html          — обновляется инлайн-блок window.TREE_DATA
+  tree/tree_corrected.json              — структурированные persons/families
+  tree/sustatov.ged — нормализованный GEDCOM (читаемые имена, примечания)
+  tree/presentation/data.js             — данные для презентации
+  tree/presentation/index.html          — обновляется инлайн-блок window.TREE_DATA
 """
 import json, re, os, datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SRC  = os.path.join(HERE, 'Древо_Сустатовы_mpworld_23.12.2026.ged')
+SRC  = os.path.join(HERE, 'export.ged')
 
 raw = open(SRC, encoding='utf-8').read().splitlines()
 
@@ -360,7 +360,7 @@ for f in families_out:
     if md: lines.append('1 MARR'); lines.append(f'2 DATE {md}')
 lines.append('0 TRLR')
 ged = '\n'.join(lines) + '\n'
-open(os.path.join(HERE, 'Древо_Сустатовы_ИСПРАВЛЕННЫЙ.ged'), 'w', encoding='utf-8').write(ged)
+open(os.path.join(HERE, 'sustatov.ged'), 'w', encoding='utf-8').write(ged)
 
 # ---------- data.js ----------
 def pname(p): return p['name']
@@ -390,12 +390,12 @@ report = [{'id': newid(d_['xref']), 'name': d_['name'], 'surname': d_['surname']
            'maiden': d_['maiden'], 'kind': d_['kind'], 'birth': d_['birth'],
            'mpworld_id': d_['xref']} for d_ in derived]
 json.dump({'derived': report, 'presurname': [p['xref'] for p in presurname]},
-          open(os.path.join(HERE, 'вывод_фамилий.json'), 'w', encoding='utf-8'),
+          open(os.path.join(HERE, 'surnames.json'), 'w', encoding='utf-8'),
           ensure_ascii=False, indent=1)
 
-rep_path = os.path.join(os.path.dirname(HERE), 'документы', 'Фамилии_отчёт.md')
+rep_path = os.path.join(os.path.dirname(HERE), 'docs', 'surnames.md')
 md = ['# Отчёт: вывод фамилий (Подпроект 3)', '',
-      f'> Составлено {datetime.date.today().strftime("%d.%m.%Y")} сборщиком `древо/build_from_export.py`.',
+      f'> Составлено {datetime.date.today().strftime("%d.%m.%Y")} сборщиком `tree/build.py`.',
       f'> Выведено фамилий: **{len(derived)}**. До-фамильный период (без присвоения): **{len(presurname)}** персон.', '',
       'Правила: дети берут фамилию отца; жёны — фамилию по мужу (+ девичья от отца, если известен);',
       'до ~1700 г. фамилии НЕ присваиваются (анахронизм). Все выведенные фамилии — **PROBABLE**.', '',
