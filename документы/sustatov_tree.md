@@ -828,7 +828,7 @@
 - **Роль:** прямая
 - **Статус:** CONFIRMED
 - **Примечания:** COVID-19; 2 брака
-- **Источники:** GEDCOM @I500001@, MyHeritage, isustatov.html
+- **Источники:** GEDCOM @I500001@, MyHeritage, i../архив/визуализации/sustatov.html
 
 ### I500088 — Дмитрий Ермолин
 
@@ -1109,8 +1109,8 @@
 
 ## Источники
 
-- GEDCOM: `MyHeritage_GEDCOM_749073761_686021731_1_2025-02-02.ged`
+- GEDCOM: `../архив/gedcom/MyHeritage_GEDCOM_749073761_686021731_1_2025-02-02.ged`
 - [VGD Кошелиха](https://forum.vgd.ru/2339/86148/)
 - [VGD Сыресево](https://forum.vgd.ru/2339/75748/)
 - [Мемуары Н.Г. Сустатова](https://sarpust.ru/memuary/)
-- `todo.md`, `isustatov.html`
+- `todo.md`, `i../архив/визуализации/sustatov.html`

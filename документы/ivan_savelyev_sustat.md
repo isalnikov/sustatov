@@ -192,6 +192,6 @@
 | [`Никита_Иванович.md`](Никита_Иванович.md) | Никита, ревизии |
 | [`smutnoevremia_sustatov.md`](smutnoevremia_sustatov.md) | XVI–XVII, мурзы |
 | `people/D00.json`, `D02.json`, `D03.json` | Узлы дерева |
-| `cursor/todo.md` | Рабочий журнал |
+| `../архив/../архив/cursor/todo.md` | Рабочий журнал |
 
 *Составлено 09.09.2026.*

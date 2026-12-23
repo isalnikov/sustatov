@@ -16,7 +16,7 @@ LAT = re.compile(r'[A-Za-z]')
 # Код (.py/.js) по правилу исключён: там допустимы латиница/regex/транслитерации.
 EXTS = ('.md', '.txt', '.html', '.json', '.ged', '.css', '.csv')
 SKIP_FILES = {'AGENTS.md', 'check_mixed_alphabet.py'}  # содержат примеры «грязных» слов
-TOKEN = re.compile(r"[A-Za-zА-Яа-яЁёІіѢѣѲѳѴѵ/_.\-]+")
+TOKEN = re.compile(r"[A-Za-zА-Яа-яЁёІіѢѣѲѳѴѵ0-9/_.\-]+")
 
 
 def is_legit(tok: str) -> bool:

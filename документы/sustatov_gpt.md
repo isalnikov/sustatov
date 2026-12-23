@@ -372,7 +372,7 @@
 
 зафиксировано в списках мордовских имен Н.Ф."
 [2]: https://www.vostlit.info/Texts/Dokumenty/Russ/XVII/1660-1680/Perep_kniga_alatyr_1671/text3.htm?utm_source=chatgpt.com "ПРЕДИСЛОВИЕ"
-[3]: https://www.niign.ru/knigi/mordovskij-frontir-v-zerkale.pdf?utm_source=chatgpt.com "D:\издания 2017 года\Российская государственная библиотека\мордовский фронтир  в зеркале приказной статистики\НИИГН - Мордовский фронтир..."
+[3]: https://www.niign.ru/knigi/../источники/../источники/mordovskij-frontir-v-zerkale.pdf?utm_source=chatgpt.com "D:\издания 2017 года\Российская государственная библиотека\мордовский фронтир  в зеркале приказной статистики\НИИГН - Мордовский фронтир..."
 [4]: https://arzemas.ru/arzamasskie-ocherki/oberegatelnaja-pamjat-carja-ioanna-vasilevicha-mordovskim-murzam-i-knjazjam-1572-goda-54.html?utm_source=chatgpt.com "Оберегательная память царя Иоанна Васильевича мордовским мурзам и князьям 1572 года"
 [5]: https://forum.vgd.ru/post/2339/86148/p2879430.htm?utm_source=chatgpt.com "Кошелиха (Камкина Мордовская) - Генеалогический форум ВГД"
 [6]: https://forum.vgd.ru/2339/86148/160.htm?utm_source=chatgpt.com "Кошелиха (Камкина Мордовская). Страница: 17 - Форум ВГД"

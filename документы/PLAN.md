@@ -1,9 +1,9 @@
 # План работ
 
 1. [x] Обновить чек-лист правок (`Правки_mpworld_список.md`, разделы A–H)
-2. [ ] Собрать чистый датасет дерева (из mp.world) → `opencode/tree_data_corrected.json`
-3. [ ] Сгенерировать исправленный GEDCOM → `opencode/Древо_Сустатовы_ИСПРАВЛЕННЫЙ.ged`
-4. [ ] Собрать презентацию HTML5+CSS3+JS с навигацией → `opencode/presentation/index.html`
+2. [ ] Собрать чистый датасет дерева (из mp.world) → `../древо/tree_corrected.json`
+3. [ ] Сгенерировать исправленный GEDCOM → `../древо/Древо_Сустатовы_ИСПРАВЛЕННЫЙ.ged`
+4. [ ] Собрать презентацию HTML5+CSS3+JS с навигацией → `../древо/presentation/index.html`
 5. [ ] Внести правки на mp.world (даты, браки, новые персоны, комментарии, ссылки)
 6. [ ] Экспортировать финальный GEDCOM с mp.world
 7. [ ] git commit + push в github.com/isalnikov/sustatov

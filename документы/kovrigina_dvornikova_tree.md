@@ -166,7 +166,7 @@
 | Индекс браков 1855–1918 (p2879430) | [post](https://forum.vgd.ru/post/2339/86148/p2879430.htm) | **0** | **0** |
 | Ревизия 1858 (p2802627) | [post](https://forum.vgd.ru/post/2339/86148/p2802627.htm) | **0** | **0** |
 | Метрики 1880-е (p2925910) | [post](https://forum.vgd.ru/post/2339/86148/p2925910.htm) | **0** | **0** |
-| 30 страниц темы (extract JSON) | `cursor/data/vgd_koshelikha_extract.json` | **0** персон | **0** |
+| 30 страниц темы (extract JSON) | `../архив/../архив/cursor/data/vgd_koshelikha_extract.json` | **0** персон | **0** |
 
 **Интерпретация:** Ковригины и Дворниковы **не попали в опубликованные на форуме выписки** по Сустатовым/ревизии 1858. Фамилии числятся среди кошелихинских (`history.md`), но **ещё не расшифрованы** в открытых постах. Вероятно **«пришлые»** (не в ревизии 1858) или в других дворах/листах.
 
@@ -256,10 +256,10 @@
 
 ## Файлы проекта
 
-- GEDCOM: `cursor/MyHeritage_GEDCOM_749073761_686021731_1_2025-02-02.ged`
-- JSON персон: `opencode/people/F01–F05.json`, `SP08.json`
-- Материнское дерево: `opencode/maternal_tree_data.json`, `opencode/maternal_tree.html`
-- Общая сводка: `opencode/материнские_ветви.md` §3
+- GEDCOM: `../архив/gedcom/MyHeritage_GEDCOM_749073761_686021731_1_2025-02-02.ged`
+- JSON персон: `../архив/people/F01–F05.json`, `SP08.json`
+- Материнское дерево: `../архив/json/maternal_tree_data.json`, `../архив/визуализации/maternal_tree.html`
+- Общая сводка: `материнские_ветви.md` §3
 
 ---
 
