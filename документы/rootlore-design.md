@@ -63,7 +63,7 @@ rootlore/
 │   ├── upload.js        поле файла + drag&drop, отчёт валидации, переключение набора данных
 │   ├── dataset.js       нормализация во внутреннюю модель
 │   ├── model.js         связи: предки/потомки, поколения, поиск
-│   ├── relationship.js  кратчайший путь родства + текстовая степень
+│   ├── kinship.js       кратчайший путь родства + текстовая степень
 │   ├── render.js        SVG-примитивы: узлы, кривые, подписи, бейджи
 │   ├── views.js         реестр видов (имя, иконка, раскладка+рендер, домен зума)
 │   ├── layouts/
@@ -73,18 +73,22 @@ rootlore/
 │   │   ├── descendants.js   «Дерево потомков»
 │   │   ├── register.js      «Поколенная роспись»
 │   │   └── timeline.js      «Таймлайн»
-│   ├── person-panel.js  панель персоны (данные, статус, источник, родство)
+│   ├── panel.js         панель персоны (данные, статус, источник, родство)
 │   ├── search.js        поиск и фильтры (имя/годы/статус/место)
-│   ├── theme-archive.js токены темы «Архивная классика» (+ тёмная)
+│   ├── theme.js         токены темы «Архивная классика» (+ тёмная)
 │   ├── privacy.js       «Публичный режим» — маскировка живых
-│   ├── i18n.js          русские подписи интерфейса
+│   ├── labels.js        русские подписи интерфейса
 │   └── main.js          старт, hash-роутинг, состояние, горячие клавиши
 ├── data/
 │   └── tree.json        наше дерево по умолчанию (из древо/tree_corrected.json)
 ├── build.py             инлайнер: модули + CSS + data → один index.html
 ├── tests/               *.test.js (node --test)
+├── package.json         ТОЛЬКО dev-инструменты (eslint) — артефакт от них не зависит
+├── .eslintrc.json       правила стиля (Google)
 └── index.html           АРТЕФАКТ (самодостаточный)
 ```
+
+**Конвенции имён.** Имена файлов и папок — **английские, по одному слову** (`gedcom.js`, `panel.js`, `theme.js`, `kinship.js`, `build.py`). Данные — тоже по-английски (`data/tree.json`). Код — английский, комментарии — русские, интерфейс — русский.
 
 **Сборка.** `python3 rootlore/build.py` читает модули, CSS и `data/tree.json`, инлайнит их в `rootlore/index.html`. Без внешних зависимостей. Проверка сборки: в результате нет строк `<script src`, `<link rel="stylesheet"`, `http://`, `https://`.
 
@@ -93,7 +97,7 @@ rootlore/
 - `dataset.normalize(parsed) → Model`; `Model` даёт `person(id)`, `parents(id)`, `children(id)`, `spouses(id)`.
 - `layout(model, focusId, options) → {nodes:[{id,x,y,w,h}], edges:[{from,to,kind,path}]}` — чистая функция (тестируема).
 - `render(svg, layoutResult, theme)` — рисует; обработчики — в `main.js`.
-- `relationship.describe(model, aId, bId) → {path:[ids], text:"двоюродный брат"}`.
+- `kinship.describe(model, aId, bId) → {path:[ids], text:"двоюродный брат"}`.
 
 ---
 
@@ -240,3 +244,16 @@ rootlore/
 - **Батчинг через `requestAnimationFrame`** для зума/пана (один кадр на кадр), инерция.
 
 Итог: тот же уровень удобства, но легче по рендеру и с миникартой/отсечением.
+
+---
+
+## 13. Линтер и стиль кода (Google)
+
+- **ESLint** + **eslint-config-google** (Google JavaScript Style Guide) — это **dev-инструменты**: живут в `rootlore/package.json` (раздел `devDependencies`) и `rootlore/.eslintrc.json`. Сам `index.html` и движок от них **не зависят**.
+- Версии: `eslint@^8` (поддерживает shareable-конфиг в формате `.eslintrc`), `eslint-config-google@^0.14`.
+- Конфиг: `extends:["google"]`, `env:{browser:true,node:true}`, `parserOptions:{ecmaVersion:2022,sourceType:"module"}`; при необходимости отключаем правила, несовместимые с ES-модулями.
+- **Комментарии в коде — русские** (правилам стиля не мешает).
+- Команды (в `rootlore/`): `npm run lint` · `npm run test` · `npm run build`.
+- `node_modules/` — в `.gitignore`, в артефакт не попадает.
+- **Фолбэк без сети:** `python3 rootlore/lint.py` — `node --check` по каждому модулю + базовые проверки (нет `var`, нет `==`), чтобы линт работал и офлайн.
+- Базовый стиль: 2 пробела, `'use strict'`, `const`/`let` (без `var`), JSDoc-комментарии на русском.
