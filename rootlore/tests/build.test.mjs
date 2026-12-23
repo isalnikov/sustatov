@@ -1,8 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {readFileSync} from 'node:fs';
-import {dirname, join, resolve} from 'node:path';
+import {readdirSync, readFileSync} from 'node:fs';
+import {basename, dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -64,4 +64,38 @@ test('артефакт содержит данные дерева', () => {
   assert.equal(actual.persons.length, expected.persons.length);
   assert.equal(actual.families.length, expected.families.length);
   assert.equal(actual.persons.length, 208);
+});
+
+// Сборщик склеивает модули в один классический скрипт, поэтому
+// одноимённые верхнеуровневые объявления молча перекрывают друг друга
+// (так `birthYear` из search.js затёр `birthYear` из ancestry.js).
+test('модули движка не дублируют верхнеуровневые имена', () => {
+  const dirs = [join(root, 'engine'), join(root, 'engine', 'layouts')];
+  const files = [];
+  for (const dir of dirs) {
+    for (const name of readdirSync(dir)) {
+      if (name.endsWith('.js')) {
+        files.push(join(dir, name));
+      }
+    }
+  }
+  const pattern = new RegExp('^(?:export\\s+)?(?:async\\s+)?' +
+      '(?:function|const|let|class)\\s+([A-Za-z_$][\\w$]*)');
+  const seen = new Map();
+  const duplicates = [];
+  for (const file of files) {
+    for (const line of readFileSync(file, 'utf8').split('\n')) {
+      const match = pattern.exec(line);
+      if (!match) {
+        continue;
+      }
+      if (seen.has(match[1])) {
+        duplicates.push(match[1] + ': ' + basename(seen.get(match[1])) +
+            ', ' + basename(file));
+      } else {
+        seen.set(match[1], file);
+      }
+    }
+  }
+  assert.deepEqual(duplicates, []);
 });

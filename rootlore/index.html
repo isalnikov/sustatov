@@ -206,8 +206,10 @@ body {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
+  overflow: hidden;
   cursor: pointer;
   transition: border-color var(--speed) ease-out,
+    opacity var(--speed) ease-out,
     transform var(--speed) ease-out;
 }
 
@@ -215,11 +217,20 @@ body {
   border-color: var(--accent);
 }
 
+.node.dimmed {
+  opacity: 0.25;
+}
+
 .node-name {
   font-family: var(--font-title);
   font-size: 15px;
   line-height: 1.2;
   color: var(--ink);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
 }
 
 .node-years {
@@ -325,6 +336,197 @@ body {
 .zoom-button:hover {
   border-color: var(--accent);
   color: var(--accent);
+}
+
+.searchbox {
+  position: relative;
+  flex: 1;
+  max-width: 360px;
+}
+
+.searchbox .search {
+  width: 100%;
+  max-width: none;
+}
+
+.search-results {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.search-results[hidden] {
+  display: none;
+}
+
+.search-hit {
+  display: block;
+  width: 100%;
+  padding: 7px 10px;
+  color: var(--ink);
+  background: none;
+  border: none;
+  border-radius: 8px;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.search-hit:hover {
+  background: var(--bg);
+  color: var(--accent);
+}
+
+.search-empty {
+  padding: 7px 10px;
+  color: var(--ink-muted);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 8px 18px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.filters-title {
+  font-family: var(--font-title);
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.filter-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.filter-year {
+  width: 68px;
+  padding: 5px 8px;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-family: var(--font-ui);
+  font-size: 13px;
+}
+
+.filter-status {
+  padding: 5px 8px;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-family: var(--font-ui);
+  font-size: 13px;
+}
+
+.filter-alive {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+
+.panel-sub {
+  margin: 0 0 8px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+}
+
+.panel-badge {
+  display: inline-block;
+  margin-bottom: 12px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--surface);
+  background: var(--hyp);
+}
+
+.panel-badge.is-ok {
+  background: var(--ok);
+}
+
+.panel-section {
+  margin-bottom: 14px;
+}
+
+.panel-heading {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: normal;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.panel-text {
+  margin: 0;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.panel-links {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.panel-link {
+  display: block;
+  width: 100%;
+  padding: 3px 0;
+  color: var(--accent);
+  background: none;
+  border: none;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.panel-link:hover {
+  text-decoration: underline;
+}
+
+.panel-empty {
+  color: var(--ink-muted);
+}
+
+.panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.panel-actions .button[disabled] {
+  color: var(--line);
+  cursor: default;
+}
+
+.panel-actions .button[disabled]:hover {
+  border-color: var(--line);
+  color: var(--line);
 }
 </style>
 </head>
@@ -1006,6 +1208,75 @@ function validateGedcom(parsed) {
   }
   return {ok: errors.length === 0, errors: errors, warnings: warnings};
 }
+// --- labels.js ---
+'use strict';
+
+/**
+ * Русские подписи интерфейса «Корнеслов».
+ *
+ * Все видимые пользователю строки собраны в словаре `ru`, чтобы текст
+ * правился в одном месте. `t(key)` отдаёт подпись по ключу, а при
+ * опечатке возвращает сам ключ — интерфейс не падает.
+ * @module engine/labels
+ */
+
+/**
+ * Словарь подписей: ключ (английский) → текст (русский, кириллица).
+ * @type {Object<string, string>}
+ */
+const ru = {
+  appTitle: 'Корнеслов',
+  searchPlaceholder: 'Поиск персоны',
+  searchEmpty: 'Ничего не найдено',
+  openGedcom: 'Открыть GEDCOM',
+  publicMode: 'Публичный режим',
+  theme: 'Тема',
+
+  filters: 'Фильтры',
+  filterYears: 'Годы',
+  filterFrom: 'от',
+  filterTo: 'до',
+  filterStatus: 'Статус',
+  statusAll: 'Все',
+  statusConfirmed: 'Подтверждено',
+  statusHypothesis: 'Гипотеза',
+  aliveOnly: 'Только живые',
+  reset: 'Сбросить',
+
+  panelTitle: 'Персона',
+  panelHint: 'Выберите персону на холсте, чтобы увидеть карточку.',
+  datesUnknown: 'даты неизвестны',
+  badgeConfirmed: '✅ подтверждено',
+  badgeHypothesis: '❓ гипотеза',
+  note: 'Примечание',
+  source: 'Источник',
+  parents: 'Родители',
+  spouses: 'Супруги',
+  children: 'Дети',
+  empty: '—',
+  focus: 'В фокус',
+  link: 'Связь с…',
+  linkHint: 'Будет доступно в следующей задаче',
+
+  legendConfirmed: 'CONFIRMED — есть источник',
+  legendHypothesis: 'HYPOTHESIS — требует проверки',
+  legendMarriage: 'брак',
+  countPersons: 'персон',
+  countFamilies: 'семей',
+  zoomIn: 'Увеличить',
+  zoomOut: 'Уменьшить',
+  fit: 'Уместить всё',
+};
+
+/**
+ * Возвращает подпись по ключу (при отсутствии — сам ключ).
+ * @param {string} key ключ подписи
+ * @return {string} русский текст или ключ
+ */
+function t(key) {
+  const text = ru[key];
+  return text === undefined ? String(key) : text;
+}
 // --- main.js ---
 'use strict';
 
@@ -1018,6 +1289,9 @@ function validateGedcom(parsed) {
  * `requestAnimationFrame` с лёгкой инерцией.
  * @module engine/main
  */
+
+
+
 
 
 
@@ -1053,18 +1327,50 @@ function el(tag, className, text) {
 }
 
 /**
- * Выбирает фокус по умолчанию: первая персона с детьми, иначе первая.
+ * Считает число потомков персоны (обход без зацикливания).
+ * @param {Object} model модель дерева
+ * @param {string} id идентификатор персоны
+ * @return {number} число потомков (без самой персоны)
+ */
+function descendantsCount(model, id) {
+  const seen = new Set([id]);
+  const stack = [id];
+  while (stack.length > 0) {
+    const current = stack.pop();
+    for (const child of model.children(current)) {
+      if (!seen.has(child)) {
+        seen.add(child);
+        stack.push(child);
+      }
+    }
+  }
+  return seen.size - 1;
+}
+
+/**
+ * Выбирает фокус по умолчанию: персона с наибольшим числом потомков.
+ *
+ * Обход не зацикливается (множество посещённых). При равенстве числа
+ * потомков берётся старшая по году рождения, затем — меньший id.
  * @param {Object} model модель дерева
  * @return {?string} идентификатор фокус-персоны
  */
 function pickFocus(model) {
+  let best = null;
+  let bestSize = -1;
+  let bestYear = 0;
   for (const person of model.persons.values()) {
-    if (model.children(person.id).length > 0) {
-      return person.id;
+    const size = descendantsCount(model, person.id);
+    const year = person.birth && person.birth.y ? person.birth.y : Infinity;
+    if (best === null || size > bestSize ||
+        (size === bestSize && year < bestYear) ||
+        (size === bestSize && year === bestYear && person.id < best.id)) {
+      best = person;
+      bestSize = size;
+      bestYear = year;
     }
   }
-  const first = model.persons.values().next();
-  return first.done ? null : first.value.id;
+  return best ? best.id : null;
 }
 
 /**
@@ -1324,30 +1630,111 @@ function createCamera(canvas, viewport) {
 }
 
 /**
- * Строит шапку с логотипом, поиском и заглушками кнопок.
- * @return {Element} элемент .toolbar
+ * Строит шапку с логотипом, поиском и кнопками-заглушками.
+ * @return {Object} {bar, search, results} — элементы шапки
  */
 function buildToolbar() {
   const bar = el('header', 'toolbar');
-  bar.appendChild(el('h1', 'logo', 'Корнеслов'));
+  bar.appendChild(el('h1', 'logo', t('appTitle')));
 
+  const box = el('div', 'searchbox');
   const search = el('input', 'search');
   search.type = 'search';
-  search.placeholder = 'Поиск персоны';
-  search.setAttribute('aria-label', 'Поиск персоны');
-  bar.appendChild(search);
+  search.placeholder = t('searchPlaceholder');
+  search.setAttribute('aria-label', t('searchPlaceholder'));
+  const results = el('ul', 'search-results');
+  results.hidden = true;
+  box.appendChild(search);
+  box.appendChild(results);
+  bar.appendChild(box);
 
   const actions = el('div', 'toolbar-actions');
-  const gedcom = el('button', 'button', 'Открыть GEDCOM');
+  const gedcom = el('button', 'button', t('openGedcom'));
   gedcom.type = 'button';
-  const publicMode = el('button', 'button', 'Публичный режим');
+  const publicMode = el('button', 'button', t('publicMode'));
   publicMode.type = 'button';
-  const theme = el('button', 'button', 'Тема');
+  const theme = el('button', 'button', t('theme'));
   theme.type = 'button';
   actions.appendChild(gedcom);
   actions.appendChild(publicMode);
   actions.appendChild(theme);
   bar.appendChild(actions);
+  return {bar: bar, search: search, results: results};
+}
+
+/**
+ * Строит компактную панель фильтров (годы, статус, «только живые»).
+ *
+ * Панель ничего не перестраивает: при любом изменении она лишь зовёт
+ * `onChange` с текущими настройками фильтра.
+ * @param {Function} onChange обработчик настроек фильтра
+ * @return {Element} элемент .filters
+ */
+function buildFilters(onChange) {
+  const bar = el('div', 'filters');
+  bar.appendChild(el('span', 'filters-title', t('filters')));
+
+  const years = el('span', 'filter-group');
+  years.appendChild(el('span', null, t('filterYears')));
+  const from = el('input', 'filter-year');
+  from.type = 'number';
+  from.placeholder = t('filterFrom');
+  from.setAttribute('aria-label', t('filterFrom'));
+  const dash = el('span', null, '–');
+  const to = el('input', 'filter-year');
+  to.type = 'number';
+  to.placeholder = t('filterTo');
+  to.setAttribute('aria-label', t('filterTo'));
+  years.appendChild(from);
+  years.appendChild(dash);
+  years.appendChild(to);
+  bar.appendChild(years);
+
+  const status = el('label', 'filter-group');
+  status.appendChild(el('span', null, t('filterStatus')));
+  const select = el('select', 'filter-status');
+  for (const pair of [
+    ['all', t('statusAll')],
+    ['CONFIRMED', t('statusConfirmed')],
+    ['HYPOTHESIS', t('statusHypothesis')],
+  ]) {
+    const option = el('option', null, pair[1]);
+    option.value = pair[0];
+    select.appendChild(option);
+  }
+  status.appendChild(select);
+  bar.appendChild(status);
+
+  const alive = el('label', 'filter-alive');
+  const aliveBox = el('input');
+  aliveBox.type = 'checkbox';
+  alive.appendChild(aliveBox);
+  alive.appendChild(el('span', null, t('aliveOnly')));
+  bar.appendChild(alive);
+
+  const reset = el('button', 'button', t('reset'));
+  reset.type = 'button';
+  bar.appendChild(reset);
+
+  const emit = () => {
+    onChange({
+      years: [from.value === '' ? null : Number(from.value),
+        to.value === '' ? null : Number(to.value)],
+      status: select.value,
+      aliveOnly: aliveBox.checked,
+    });
+  };
+  from.addEventListener('input', emit);
+  to.addEventListener('input', emit);
+  select.addEventListener('change', emit);
+  aliveBox.addEventListener('change', emit);
+  reset.addEventListener('click', () => {
+    from.value = '';
+    to.value = '';
+    select.value = 'all';
+    aliveBox.checked = false;
+    emit();
+  });
   return bar;
 }
 
@@ -1401,22 +1788,23 @@ function legendItem(swatchClass, text) {
  */
 function buildLegend(counts, handlers) {
   const legend = el('footer', 'legend');
-  legend.appendChild(legendItem('is-ok', 'CONFIRMED — есть источник'));
-  legend.appendChild(legendItem('is-hyp', 'HYPOTHESIS — требует проверки'));
-  legend.appendChild(legendItem('is-spouse', 'брак'));
+  legend.appendChild(legendItem('is-ok', t('legendConfirmed')));
+  legend.appendChild(legendItem('is-hyp', t('legendHypothesis')));
+  legend.appendChild(legendItem('is-spouse', t('legendMarriage')));
   legend.appendChild(el('span', 'legend-item',
-      counts.persons + ' персон · ' + counts.families + ' семей'));
+      counts.persons + ' ' + t('countPersons') + ' · ' +
+      counts.families + ' ' + t('countFamilies')));
 
   const zoom = el('div', 'zoom');
   const minus = el('button', 'zoom-button', '−');
   minus.type = 'button';
-  minus.title = 'Уменьшить';
+  minus.title = t('zoomOut');
   minus.addEventListener('click', handlers.onZoomOut);
   const plus = el('button', 'zoom-button', '+');
   plus.type = 'button';
-  plus.title = 'Увеличить';
+  plus.title = t('zoomIn');
   plus.addEventListener('click', handlers.onZoomIn);
-  const fit = el('button', 'button', 'Уместить всё');
+  const fit = el('button', 'button', t('fit'));
   fit.type = 'button';
   fit.addEventListener('click', handlers.onFit);
   zoom.appendChild(minus);
@@ -1439,23 +1827,21 @@ function boot() {
   const model = normalize(data && Array.isArray(data.persons) ?
     data : {persons: [], families: []});
 
-  const state = {view: 'ancestry', focus: pickFocus(model)};
+  const state = {view: 'ancestry', focus: pickFocus(model), allowed: null};
+  const filter = {years: [null, null], status: 'all', aliveOnly: false};
 
   const canvas = el('div', 'canvas');
   const viewport = el('div', 'viewport');
   canvas.appendChild(viewport);
   const camera = createCamera(canvas, viewport);
 
-  const panelTitle = el('h2', 'panel-title', 'Персона');
-  const panelNote = el('p', 'panel-note',
-      'Выберите персону на холсте, чтобы увидеть карточку.');
   const panel = el('aside', 'panel');
-  panel.appendChild(panelTitle);
-  panel.appendChild(panelNote);
 
   const workspace = el('div', 'workspace');
   workspace.appendChild(canvas);
   workspace.appendChild(panel);
+
+  const toolbar = buildToolbar();
 
   let tabs = null;
   let lastBounds = {minX: 0, minY: 0, width: 0, height: 0};
@@ -1478,6 +1864,30 @@ function boot() {
   }
 
   /**
+   * Приглушает узлы, не прошедшие фильтр (класс `dimmed`).
+   * @return {void}
+   */
+  function paintDim() {
+    for (const node of viewport.querySelectorAll('.node')) {
+      const on = state.allowed === null || state.allowed.has(node.dataset.id);
+      node.classList.toggle('dimmed', !on);
+    }
+  }
+
+  /**
+   * Пересчитывает множество разрешённых персон по текущим фильтрам.
+   *
+   * Раскладка не меняется: несовпавшие узлы лишь получают `dimmed`.
+   * @return {void}
+   */
+  function applyFilter() {
+    const active = filter.status !== 'all' || filter.aliveOnly ||
+      filter.years[0] !== null || filter.years[1] !== null;
+    state.allowed = active ? new Set(filterPersons(model, filter)) : null;
+    paintDim();
+  }
+
+  /**
    * Пересобирает сцену активного вида.
    * @return {void}
    */
@@ -1497,6 +1907,7 @@ function boot() {
       camera.fit(lastBounds);
     }
     camera.paint();
+    paintDim();
   }
 
   /**
@@ -1528,28 +1939,76 @@ function boot() {
   }
 
   /**
-   * Делает персону фокусом и обновляет панель-заглушку.
+   * Делает персону фокусом и открывает её карточку в панели.
    * @param {string} id идентификатор персоны
    * @return {void}
    */
   function select(id) {
     state.focus = id;
-    const person = model.person(id);
-    if (person) {
-      panelTitle.textContent = person.name || person.id;
-      const years = yearsOf(person);
-      panelNote.textContent = years ?
-        'Годы: ' + years + '. Карточка персоны — в следующей задаче.' :
-        'Карточка персоны — в следующей задаче.';
-    }
+    openPanel(panel, model, id, {onFocus: select, onLink: () => {}});
     draw();
   }
+
+  /**
+   * Показывает выпадающий список совпадений поиска (до 20).
+   * @return {void}
+   */
+  function runSearch() {
+    const query = toolbar.search.value;
+    toolbar.results.textContent = '';
+    if (!query || query.trim() === '') {
+      toolbar.results.hidden = true;
+      return;
+    }
+    const ids = find(model, query).slice(0, 20);
+    if (ids.length === 0) {
+      toolbar.results.appendChild(el('li', 'search-empty', t('searchEmpty')));
+    }
+    for (const id of ids) {
+      const person = model.person(id);
+      const item = el('li', 'search-item');
+      const hit = el('button', 'search-hit', person ? person.name : id);
+      hit.type = 'button';
+      hit.addEventListener('click', () => {
+        select(id);
+        toolbar.search.value = person ? person.name : id;
+        toolbar.results.hidden = true;
+      });
+      item.appendChild(hit);
+      toolbar.results.appendChild(item);
+    }
+    toolbar.results.hidden = false;
+  }
+
+  toolbar.search.addEventListener('input', runSearch);
+  toolbar.search.addEventListener('focus', () => {
+    if (toolbar.search.value.trim() !== '') {
+      runSearch();
+    }
+  });
+  toolbar.search.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      toolbar.search.value = '';
+      toolbar.results.hidden = true;
+    }
+  });
+  toolbar.search.addEventListener('blur', () => {
+    setTimeout(() => {
+      toolbar.results.hidden = true;
+    }, 150);
+  });
 
   tabs = buildTabs(state.view, activate);
 
   app.textContent = '';
-  app.appendChild(buildToolbar());
+  app.appendChild(toolbar.bar);
   app.appendChild(tabs.bar);
+  app.appendChild(buildFilters((settings) => {
+    filter.years = settings.years;
+    filter.status = settings.status;
+    filter.aliveOnly = settings.aliveOnly;
+    applyFilter();
+  }));
   app.appendChild(workspace);
   app.appendChild(buildLegend({
     persons: model.persons.size,
@@ -1559,6 +2018,8 @@ function boot() {
     onZoomOut: () => camera.zoomBy(1 / ZOOM_STEP),
     onFit: () => camera.fit(lastBounds),
   }));
+
+  openPanel(panel, model, null, {onFocus: select, onLink: () => {}});
 
   // Первая отрисовка — после того, как холст получит размеры.
   requestAnimationFrame(draw);
@@ -1762,6 +2223,181 @@ function createModel(persons, families) {
     search: search,
   };
 }
+// --- panel.js ---
+'use strict';
+
+/**
+ * Панель (карточка) персоны «Корнеслов».
+ *
+ * `openPanel` перерисовывает переданный контейнер содержимым карточки:
+ * имя, годы, бейдж статуса, примечание, источник и родство (родители,
+ * супруги, дети — кликабельные ссылки). Кнопка «в фокус» вызывает
+ * `onFocus`, кнопка «связь с…» пока неактивна (заглушка до Task 7).
+ * @module engine/panel
+ */
+
+/**
+ * Создаёт элемент с классом и текстом.
+ * @param {string} tag имя тега
+ * @param {string=} className класс (CSS)
+ * @param {string=} text текст содержимого
+ * @return {Element} готовый элемент
+ */
+function make(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) {
+    node.className = className;
+  }
+  if (text !== undefined && text !== null) {
+    node.textContent = text;
+  }
+  return node;
+}
+
+/**
+ * Собирает строку годов жизни персоны.
+ * @param {Object} person персона модели
+ * @return {string} годы жизни или подпись «даты неизвестны»
+ */
+function years(person) {
+  const birth = person.birth && person.birth.y ? person.birth.y : '';
+  const death = person.death && person.death.y ? person.death.y : '';
+  if (birth && death) {
+    return birth + '–' + death;
+  }
+  if (birth) {
+    return birth + '–';
+  }
+  if (death) {
+    return '–' + death;
+  }
+  return t('datesUnknown');
+}
+
+/**
+ * Строит бейдж статуса подтверждения.
+ * @param {Object} person персона модели
+ * @return {Element} элемент .panel-badge
+ */
+function badge(person) {
+  const confirmed = person.status === 'CONFIRMED';
+  return make('span', 'panel-badge ' + (confirmed ? 'is-ok' : 'is-hyp'),
+      confirmed ? t('badgeConfirmed') : t('badgeHypothesis'));
+}
+
+/**
+ * Строит текстовый раздел карточки (заголовок + текст).
+ * @param {string} title заголовок раздела
+ * @param {string} text содержимое
+ * @return {Element} элемент .panel-section
+ */
+function section(title, text) {
+  const box = make('section', 'panel-section');
+  box.appendChild(make('h3', 'panel-heading', title));
+  box.appendChild(make('p', 'panel-text', text));
+  return box;
+}
+
+/**
+ * Строит раздел родства со ссылками на персон.
+ *
+ * Ссылки — обычные кнопки внутри списка; клик отдаёт идентификатор в
+ * `onFocus`. При отсутствии родственников показывается прочерк.
+ * @param {string} title заголовок раздела («Родители» и т. п.)
+ * @param {Array<string>} ids идентификаторы родственников
+ * @param {Object} model модель дерева
+ * @param {Function=} onFocus обработчик перехода к персоне
+ * @return {Element} элемент .panel-section
+ */
+function relatives(title, ids, model, onFocus) {
+  const box = make('section', 'panel-section');
+  box.appendChild(make('h3', 'panel-heading', title));
+  const list = make('ul', 'panel-links');
+  if (ids.length === 0) {
+    list.appendChild(make('li', 'panel-empty', t('empty')));
+  }
+  for (const id of ids) {
+    const person = model.person(id);
+    const item = make('li', 'panel-link-item');
+    const link = make('button', 'panel-link',
+        person ? person.name || person.id : id);
+    link.type = 'button';
+    link.addEventListener('click', () => {
+      if (typeof onFocus === 'function') {
+        onFocus(id);
+      }
+    });
+    item.appendChild(link);
+    list.appendChild(item);
+  }
+  box.appendChild(list);
+  return box;
+}
+
+/**
+ * Строит блок кнопок карточки: «в фокус» и неактивная «связь с…».
+ * @param {string} id идентификатор персоны
+ * @param {Function=} onFocus обработчик перехода к персоне
+ * @return {Element} элемент .panel-actions
+ */
+function actions(id, onFocus) {
+  const box = make('div', 'panel-actions');
+  const focus = make('button', 'button is-active', t('focus'));
+  focus.type = 'button';
+  focus.addEventListener('click', () => {
+    if (typeof onFocus === 'function') {
+      onFocus(id);
+    }
+  });
+  const link = make('button', 'button', t('link'));
+  link.type = 'button';
+  link.disabled = true;
+  link.title = t('linkHint');
+  box.appendChild(focus);
+  box.appendChild(link);
+  return box;
+}
+
+/**
+ * Рисует карточку персоны в контейнере панели.
+ *
+ * Заглушка (подсказка) показывается, если персона не найдена.
+ * @param {Element} el контейнер панели
+ * @param {Object} model модель дерева
+ * @param {string} id идентификатор персоны
+ * @param {Object=} handlers обработчики {onFocus, onLink}
+ * @return {void}
+ */
+function openPanel(el, model, id, handlers) {
+  if (!el) {
+    return;
+  }
+  const hooks = handlers || {};
+  const person = model && typeof model.person === 'function' ?
+    model.person(id) : null;
+  el.textContent = '';
+  if (!person) {
+    el.appendChild(make('h2', 'panel-title', t('panelTitle')));
+    el.appendChild(make('p', 'panel-note', t('panelHint')));
+    return;
+  }
+  el.appendChild(make('h2', 'panel-title', person.name || person.id));
+  el.appendChild(make('p', 'panel-sub', years(person)));
+  el.appendChild(badge(person));
+  if (person.note) {
+    el.appendChild(section(t('note'), person.note));
+  }
+  if (person.source) {
+    el.appendChild(section(t('source'), person.source));
+  }
+  el.appendChild(relatives(t('parents'), model.parents(person.id), model,
+      hooks.onFocus));
+  el.appendChild(relatives(t('spouses'), model.spouses(person.id), model,
+      hooks.onFocus));
+  el.appendChild(relatives(t('children'), model.children(person.id), model,
+      hooks.onFocus));
+  el.appendChild(actions(person.id, hooks.onFocus));
+}
 // --- render.js ---
 'use strict';
 
@@ -1947,6 +2583,142 @@ function renderScene(container, layout, theme, handlers, describe) {
     container.appendChild(buildNode(node, describe, handlers));
   }
   return bounds;
+}
+// --- search.js ---
+'use strict';
+
+/**
+ * Поиск и фильтры «Корнеслов».
+ *
+ * `find` — тонкая обёртка над `Model.search` (принимает модель, не
+ * строку), `filterPersons` — отбор персон по периоду жизни, статусу
+ * подтверждения и признаку «живой». Фильтры не трогают раскладку:
+ * интерфейс лишь приглушает несовпавшие узлы.
+ * @module engine/search
+ */
+
+/**
+ * Текущий год (для «живых»: их жизнь считается до сегодняшнего дня).
+ * @return {number} текущий год
+ */
+function currentYear() {
+  return new Date().getFullYear();
+}
+
+/**
+ * Год рождения персоны (минус бесконечность, если неизвестен).
+ *
+ * Имя `lifeStart` (не `birthYear`): сборщик склеивает модули в один
+ * скрипт, поэтому верхнеуровневые имена обязаны быть уникальными.
+ * @param {Object} person персона модели
+ * @return {number} год рождения или -Infinity
+ */
+function lifeStart(person) {
+  if (person.birth && person.birth.y) {
+    return person.birth.y;
+  }
+  return -Infinity;
+}
+
+/**
+ * Год смерти персоны (текущий год, если персона жива).
+ * @param {Object} person персона модели
+ * @return {number} год смерти или текущий год
+ */
+function lifeEnd(person) {
+  if (person.death && person.death.y) {
+    return person.death.y;
+  }
+  return currentYear();
+}
+
+/**
+ * Проверяет совпадение по статусу подтверждения.
+ * @param {Object} person персона модели
+ * @param {?string} status 'CONFIRMED' | 'HYPOTHESIS' | 'all' | пусто
+ * @return {boolean} true, если персона проходит фильтр
+ */
+function matchStatus(person, status) {
+  if (!status || status === 'all') {
+    return true;
+  }
+  return person.status === status;
+}
+
+/**
+ * Проверяет признак «только живые».
+ *
+ * «Живой» — персона без даты смерти (`death` пустой).
+ * @param {Object} person персона модели
+ * @param {?boolean} aliveOnly требовать только живых
+ * @return {boolean} true, если персона проходит фильтр
+ */
+function matchAlive(person, aliveOnly) {
+  if (!aliveOnly) {
+    return true;
+  }
+  return !person.death;
+}
+
+/**
+ * Проверяет пересечение периода жизни персоны с заданным диапазоном.
+ *
+ * Живая персона (или персона без известной даты смерти) считается
+ * живущей до текущего года; неизвестный год рождения — от минус
+ * бесконечности. Границы диапазона могут отсутствовать.
+ * @param {Object} person персона модели
+ * @param {?Array<number>} years диапазон [от, до]
+ * @return {boolean} true, если периоды пересекаются
+ */
+function matchYears(person, years) {
+  if (!Array.isArray(years) || years.length !== 2) {
+    return true;
+  }
+  const from = typeof years[0] === 'number' ? years[0] : -Infinity;
+  const to = typeof years[1] === 'number' ? years[1] : Infinity;
+  const born = lifeStart(person);
+  const died = lifeEnd(person);
+  return born <= to && died >= from;
+}
+
+/**
+ * Ищет персоны по подстроке имени (обёртка над `Model.search`).
+ * @param {Object} model модель дерева
+ * @param {?string} query строка поиска
+ * @return {Array<string>} идентификаторы найденных персон
+ */
+function find(model, query) {
+  if (!model || typeof model.search !== 'function') {
+    return [];
+  }
+  return model.search(query);
+}
+
+/**
+ * Отбирает персоны по периоду жизни, статусу и признаку «живой».
+ *
+ * Условия складываются: персона проходит фильтр, только если
+ * удовлетворяет всем заданным. Отсутствующие настройки фильтрами не
+ * считаются, поэтому `filterPersons(model, {})` отдаёт всех персон.
+ * Порядок результата — порядок персон в модели.
+ * @param {Object} model модель дерева
+ * @param {Object=} options настройки {years:[a,b], status, aliveOnly}
+ * @return {Array<string>} идентификаторы отобранных персон
+ */
+function filterPersons(model, options) {
+  const ids = [];
+  if (!model || !model.persons || typeof model.persons.values !== 'function') {
+    return ids;
+  }
+  const settings = options || {};
+  for (const person of model.persons.values()) {
+    if (matchStatus(person, settings.status) &&
+        matchAlive(person, settings.aliveOnly) &&
+        matchYears(person, settings.years)) {
+      ids.push(person.id);
+    }
+  }
+  return ids;
 }
 // --- theme.js ---
 'use strict';
@@ -2186,8 +2958,10 @@ body {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
+  overflow: hidden;
   cursor: pointer;
   transition: border-color var(--speed) ease-out,
+    opacity var(--speed) ease-out,
     transform var(--speed) ease-out;
 }
 
@@ -2195,11 +2969,20 @@ body {
   border-color: var(--accent);
 }
 
+.node.dimmed {
+  opacity: 0.25;
+}
+
 .node-name {
   font-family: var(--font-title);
   font-size: 15px;
   line-height: 1.2;
   color: var(--ink);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
 }
 
 .node-years {
@@ -2306,6 +3089,197 @@ body {
   border-color: var(--accent);
   color: var(--accent);
 }
+
+.searchbox {
+  position: relative;
+  flex: 1;
+  max-width: 360px;
+}
+
+.searchbox .search {
+  width: 100%;
+  max-width: none;
+}
+
+.search-results {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.search-results[hidden] {
+  display: none;
+}
+
+.search-hit {
+  display: block;
+  width: 100%;
+  padding: 7px 10px;
+  color: var(--ink);
+  background: none;
+  border: none;
+  border-radius: 8px;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.search-hit:hover {
+  background: var(--bg);
+  color: var(--accent);
+}
+
+.search-empty {
+  padding: 7px 10px;
+  color: var(--ink-muted);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 8px 18px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.filters-title {
+  font-family: var(--font-title);
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.filter-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.filter-year {
+  width: 68px;
+  padding: 5px 8px;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-family: var(--font-ui);
+  font-size: 13px;
+}
+
+.filter-status {
+  padding: 5px 8px;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-family: var(--font-ui);
+  font-size: 13px;
+}
+
+.filter-alive {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+
+.panel-sub {
+  margin: 0 0 8px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+}
+
+.panel-badge {
+  display: inline-block;
+  margin-bottom: 12px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--surface);
+  background: var(--hyp);
+}
+
+.panel-badge.is-ok {
+  background: var(--ok);
+}
+
+.panel-section {
+  margin-bottom: 14px;
+}
+
+.panel-heading {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: normal;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.panel-text {
+  margin: 0;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.panel-links {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.panel-link {
+  display: block;
+  width: 100%;
+  padding: 3px 0;
+  color: var(--accent);
+  background: none;
+  border: none;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.panel-link:hover {
+  text-decoration: underline;
+}
+
+.panel-empty {
+  color: var(--ink-muted);
+}
+
+.panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.panel-actions .button[disabled] {
+  color: var(--line);
+  cursor: default;
+}
+
+.panel-actions .button[disabled]:hover {
+  border-color: var(--line);
+  color: var(--line);
+}
 `;
 // --- views.js ---
 'use strict';
@@ -2394,8 +3368,8 @@ views.register('kinship', {title: 'Связь'});
 
 /** Ширина карточки персоны, px. */
 const CARD_WIDTH = 176;
-/** Высота карточки персоны, px. */
-const CARD_HEIGHT = 64;
+/** Высота карточки персоны, px (хватает на две строки имени и годы). */
+const CARD_HEIGHT = 72;
 /** Горизонтальный зазор между супругами в юните, px. */
 const SPOUSE_GAP = 28;
 /** Зазор между соседними ветвями, px. */

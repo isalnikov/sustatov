@@ -13,6 +13,9 @@
 import {normalize} from './dataset.js';
 import {TOKENS} from './theme.js';
 import {views} from './views.js';
+import {openPanel} from './panel.js';
+import {filterPersons, find} from './search.js';
+import {t} from './labels.js';
 
 /** Минимальный масштаб сцены (позволяет уместить очень большое дерево). */
 const MIN_SCALE = 0.05;
@@ -46,18 +49,50 @@ function el(tag, className, text) {
 }
 
 /**
- * Выбирает фокус по умолчанию: первая персона с детьми, иначе первая.
+ * Считает число потомков персоны (обход без зацикливания).
+ * @param {Object} model модель дерева
+ * @param {string} id идентификатор персоны
+ * @return {number} число потомков (без самой персоны)
+ */
+function descendantsCount(model, id) {
+  const seen = new Set([id]);
+  const stack = [id];
+  while (stack.length > 0) {
+    const current = stack.pop();
+    for (const child of model.children(current)) {
+      if (!seen.has(child)) {
+        seen.add(child);
+        stack.push(child);
+      }
+    }
+  }
+  return seen.size - 1;
+}
+
+/**
+ * Выбирает фокус по умолчанию: персона с наибольшим числом потомков.
+ *
+ * Обход не зацикливается (множество посещённых). При равенстве числа
+ * потомков берётся старшая по году рождения, затем — меньший id.
  * @param {Object} model модель дерева
  * @return {?string} идентификатор фокус-персоны
  */
 function pickFocus(model) {
+  let best = null;
+  let bestSize = -1;
+  let bestYear = 0;
   for (const person of model.persons.values()) {
-    if (model.children(person.id).length > 0) {
-      return person.id;
+    const size = descendantsCount(model, person.id);
+    const year = person.birth && person.birth.y ? person.birth.y : Infinity;
+    if (best === null || size > bestSize ||
+        (size === bestSize && year < bestYear) ||
+        (size === bestSize && year === bestYear && person.id < best.id)) {
+      best = person;
+      bestSize = size;
+      bestYear = year;
     }
   }
-  const first = model.persons.values().next();
-  return first.done ? null : first.value.id;
+  return best ? best.id : null;
 }
 
 /**
@@ -317,30 +352,111 @@ function createCamera(canvas, viewport) {
 }
 
 /**
- * Строит шапку с логотипом, поиском и заглушками кнопок.
- * @return {Element} элемент .toolbar
+ * Строит шапку с логотипом, поиском и кнопками-заглушками.
+ * @return {Object} {bar, search, results} — элементы шапки
  */
 function buildToolbar() {
   const bar = el('header', 'toolbar');
-  bar.appendChild(el('h1', 'logo', 'Корнеслов'));
+  bar.appendChild(el('h1', 'logo', t('appTitle')));
 
+  const box = el('div', 'searchbox');
   const search = el('input', 'search');
   search.type = 'search';
-  search.placeholder = 'Поиск персоны';
-  search.setAttribute('aria-label', 'Поиск персоны');
-  bar.appendChild(search);
+  search.placeholder = t('searchPlaceholder');
+  search.setAttribute('aria-label', t('searchPlaceholder'));
+  const results = el('ul', 'search-results');
+  results.hidden = true;
+  box.appendChild(search);
+  box.appendChild(results);
+  bar.appendChild(box);
 
   const actions = el('div', 'toolbar-actions');
-  const gedcom = el('button', 'button', 'Открыть GEDCOM');
+  const gedcom = el('button', 'button', t('openGedcom'));
   gedcom.type = 'button';
-  const publicMode = el('button', 'button', 'Публичный режим');
+  const publicMode = el('button', 'button', t('publicMode'));
   publicMode.type = 'button';
-  const theme = el('button', 'button', 'Тема');
+  const theme = el('button', 'button', t('theme'));
   theme.type = 'button';
   actions.appendChild(gedcom);
   actions.appendChild(publicMode);
   actions.appendChild(theme);
   bar.appendChild(actions);
+  return {bar: bar, search: search, results: results};
+}
+
+/**
+ * Строит компактную панель фильтров (годы, статус, «только живые»).
+ *
+ * Панель ничего не перестраивает: при любом изменении она лишь зовёт
+ * `onChange` с текущими настройками фильтра.
+ * @param {Function} onChange обработчик настроек фильтра
+ * @return {Element} элемент .filters
+ */
+function buildFilters(onChange) {
+  const bar = el('div', 'filters');
+  bar.appendChild(el('span', 'filters-title', t('filters')));
+
+  const years = el('span', 'filter-group');
+  years.appendChild(el('span', null, t('filterYears')));
+  const from = el('input', 'filter-year');
+  from.type = 'number';
+  from.placeholder = t('filterFrom');
+  from.setAttribute('aria-label', t('filterFrom'));
+  const dash = el('span', null, '–');
+  const to = el('input', 'filter-year');
+  to.type = 'number';
+  to.placeholder = t('filterTo');
+  to.setAttribute('aria-label', t('filterTo'));
+  years.appendChild(from);
+  years.appendChild(dash);
+  years.appendChild(to);
+  bar.appendChild(years);
+
+  const status = el('label', 'filter-group');
+  status.appendChild(el('span', null, t('filterStatus')));
+  const select = el('select', 'filter-status');
+  for (const pair of [
+    ['all', t('statusAll')],
+    ['CONFIRMED', t('statusConfirmed')],
+    ['HYPOTHESIS', t('statusHypothesis')],
+  ]) {
+    const option = el('option', null, pair[1]);
+    option.value = pair[0];
+    select.appendChild(option);
+  }
+  status.appendChild(select);
+  bar.appendChild(status);
+
+  const alive = el('label', 'filter-alive');
+  const aliveBox = el('input');
+  aliveBox.type = 'checkbox';
+  alive.appendChild(aliveBox);
+  alive.appendChild(el('span', null, t('aliveOnly')));
+  bar.appendChild(alive);
+
+  const reset = el('button', 'button', t('reset'));
+  reset.type = 'button';
+  bar.appendChild(reset);
+
+  const emit = () => {
+    onChange({
+      years: [from.value === '' ? null : Number(from.value),
+        to.value === '' ? null : Number(to.value)],
+      status: select.value,
+      aliveOnly: aliveBox.checked,
+    });
+  };
+  from.addEventListener('input', emit);
+  to.addEventListener('input', emit);
+  select.addEventListener('change', emit);
+  aliveBox.addEventListener('change', emit);
+  reset.addEventListener('click', () => {
+    from.value = '';
+    to.value = '';
+    select.value = 'all';
+    aliveBox.checked = false;
+    emit();
+  });
   return bar;
 }
 
@@ -394,22 +510,23 @@ function legendItem(swatchClass, text) {
  */
 function buildLegend(counts, handlers) {
   const legend = el('footer', 'legend');
-  legend.appendChild(legendItem('is-ok', 'CONFIRMED — есть источник'));
-  legend.appendChild(legendItem('is-hyp', 'HYPOTHESIS — требует проверки'));
-  legend.appendChild(legendItem('is-spouse', 'брак'));
+  legend.appendChild(legendItem('is-ok', t('legendConfirmed')));
+  legend.appendChild(legendItem('is-hyp', t('legendHypothesis')));
+  legend.appendChild(legendItem('is-spouse', t('legendMarriage')));
   legend.appendChild(el('span', 'legend-item',
-      counts.persons + ' персон · ' + counts.families + ' семей'));
+      counts.persons + ' ' + t('countPersons') + ' · ' +
+      counts.families + ' ' + t('countFamilies')));
 
   const zoom = el('div', 'zoom');
   const minus = el('button', 'zoom-button', '−');
   minus.type = 'button';
-  minus.title = 'Уменьшить';
+  minus.title = t('zoomOut');
   minus.addEventListener('click', handlers.onZoomOut);
   const plus = el('button', 'zoom-button', '+');
   plus.type = 'button';
-  plus.title = 'Увеличить';
+  plus.title = t('zoomIn');
   plus.addEventListener('click', handlers.onZoomIn);
-  const fit = el('button', 'button', 'Уместить всё');
+  const fit = el('button', 'button', t('fit'));
   fit.type = 'button';
   fit.addEventListener('click', handlers.onFit);
   zoom.appendChild(minus);
@@ -432,23 +549,21 @@ export function boot() {
   const model = normalize(data && Array.isArray(data.persons) ?
     data : {persons: [], families: []});
 
-  const state = {view: 'ancestry', focus: pickFocus(model)};
+  const state = {view: 'ancestry', focus: pickFocus(model), allowed: null};
+  const filter = {years: [null, null], status: 'all', aliveOnly: false};
 
   const canvas = el('div', 'canvas');
   const viewport = el('div', 'viewport');
   canvas.appendChild(viewport);
   const camera = createCamera(canvas, viewport);
 
-  const panelTitle = el('h2', 'panel-title', 'Персона');
-  const panelNote = el('p', 'panel-note',
-      'Выберите персону на холсте, чтобы увидеть карточку.');
   const panel = el('aside', 'panel');
-  panel.appendChild(panelTitle);
-  panel.appendChild(panelNote);
 
   const workspace = el('div', 'workspace');
   workspace.appendChild(canvas);
   workspace.appendChild(panel);
+
+  const toolbar = buildToolbar();
 
   let tabs = null;
   let lastBounds = {minX: 0, minY: 0, width: 0, height: 0};
@@ -471,6 +586,30 @@ export function boot() {
   }
 
   /**
+   * Приглушает узлы, не прошедшие фильтр (класс `dimmed`).
+   * @return {void}
+   */
+  function paintDim() {
+    for (const node of viewport.querySelectorAll('.node')) {
+      const on = state.allowed === null || state.allowed.has(node.dataset.id);
+      node.classList.toggle('dimmed', !on);
+    }
+  }
+
+  /**
+   * Пересчитывает множество разрешённых персон по текущим фильтрам.
+   *
+   * Раскладка не меняется: несовпавшие узлы лишь получают `dimmed`.
+   * @return {void}
+   */
+  function applyFilter() {
+    const active = filter.status !== 'all' || filter.aliveOnly ||
+      filter.years[0] !== null || filter.years[1] !== null;
+    state.allowed = active ? new Set(filterPersons(model, filter)) : null;
+    paintDim();
+  }
+
+  /**
    * Пересобирает сцену активного вида.
    * @return {void}
    */
@@ -490,6 +629,7 @@ export function boot() {
       camera.fit(lastBounds);
     }
     camera.paint();
+    paintDim();
   }
 
   /**
@@ -521,28 +661,76 @@ export function boot() {
   }
 
   /**
-   * Делает персону фокусом и обновляет панель-заглушку.
+   * Делает персону фокусом и открывает её карточку в панели.
    * @param {string} id идентификатор персоны
    * @return {void}
    */
   function select(id) {
     state.focus = id;
-    const person = model.person(id);
-    if (person) {
-      panelTitle.textContent = person.name || person.id;
-      const years = yearsOf(person);
-      panelNote.textContent = years ?
-        'Годы: ' + years + '. Карточка персоны — в следующей задаче.' :
-        'Карточка персоны — в следующей задаче.';
-    }
+    openPanel(panel, model, id, {onFocus: select, onLink: () => {}});
     draw();
   }
+
+  /**
+   * Показывает выпадающий список совпадений поиска (до 20).
+   * @return {void}
+   */
+  function runSearch() {
+    const query = toolbar.search.value;
+    toolbar.results.textContent = '';
+    if (!query || query.trim() === '') {
+      toolbar.results.hidden = true;
+      return;
+    }
+    const ids = find(model, query).slice(0, 20);
+    if (ids.length === 0) {
+      toolbar.results.appendChild(el('li', 'search-empty', t('searchEmpty')));
+    }
+    for (const id of ids) {
+      const person = model.person(id);
+      const item = el('li', 'search-item');
+      const hit = el('button', 'search-hit', person ? person.name : id);
+      hit.type = 'button';
+      hit.addEventListener('click', () => {
+        select(id);
+        toolbar.search.value = person ? person.name : id;
+        toolbar.results.hidden = true;
+      });
+      item.appendChild(hit);
+      toolbar.results.appendChild(item);
+    }
+    toolbar.results.hidden = false;
+  }
+
+  toolbar.search.addEventListener('input', runSearch);
+  toolbar.search.addEventListener('focus', () => {
+    if (toolbar.search.value.trim() !== '') {
+      runSearch();
+    }
+  });
+  toolbar.search.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      toolbar.search.value = '';
+      toolbar.results.hidden = true;
+    }
+  });
+  toolbar.search.addEventListener('blur', () => {
+    setTimeout(() => {
+      toolbar.results.hidden = true;
+    }, 150);
+  });
 
   tabs = buildTabs(state.view, activate);
 
   app.textContent = '';
-  app.appendChild(buildToolbar());
+  app.appendChild(toolbar.bar);
   app.appendChild(tabs.bar);
+  app.appendChild(buildFilters((settings) => {
+    filter.years = settings.years;
+    filter.status = settings.status;
+    filter.aliveOnly = settings.aliveOnly;
+    applyFilter();
+  }));
   app.appendChild(workspace);
   app.appendChild(buildLegend({
     persons: model.persons.size,
@@ -552,6 +740,8 @@ export function boot() {
     onZoomOut: () => camera.zoomBy(1 / ZOOM_STEP),
     onFit: () => camera.fit(lastBounds),
   }));
+
+  openPanel(panel, model, null, {onFocus: select, onLink: () => {}});
 
   // Первая отрисовка — после того, как холст получит размеры.
   requestAnimationFrame(draw);
