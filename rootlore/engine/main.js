@@ -20,6 +20,8 @@ const MIN_SCALE = 0.05;
 const MAX_SCALE = 3;
 /** Доля последнего смещения, уходящая в инерцию (мягкое затухание). */
 const GLIDE = 0.25;
+/** Порог смещения (px), после которого нажатие считается перетаскиванием. */
+const DRAG_THRESHOLD = 4;
 /** Шаг кнопок зума. */
 const ZOOM_STEP = 1.2;
 /** Отступ «уместить всё», px. */
@@ -89,7 +91,10 @@ function createCamera(canvas, viewport) {
   let frame = 0;
   let velocityX = 0;
   let velocityY = 0;
+  let armed = false;
   let dragging = false;
+  let pressX = 0;
+  let pressY = 0;
   let lastX = 0;
   let lastY = 0;
 
@@ -185,20 +190,35 @@ function createCamera(canvas, viewport) {
     if (event.button !== 0) {
       return;
     }
-    dragging = true;
+    // Захват указателя НЕ берём здесь: иначе браузер перенаправит
+    // pointerup/click на холст и клик по узлу не сработает.
+    armed = true;
+    dragging = false;
     velocityX = 0;
     velocityY = 0;
+    pressX = event.clientX;
+    pressY = event.clientY;
     lastX = event.clientX;
     lastY = event.clientY;
-    canvas.classList.add('is-dragging');
-    if (canvas.setPointerCapture) {
-      canvas.setPointerCapture(event.pointerId);
-    }
   });
 
   canvas.addEventListener('pointermove', (event) => {
-    if (!dragging) {
+    if (!armed) {
       return;
+    }
+    if (!dragging) {
+      const movedX = event.clientX - pressX;
+      const movedY = event.clientY - pressY;
+      if (Math.hypot(movedX, movedY) < DRAG_THRESHOLD) {
+        return;
+      }
+      // Порог пройден — только теперь это перетаскивание: захватываем
+      // указатель, чтобы не потерять его за пределами холста.
+      dragging = true;
+      canvas.classList.add('is-dragging');
+      if (canvas.setPointerCapture) {
+        canvas.setPointerCapture(event.pointerId);
+      }
     }
     const dx = event.clientX - lastX;
     const dy = event.clientY - lastY;
@@ -212,11 +232,16 @@ function createCamera(canvas, viewport) {
   });
 
   /**
-   * Завершает перетаскивание и запускает инерцию.
+   * Завершает взаимодействие с указателем: если было перетаскивание —
+   * отпускает захват и запускает инерцию; простой клик не трогает.
    * @param {Event} event событие указателя
    * @return {void}
    */
   function release(event) {
+    if (!armed) {
+      return;
+    }
+    armed = false;
     if (!dragging) {
       return;
     }
@@ -231,6 +256,14 @@ function createCamera(canvas, viewport) {
 
   canvas.addEventListener('pointerup', release);
   canvas.addEventListener('pointercancel', release);
+
+  // Указатель ушёл с холста до начала перетаскивания — снимаем нажатие,
+  // чтобы «зависшее» состояние не запускало пан без кнопки.
+  canvas.addEventListener('pointerleave', () => {
+    if (armed && !dragging) {
+      armed = false;
+    }
+  });
 
   /**
    * Масштабирует вокруг центра холста.
