@@ -11,6 +11,7 @@
  */
 
 import {t} from './labels.js';
+import {formatYears} from './format.js';
 
 /**
  * Создаёт элемент с классом и текстом.
@@ -31,29 +32,15 @@ function make(tag, className, text) {
 }
 
 /**
- * Собирает строку годов жизни персоны.
+ * Собирает строку годов жизни персоны для карточки.
  *
- * У живых персон в публичном режиме годы скрыты — вместо них подпись
- * «жив (данные скрыты)».
+ * Логика — в общем `formatYears`; без дат карточка показывает
+ * «даты неизвестны».
  * @param {Object} person персона модели
  * @return {string} годы жизни или подпись
  */
 function years(person) {
-  if (person.masked) {
-    return t('aliveHidden');
-  }
-  const birth = person.birth && person.birth.y ? person.birth.y : '';
-  const death = person.death && person.death.y ? person.death.y : '';
-  if (birth && death) {
-    return birth + '–' + death;
-  }
-  if (birth) {
-    return birth + '–';
-  }
-  if (death) {
-    return '–' + death;
-  }
-  return t('datesUnknown');
+  return formatYears(person, t('datesUnknown'));
 }
 
 /**

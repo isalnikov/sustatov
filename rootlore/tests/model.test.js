@@ -92,6 +92,23 @@ test(`search('Григорий')`, () => {
   assert.deepEqual(model.search('   '), []);
 });
 
+test('search не различает «ё/й»', () => {
+  const model = normalize({
+    persons: [
+      {id: 'I1', name: 'Мария Королёва', given: 'Мария',
+        surname: 'Королёва'},
+      {id: 'I2', name: 'Пётр Майоров', given: 'Пётр', surname: 'Майоров'},
+    ],
+    families: [],
+  });
+  // «Королева» (через «е») находит «Королёву» (через «ё»).
+  assert.deepEqual(model.search('Королева'), ['I1']);
+  assert.deepEqual(model.search('Королёва'), ['I1']);
+  // Свёртка работает и в обратную сторону: «й»→«и».
+  assert.deepEqual(model.search('Маиоров'), ['I2']);
+  assert.deepEqual(model.search('Майоров'), ['I2']);
+});
+
 test('status', () => {
   const model = normalize(FIXTURE);
   assert.equal(model.person('I1').status, 'CONFIRMED');

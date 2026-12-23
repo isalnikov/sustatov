@@ -190,19 +190,21 @@ async function openView(title, file) {
 }
 
 const results = {};
+// Ожидания по видам: какие из них дают узлы и связи. «Роспись» и
+// «Таймлайн» — списки без звеньев, «Связь» пуста, пока не выбрана пара.
 const views = [
-  ['Родословная', '01-rodoslovnaya'],
-  ['Часы', '02-chasy'],
-  ['Веер', '03-veer'],
-  ['Потомки', '04-potomki'],
-  ['Роспись', '05-rospis'],
-  ['Таймлайн', '06-taymlayn'],
-  ['Связь', '07-svyaz'],
+  {title: 'Родословная', file: '01-rodoslovnaya', nodes: true, edges: true},
+  {title: 'Часы', file: '02-chasy', nodes: true, edges: true},
+  {title: 'Веер', file: '03-veer', nodes: true, edges: true},
+  {title: 'Потомки', file: '04-potomki', nodes: true, edges: true},
+  {title: 'Роспись', file: '05-rospis', nodes: true, edges: false},
+  {title: 'Таймлайн', file: '06-taymlayn', nodes: true, edges: false},
+  {title: 'Связь', file: '07-svyaz', nodes: false, edges: false},
 ];
 results.views = [];
-for (const [title, file] of views) {
-  const info = await openView(title, file);
-  results.views.push(Object.assign({title: title}, info));
+for (const view of views) {
+  const info = await openView(view.title, view.file);
+  results.views.push(Object.assign({title: view.title}, info));
 }
 
 // Вернуться к «Родословной» для поиска.
@@ -305,7 +307,90 @@ await shot('13-restore-hash');
 results.errors = errors;
 results.consoleErrors = consoleErrors;
 
+// --- Само-проверка: регресс должен валить приёмку, а не молчать. ---
+const failures = [];
+const check = (ok, message) => {
+  if (!ok) {
+    failures.push(message);
+  }
+};
+
+if (errors.length > 0) {
+  failures.push('ошибки страницы: ' + JSON.stringify(errors));
+}
+if (consoleErrors.length > 0) {
+  failures.push('ошибки/предупреждения консоли: ' +
+    JSON.stringify(consoleErrors));
+}
+
+// Каждый вид должен переключиться и дать узлы/связи, где их ждут.
+views.forEach((view, index) => {
+  const info = results.views[index] || {};
+  check(info.clicked === true, `вид «${view.title}»: вкладка не нажалась`);
+  check(info.activeTab === view.title,
+      `вид «${view.title}»: активна вкладка «${info.activeTab}»`);
+  if (view.nodes) {
+    check(info.nodes > 0, `вид «${view.title}»: нет узлов (.node)`);
+  }
+  if (view.edges) {
+    check(info.edges > 0, `вид «${view.title}»: нет связей (.edge)`);
+  }
+});
+
+const search = results.search || {};
+check(search.hits > 0, 'поиск «Сустатов Григорий Васильевич»: нет совпадений');
+
+const publicMode = results.publicMode || {};
+check(publicMode.pressed === 'true',
+    'публичный режим: кнопка не нажата (aria-pressed)');
+check(String(publicMode.hash).includes('public=1'),
+    'публичный режим: состояние не попало в адрес');
+check(publicMode.aliveMasked > 0,
+    'публичный режим: у живых узлов нет подписи «жив»');
+
+const theme = results.theme || {};
+check(theme.attr === 'dark', 'тёмная тема: тема не переключилась');
+check(String(theme.hash).includes('theme=dark'),
+    'тёмная тема: состояние не попало в адрес');
+
+const uploadOk = results.uploadOk || {};
+check(String(uploadOk.title).includes('загружено'),
+    'загрузка валидного GEDCOM: нет заголовка «загружено»');
+check(uploadOk.errors === 0,
+    'загрузка валидного GEDCOM: неожиданные ошибки в отчёте');
+
+const afterLoad = results.afterLoad || {};
+check(afterLoad.reportOpen === false,
+    'загрузка валидного GEDCOM: отчёт не закрылся по «Показать»');
+check(afterLoad.nodes > 0, 'после загрузки: дерево пусто на холсте');
+
+const uploadBad = results.uploadBad || {};
+check(String(uploadBad.title).includes('не удалось загрузить'),
+    'битый GEDCOM: нет заголовка отказа');
+check(Array.isArray(uploadBad.errors) && uploadBad.errors.length > 0,
+    'битый GEDCOM: нет причин отказа');
+
+const afterBad = results.afterBad || {};
+check(afterBad.reportOpen === false, 'битый GEDCOM: отчёт не закрылся');
+check(afterBad.nodes === afterLoad.nodes,
+    'битый GEDCOM: подменил открытое дерево');
+
+const restore = results.restore || {};
+check(restore.theme === 'dark', 'восстановление: тема не вернулась');
+check(restore.activeTab === 'Веер', 'восстановление: вид не вернулся');
+check(restore.publicPressed === 'true',
+    'восстановление: публичный режим не вернулся');
+
 console.log('ACCEPT ' + JSON.stringify(results, null, 2));
+if (failures.length > 0) {
+  console.error('\nПРИЁМКА ПРОВАЛЕНА: ' + failures.length + ' проверок');
+  for (const failure of failures) {
+    console.error('  ✗ ' + failure);
+  }
+  process.exitCode = 1;
+} else {
+  console.log('ПРИЁМКА ПРОЙДЕНА: все проверки чек-листа выполнены');
+}
 
 ws.close();
 chrome.kill('SIGKILL');

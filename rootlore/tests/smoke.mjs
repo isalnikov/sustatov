@@ -427,5 +427,130 @@ console.log('RESTORE', JSON.stringify(Object.assign(restore,
 console.log('PREVHASH', JSON.stringify(currentHash));
 console.log('ERRORS2', JSON.stringify({errors, consoleErrors}));
 
+/**
+ * Переключает вид по подписи вкладки и возвращает счётчики сцены.
+ * @param {string} title подпись вкладки
+ * @return {Promise<Object>} {clicked, activeTab, nodes, edges}
+ */
+async function openView(title) {
+  const clicked = await evaluate(`(() => {
+    const tab = Array.from(document.querySelectorAll('.tab'))
+      .find((t) => t.textContent.includes(${JSON.stringify(title)}));
+    if (!tab) {
+      return false;
+    }
+    tab.click();
+    return true;
+  })()`);
+  await sleep(350);
+  const info = JSON.parse(await evaluate(`JSON.stringify({
+    activeTab: document.querySelector('.tab.is-active').textContent,
+    nodes: document.querySelectorAll('.node').length,
+    edges: document.querySelectorAll('.edge').length,
+  })`));
+  return Object.assign({clicked: clicked}, info);
+}
+
+// --- семь видов дают узлы/связи там, где их ждут ---
+const VIEWS = [
+  {title: 'Родословная', nodes: true, edges: true},
+  {title: 'Часы', nodes: true, edges: true},
+  {title: 'Веер', nodes: true, edges: true},
+  {title: 'Потомки', nodes: true, edges: true},
+  {title: 'Роспись', nodes: true, edges: false},
+  {title: 'Таймлайн', nodes: true, edges: false},
+  {title: 'Связь', nodes: false, edges: false},
+];
+const viewResults = [];
+for (const view of VIEWS) {
+  viewResults.push(Object.assign({title: view.title},
+      await openView(view.title)));
+}
+console.log('VIEWS', JSON.stringify(viewResults));
+
+// --- само-проверка: регресс должен валить смоук, а не молчать ---
+const failures = [];
+const check = (ok, message) => {
+  if (!ok) {
+    failures.push(message);
+  }
+};
+
+if (errors.length > 0) {
+  failures.push('ошибки страницы: ' + JSON.stringify(errors));
+}
+if (consoleErrors.length > 0) {
+  failures.push('ошибки/предупреждения консоли: ' +
+    JSON.stringify(consoleErrors));
+}
+
+VIEWS.forEach((view, index) => {
+  const info = viewResults[index] || {};
+  check(info.clicked === true, `вид «${view.title}»: вкладка не нажалась`);
+  check(info.activeTab === view.title,
+      `вид «${view.title}»: активна вкладка «${info.activeTab}»`);
+  if (view.nodes) {
+    check(info.nodes > 0, `вид «${view.title}»: нет узлов (.node)`);
+  }
+  if (view.edges) {
+    check(info.edges > 0, `вид «${view.title}»: нет связей (.edge)`);
+  }
+});
+
+const scene = JSON.parse(report);
+check(scene.nodes > 0, 'стартовая сцена: нет узлов');
+check(scene.edges > 0, 'стартовая сцена: нет связей');
+check(scene.activeTab === 'Родословная', 'стартовая вкладка не «Родословная»');
+check(scene.disabledTabs === 0, 'есть отключённые вкладки видов');
+check(scene.panelTitle === 'Сывель Савелий',
+    'панель персоны: неверный заголовок в стартовой сцене');
+check(clickTarget && String(clickTarget).includes('node'),
+    'клик по узлу: цель события не узел (' + clickTarget + ')');
+check(before === afterClick, 'клик по узлу сдвинул камеру');
+check(beforePan !== afterPan, 'перетаскивание не сдвинуло сцену');
+check(beforeWheel !== afterWheel, 'колесо не изменило масштаб');
+check(search.hits > 0, 'поиск «Сустатов Григорий Васильевич»: нет совпадений');
+check(String(search.title).includes('Сустатов'),
+    'поиск: панель открыла не ту персону (' + search.title + ')');
+check(nodesBefore === filtered.nodes,
+    'фильтры перестроили раскладку (число узлов изменилось)');
+check(filtered.dimmed > 0, 'фильтр по годам никого не приглушил');
+check(afterReset === 0, 'сброс фильтров не снял приглушение');
+check(longFocus.hits > 0, 'поиск «Королёва»: нет совпадений');
+check(JSON.parse(overflowStart).bad.length === 0,
+    'стартовая раскладка: содержимое карточек вылезает');
+check(JSON.parse(overflowLong).bad.length === 0,
+    'длинное имя: содержимое карточек вылезает');
+check(theme.attr === 'dark', 'тёмная тема не включилась');
+check(modal.role === 'dialog' && modal.ariaModal === 'true',
+    'модалка статистики: нет role/aria-modal');
+check(modal.focusInside === true, 'модалка статистики: фокус не внутри');
+check(modalClosed.backdrop === false, 'модалка не закрылась по Escape');
+check(modalClosed.focusBack === true, 'после Escape фокус не вернулся');
+check(arrowPanned, 'стрелка не сдвинула сцену');
+check(plusZoomed, 'клавиша «+» не изменила масштаб');
+check(searchFocused, '«/» не перевела фокус в поиск');
+check(panelClosed, 'Escape не закрыл карточку персоны');
+check(radial.spreadDisabled === true,
+    'радиальный режим: «разрядка» должна быть выключена');
+check(radial.mode === 'radial', 'режим раскладки не переключился');
+check(restore.theme === 'dark', 'восстановление: тема не вернулась');
+check(restore.activeTab === 'Веер', 'восстановление: вид не вернулся');
+check(String(restore.publicOn).includes('Публичный режим'),
+    'восстановление: публичный режим не вернулся');
+check(restore.maskedNodes > 0, 'восстановление: сцена пуста');
+check(aliveInAncestry > 0,
+    'публичный режим: в «Родословной» у живых нет подписи «жив»');
+
+if (failures.length > 0) {
+  console.error('\nСМОУК ПРОВАЛЕН: ' + failures.length + ' проверок');
+  for (const failure of failures) {
+    console.error('  ✗ ' + failure);
+  }
+  process.exitCode = 1;
+} else {
+  console.log('СМОУК ПРОЙДЕН: все проверки выполнены');
+}
+
 ws.close();
 chrome.kill('SIGKILL');

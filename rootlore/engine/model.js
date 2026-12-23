@@ -38,6 +38,19 @@ function toArray(set) {
 }
 
 /**
+ * Приводит текст к виду для сравнения: регистр и «ё/й».
+ *
+ * Нижний регистр плюс свёртка «ё»→«е» и «й»→«и»: поиск «Королева»
+ * должен находить «Королёва», а «Майоров» — «Маиоров». Свёртка идёт
+ * и по запросу, и по имени персоны, чтобы написание не влияло.
+ * @param {string} text исходный текст
+ * @return {string} текст для сравнения
+ */
+function foldSearch(text) {
+  return text.toLowerCase().replace(/ё/g, 'е').replace(/й/g, 'и');
+}
+
+/**
  * Строит модель с индексами и обходами родства.
  *
  * Связи берутся и из семей (HUSB/WIFE/CHIL), и из ссылок самой персоны
@@ -165,19 +178,21 @@ export function createModel(persons, families) {
 
   /**
    * Ищет персон по подстроке имени без учёта регистра.
+   *
+   * Сравнение не зависит от «ё/й»: «Королева» находит «Королёва».
    * @param {string} query строка поиска
    * @return {Array<string>} идентификаторы найденных персон
    */
   function search(query) {
-    const text = String(query === null || query === undefined ?
-      '' : query).trim().toLowerCase();
+    const text = foldSearch(String(query === null || query === undefined ?
+      '' : query)).trim();
     if (text === '') {
       return [];
     }
     const found = [];
     for (const item of persons.values()) {
-      const haystack = [item.name, item.given, item.surname]
-          .join(' ').toLowerCase();
+      const haystack = foldSearch([item.name, item.given, item.surname]
+          .join(' '));
       if (haystack.indexOf(text) !== -1) {
         found.push(item.id);
       }

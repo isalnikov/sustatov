@@ -29,7 +29,8 @@
 │   ├── data/tree.json                     — встроенное дерево по умолчанию
 │   ├── build.py                        — сборщик одного файла index.html
 │   ├── lint.py                                   — офлайн-линт (без сети)
-│   ├── tests/                               — node --test и ручной smoke.mjs
+│   ├── tests/                               — node --test, ручной smoke.mjs и
+│   │                                             приёмка accept.mjs
 │   └── index.html                     — АРТЕФАКТ (самодостаточный, собран)
 │
 ├── scripts/
@@ -71,6 +72,7 @@ npm run build                          # python3 build.py → rootlore/index.htm
 npm run lint                           # ESLint + Google (офлайн: python3 lint.py)
 npm test                               # юнит-тесты node --test
 node tests/smoke.mjs                   # ручной браузерный смоук (Chrome/CDP)
+node tests/accept.mjs                  # браузерная приёмка чек-листа
 ```
 
 Открыть: браузером `rootlore/index.html`. Свой GEDCOM — кнопкой **«Открыть

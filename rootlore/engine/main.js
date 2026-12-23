@@ -17,7 +17,7 @@ import {openPanel} from './panel.js';
 import {filterPersons, find} from './search.js';
 import {pickFocus} from './focus.js';
 import {applyPrivacy} from './privacy.js';
-import {mountUpload, builtinModel} from './upload.js';
+import {mountUpload, builtinModel, pickupDataset} from './upload.js';
 import {t} from './labels.js';
 import {aliveIn, yearRange} from './slice.js';
 import {computeStats} from './stats.js';
@@ -25,6 +25,7 @@ import {renderMinimap} from './minimap.js';
 import {cull, lodFor} from './render.js';
 import {readHash, applyHash} from './hash.js';
 import {openDialog} from './dialog.js';
+import {formatYears} from './format.js';
 
 /** Минимальный масштаб сцены (позволяет уместить очень большое дерево). */
 const MIN_SCALE = 0.05;
@@ -67,29 +68,15 @@ function el(tag, className, text) {
 }
 
 /**
- * Собирает строку годов жизни персоны.
+ * Собирает строку годов жизни персоны (подпись узла).
  *
- * У живых персон в публичном режиме годы скрыты — вместо них подпись
- * «жив», как в карточке персоны.
+ * Логика живёт в общем `formatYears`: карточка персоны и подпись узла
+ * не должны расходиться. Без дат подпись узла пуста.
  * @param {Object} person персона модели
  * @return {string} годы (пустая строка, если данных нет)
  */
 export function yearsOf(person) {
-  if (person && person.masked) {
-    return t('aliveHidden');
-  }
-  const birth = person.birth && person.birth.y ? person.birth.y : '';
-  const death = person.death && person.death.y ? person.death.y : '';
-  if (birth && death) {
-    return birth + '–' + death;
-  }
-  if (birth) {
-    return birth + '–';
-  }
-  if (death) {
-    return '–' + death;
-  }
-  return '';
+  return formatYears(person, '');
 }
 
 /**
@@ -626,6 +613,21 @@ function buildFilters(range, onChange) {
     setView(viewId) {
       activeView = viewId;
       refreshLayout();
+    },
+
+    /**
+     * Сбрасывает фильтры «годы / статус / живые» и их элементы.
+     *
+     * Вызывается при загрузке нового дерева, чтобы старые фильтры и их
+     * подписи не применялись к чужим данным.
+     * @return {void}
+     */
+    resetFilters() {
+      from.value = '';
+      to.value = '';
+      select.value = 'all';
+      aliveBox.checked = false;
+      refreshSlice();
     },
 
     /**
@@ -1456,12 +1458,18 @@ export function boot() {
     state.allowed = null;
     state.slice = {on: false, year: null};
     state.sliceSet = null;
+    // Фильтры «годы / статус / живые» сбрасываются вместе с данными:
+    // иначе прежние ограничения молча применялись бы к новому дереву.
+    filter.years = [null, null];
+    filter.status = 'all';
+    filter.aliveOnly = false;
     kinship.fill('a', null);
     kinship.fill('b', null);
     toolbar.search.value = '';
     toolbar.results.hidden = true;
     if (filters) {
       filters.setRange(yearRange(model));
+      filters.resetFilters();
     }
     legend.counts.textContent = model.persons.size + ' ' + t('countPersons') +
       ' · ' + model.families.size + ' ' + t('countFamilies');

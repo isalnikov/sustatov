@@ -1387,6 +1387,45 @@ function pickFocus(model) {
   }
   return best ? best.id : null;
 }
+// --- format.js ---
+'use strict';
+
+/**
+ * Общее форматирование подписей «Корнеслов».
+ *
+ * Собирает строку годов жизни персоны в одном месте, чтобы карточка
+ * персоны (`panel.js`) и подписи узлов (`main.js`) не расходились.
+ * @module engine/format
+ */
+
+/**
+ * Собирает строку годов жизни персоны.
+ *
+ * У живых персон в публичном режиме годы скрыты — вместо них подпись
+ * «жив (данные скрыты)». Если дат нет, отдаётся `fallback`: карточка
+ * показывает «даты неизвестны», а подпись узла — пустую строку.
+ * @param {Object} person персона модели
+ * @param {string=} fallback строка при полном отсутствии дат
+ * @return {string} годы жизни, подпись маскировки или fallback
+ */
+function formatYears(person, fallback) {
+  const who = person || {};
+  if (who.masked) {
+    return t('aliveHidden');
+  }
+  const birth = who.birth && who.birth.y ? who.birth.y : '';
+  const death = who.death && who.death.y ? who.death.y : '';
+  if (birth && death) {
+    return birth + '–' + death;
+  }
+  if (birth) {
+    return birth + '–';
+  }
+  if (death) {
+    return '–' + death;
+  }
+  return typeof fallback === 'string' ? fallback : '';
+}
 // --- gedcom.js ---
 'use strict';
 
@@ -2401,6 +2440,7 @@ function t(key) {
 
 
 
+
 /** Минимальный масштаб сцены (позволяет уместить очень большое дерево). */
 const MIN_SCALE = 0.05;
 /** Максимальный масштаб сцены. */
@@ -2442,29 +2482,15 @@ function el(tag, className, text) {
 }
 
 /**
- * Собирает строку годов жизни персоны.
+ * Собирает строку годов жизни персоны (подпись узла).
  *
- * У живых персон в публичном режиме годы скрыты — вместо них подпись
- * «жив», как в карточке персоны.
+ * Логика живёт в общем `formatYears`: карточка персоны и подпись узла
+ * не должны расходиться. Без дат подпись узла пуста.
  * @param {Object} person персона модели
  * @return {string} годы (пустая строка, если данных нет)
  */
 function yearsOf(person) {
-  if (person && person.masked) {
-    return t('aliveHidden');
-  }
-  const birth = person.birth && person.birth.y ? person.birth.y : '';
-  const death = person.death && person.death.y ? person.death.y : '';
-  if (birth && death) {
-    return birth + '–' + death;
-  }
-  if (birth) {
-    return birth + '–';
-  }
-  if (death) {
-    return '–' + death;
-  }
-  return '';
+  return formatYears(person, '');
 }
 
 /**
@@ -3001,6 +3027,21 @@ function buildFilters(range, onChange) {
     setView(viewId) {
       activeView = viewId;
       refreshLayout();
+    },
+
+    /**
+     * Сбрасывает фильтры «годы / статус / живые» и их элементы.
+     *
+     * Вызывается при загрузке нового дерева, чтобы старые фильтры и их
+     * подписи не применялись к чужим данным.
+     * @return {void}
+     */
+    resetFilters() {
+      from.value = '';
+      to.value = '';
+      select.value = 'all';
+      aliveBox.checked = false;
+      refreshSlice();
     },
 
     /**
@@ -3831,12 +3872,18 @@ function boot() {
     state.allowed = null;
     state.slice = {on: false, year: null};
     state.sliceSet = null;
+    // Фильтры «годы / статус / живые» сбрасываются вместе с данными:
+    // иначе прежние ограничения молча применялись бы к новому дереву.
+    filter.years = [null, null];
+    filter.status = 'all';
+    filter.aliveOnly = false;
     kinship.fill('a', null);
     kinship.fill('b', null);
     toolbar.search.value = '';
     toolbar.results.hidden = true;
     if (filters) {
       filters.setRange(yearRange(model));
+      filters.resetFilters();
     }
     legend.counts.textContent = model.persons.size + ' ' + t('countPersons') +
       ' · ' + model.families.size + ' ' + t('countFamilies');
@@ -4322,6 +4369,19 @@ function toArray(set) {
 }
 
 /**
+ * Приводит текст к виду для сравнения: регистр и «ё/й».
+ *
+ * Нижний регистр плюс свёртка «ё»→«е» и «й»→«и»: поиск «Королева»
+ * должен находить «Королёва», а «Майоров» — «Маиоров». Свёртка идёт
+ * и по запросу, и по имени персоны, чтобы написание не влияло.
+ * @param {string} text исходный текст
+ * @return {string} текст для сравнения
+ */
+function foldSearch(text) {
+  return text.toLowerCase().replace(/ё/g, 'е').replace(/й/g, 'и');
+}
+
+/**
  * Строит модель с индексами и обходами родства.
  *
  * Связи берутся и из семей (HUSB/WIFE/CHIL), и из ссылок самой персоны
@@ -4449,19 +4509,21 @@ function createModel(persons, families) {
 
   /**
    * Ищет персон по подстроке имени без учёта регистра.
+   *
+   * Сравнение не зависит от «ё/й»: «Королева» находит «Королёва».
    * @param {string} query строка поиска
    * @return {Array<string>} идентификаторы найденных персон
    */
   function search(query) {
-    const text = String(query === null || query === undefined ?
-      '' : query).trim().toLowerCase();
+    const text = foldSearch(String(query === null || query === undefined ?
+      '' : query)).trim();
     if (text === '') {
       return [];
     }
     const found = [];
     for (const item of persons.values()) {
-      const haystack = [item.name, item.given, item.surname]
-          .join(' ').toLowerCase();
+      const haystack = foldSearch([item.name, item.given, item.surname]
+          .join(' '));
       if (haystack.indexOf(text) !== -1) {
         found.push(item.id);
       }
@@ -4493,6 +4555,7 @@ function createModel(persons, families) {
  * @module engine/panel
  */
 
+
 /**
  * Создаёт элемент с классом и текстом.
  * @param {string} tag имя тега
@@ -4512,29 +4575,15 @@ function make(tag, className, text) {
 }
 
 /**
- * Собирает строку годов жизни персоны.
+ * Собирает строку годов жизни персоны для карточки.
  *
- * У живых персон в публичном режиме годы скрыты — вместо них подпись
- * «жив (данные скрыты)».
+ * Логика — в общем `formatYears`; без дат карточка показывает
+ * «даты неизвестны».
  * @param {Object} person персона модели
  * @return {string} годы жизни или подпись
  */
 function years(person) {
-  if (person.masked) {
-    return t('aliveHidden');
-  }
-  const birth = person.birth && person.birth.y ? person.birth.y : '';
-  const death = person.death && person.death.y ? person.death.y : '';
-  if (birth && death) {
-    return birth + '–' + death;
-  }
-  if (birth) {
-    return birth + '–';
-  }
-  if (death) {
-    return '–' + death;
-  }
-  return t('datesUnknown');
+  return formatYears(person, t('datesUnknown'));
 }
 
 /**
@@ -7624,7 +7673,7 @@ function layoutDescendants(model, focusId, options) {
  * Показывает только предков: фокус-персона стоит внизу по центру,
  * поколения предков ложатся концентрическими дугами полукруга — угол
  * каждой карточки лежит в пределах `[0,180]°`, подписи идут вдоль
- * дуги. Отец всегда занимает левую половину слота, мать — правую,
+ * дуги. Отец всегда занимает правую половину слота, мать — левую,
  * поэтому раскладка детерминирована. Радиус кольца подбирается так,
  * что соседние карточки любого поколения отстоят не меньше диагонали
  * карточки — этого достаточно, чтобы прямоугольники не накладывались
@@ -7660,7 +7709,8 @@ function fanCompareId(a, b) {
 }
 
 /**
- * Возвращает вес пола для порядка родителей (отец — слева).
+ * Возвращает вес пола для порядка родителей (отец идёт первым и садится
+ * в правую половину слота: угол 0° — крайняя правая точка дуги).
  * @param {string} sex пол персоны
  * @return {number} вес: 0 — мужской, 1 — женский, 2 — иной
  */
@@ -7714,7 +7764,7 @@ function fanRing(deepest) {
  * Обходит предков в глубину, назначая каждому угловой слот.
  *
  * Слот задаётся долей полукруга `[start, end]`; персона садится в
- * середину, отец забирает левую половину, мать — правую. Повторно
+ * середину, отец забирает правую половину, мать — левую. Повторно
  * встреченная персона (цикл) ветвь обрывает.
  * @param {Object} model модель дерева
  * @param {string} id идентификатор персоны
