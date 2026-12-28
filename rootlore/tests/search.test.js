@@ -5,7 +5,8 @@ import {filterPersons, find} from '../engine/search.js';
 
 // Небольшая семья для проверки поиска и фильтров.
 // I1, I3, I5, I6 — с источником (CONFIRMED); I2, I4 — без (HYPOTHESIS).
-// Живые (без даты смерти) — I2, I4, I5.
+// Живые (нет смерти и возраст < 100 лет) — I5, I7;
+// I2, I4 — без смерти, но старые/без дат.
 const FIXTURE = {
   persons: [
     {
@@ -54,6 +55,13 @@ const FIXTURE = {
       death: '1850',
       source: 'ревизская сказка',
     },
+    {
+      id: 'I7',
+      name: 'Ольга Кузнецова',
+      surname: 'Кузнецова',
+      birth: '1985',
+      death: '',
+    },
   ],
   families: [],
 };
@@ -90,7 +98,8 @@ test('фильтр status:CONFIRMED — только персоны с исто�
 
 test('фильтр status:HYPOTHESIS — только персоны без источника', () => {
   const model = normalize(FIXTURE);
-  assert.deepEqual(filterPersons(model, {status: 'HYPOTHESIS'}), ['I2', 'I4']);
+  assert.deepEqual(filterPersons(model, {status: 'HYPOTHESIS'}),
+      ['I2', 'I4', 'I7']);
 });
 
 test('фильтр years:[1900,1950] — по пересечению периода жизни', () => {
@@ -100,10 +109,10 @@ test('фильтр years:[1900,1950] — по пересечению перио�
   assert.deepEqual(ids, ['I1', 'I2', 'I3', 'I4']);
 });
 
-test('фильтр aliveOnly — только персоны без даты смерти', () => {
+test('фильтр aliveOnly — только живые (нет смерти и < 100 лет)', () => {
   const model = normalize(FIXTURE);
   const ids = filterPersons(model, {aliveOnly: true});
-  assert.deepEqual(ids, ['I2', 'I4', 'I5']);
+  assert.deepEqual(ids, ['I5', 'I7']);
   for (const id of ids) {
     assert.equal(model.person(id).death, null);
   }
@@ -121,7 +130,7 @@ test('фильтры складываются (status + years + aliveOnly)', () 
 
 test('пустые/дефолтные фильтры возвращают всех персон', () => {
   const model = normalize(FIXTURE);
-  assert.equal(filterPersons(model, {}).length, 6);
-  assert.equal(filterPersons(model, {status: 'all'}).length, 6);
-  assert.equal(filterPersons(model, {years: null}).length, 6);
+  assert.equal(filterPersons(model, {}).length, 7);
+  assert.equal(filterPersons(model, {status: 'all'}).length, 7);
+  assert.equal(filterPersons(model, {years: null}).length, 7);
 });

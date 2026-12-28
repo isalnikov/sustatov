@@ -42,7 +42,7 @@ export const ru = {
   statusConfirmed: 'Подтверждено',
   statusHypothesis: 'Гипотеза',
   aliveOnly: 'Только живые',
-  reset: 'Сбросить',
+  reset: 'Сбросить всё',
 
   panelTitle: 'Персона',
   panelHint: 'Выберите персону на холсте, чтобы увидеть карточку.',

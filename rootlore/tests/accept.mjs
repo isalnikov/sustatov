@@ -208,6 +208,26 @@ for (const view of views) {
   results.views.push(Object.assign({title: view.title}, info));
 }
 
+// --- «Сбросить всё» возвращает к полному дереву ---
+await openView('Потомки', null);
+await evaluate(`(() => {
+  const years = document.querySelectorAll('.filter-year');
+  years[0].value = '1900';
+  years[0].dispatchEvent(new Event('input', {bubbles: true}));
+})()`);
+await sleep(150);
+const resetBefore = await evaluate(
+    'document.querySelectorAll(".node.dimmed").length');
+await evaluate('document.querySelector(".filters .button").click()');
+await sleep(400);
+results.reset = JSON.parse(await evaluate(`JSON.stringify({
+  activeTab: document.querySelector('.tab.is-active').textContent,
+  dimmed: document.querySelectorAll('.node.dimmed').length,
+  yearFrom: document.querySelectorAll('.filter-year')[0].value,
+  nodes: document.querySelectorAll('.node').length,
+})`));
+results.reset.beforeDimmed = resetBefore;
+
 // Вернуться к «Родословной» для поиска.
 await openView('Родословная', null);
 
@@ -340,6 +360,14 @@ views.forEach((view, index) => {
     check(info.sectors > 0, `вид «${view.title}»: нет секторов (.fan-node)`);
   }
 });
+
+const reset = results.reset || {};
+check(reset.beforeDimmed > 0, '«Сбросить всё»: фильтр не приглушил узлы');
+check(reset.activeTab === 'Родословная',
+    '«Сбросить всё»: не вернулся вид «Родословная»');
+check(reset.dimmed === 0, '«Сбросить всё»: осталось приглушение');
+check(reset.yearFrom === '', '«Сбросить всё»: год не очищен');
+check(reset.nodes > 0, '«Сбросить всё»: дерево пусто');
 
 const search = results.search || {};
 check(search.hits > 0, 'поиск «Сустатов Григорий Васильевич»: нет совпадений');

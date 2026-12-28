@@ -469,6 +469,27 @@ for (const view of VIEWS) {
 }
 console.log('VIEWS', JSON.stringify(viewResults));
 
+// --- «Сбросить всё»: из другого вида с фильтром — к полному дереву ---
+await openView('Потомки');
+await evaluate(`(() => {
+  const years = document.querySelectorAll('.filter-year');
+  years[0].value = '1900';
+  years[0].dispatchEvent(new Event('input', {bubbles: true}));
+})()`);
+await sleep(150);
+const resetBefore = await evaluate(
+    'document.querySelectorAll(".node.dimmed").length');
+await evaluate('document.querySelector(".filters .button").click()');
+await sleep(350);
+const fullReset = JSON.parse(await evaluate(`JSON.stringify({
+  activeTab: document.querySelector('.tab.is-active').textContent,
+  dimmed: document.querySelectorAll('.node.dimmed').length,
+  yearFrom: document.querySelectorAll('.filter-year')[0].value,
+  alive: document.querySelector('.filter-alive input').checked,
+  slice: document.querySelector('.slice-toggle').checked,
+})`));
+console.log('RESET', JSON.stringify({before: resetBefore, after: fullReset}));
+
 // --- само-проверка: регресс должен валить смоук, а не молчать ---
 const failures = [];
 const check = (ok, message) => {
@@ -520,6 +541,12 @@ check(nodesBefore === filtered.nodes,
     'фильтры перестроили раскладку (число узлов изменилось)');
 check(filtered.dimmed > 0, 'фильтр по годам никого не приглушил');
 check(afterReset === 0, 'сброс фильтров не снял приглушение');
+check(resetBefore > 0, '«Сбросить всё»: фильтр не приглушил узлы');
+check(fullReset.activeTab === 'Родословная',
+    '«Сбросить всё»: не вернулся вид «Родословная»');
+check(fullReset.dimmed === 0, '«Сбросить всё»: осталось приглушение');
+check(fullReset.yearFrom === '' && !fullReset.alive && !fullReset.slice,
+    '«Сбросить всё»: фильтры не очищены');
 check(longFocus.hits > 0, 'поиск «Королёва»: нет совпадений');
 check(JSON.parse(overflowStart).bad.length === 0,
     'стартовая раскладка: содержимое карточек вылезает');

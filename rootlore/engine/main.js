@@ -406,9 +406,10 @@ function buildToolbar() {
  * только для видов, которые их поддерживают (`setView`).
  * @param {Object} range диапазон лет дерева {min, max}
  * @param {Function} onChange обработчик настроек
+ * @param {Function=} onReset обработчик полного сброса (все фильтры и вид)
  * @return {Object} {bar, setRange, setView}
  */
-function buildFilters(range, onChange) {
+function buildFilters(range, onChange, onReset) {
   const bar = el('div', 'filters');
   bar.appendChild(el('span', 'filters-title', t('filters')));
 
@@ -587,6 +588,9 @@ function buildFilters(range, onChange) {
     refreshSlice();
     refreshLayout();
     emit();
+    if (typeof onReset === 'function') {
+      onReset();
+    }
   });
 
   return {
@@ -1266,6 +1270,49 @@ export function boot() {
   }
 
   /**
+   * Полный сброс: снимает все фильтры, «Срез», раскладку и выбор,
+   * возвращает исходный вид «Родословная» с фокусом по умолчанию.
+   * @return {void}
+   */
+  function resetAll() {
+    filter.years = [null, null];
+    filter.status = 'all';
+    filter.aliveOnly = false;
+    state.slice = {on: false, year: null};
+    state.mode = 'hierarchy';
+    state.spread = 1;
+    state.linkLength = 1;
+    state.allowed = null;
+    state.sliceSet = null;
+    state.focus = pickFocus(model);
+    state.selected = null;
+    state.pair = {a: null, b: null};
+    kinship.fill('a', null);
+    kinship.fill('b', null);
+    toolbar.search.value = '';
+    toolbar.results.hidden = true;
+    lastLayoutKey = state.mode + '|' + state.spread + '|' +
+      state.linkLength;
+    state.view = 'ancestry';
+    markTabs();
+    if (filters) {
+      filters.setView('ancestry');
+      filters.setFilter({
+        years: [null, null],
+        status: 'all',
+        aliveOnly: false,
+        slice: {on: false, year: null},
+        layout: {mode: 'hierarchy', spread: 1, linkLength: 1},
+      });
+    }
+    applyFilter();
+    refreshPanel();
+    animateViewport();
+    draw();
+    syncHash();
+  }
+
+  /**
    * Подсвечивает выбранную персону среди узлов сцены.
    * @return {void}
    */
@@ -1625,7 +1672,7 @@ export function boot() {
   app.textContent = '';
   app.appendChild(toolbar.bar);
   app.appendChild(tabs.bar);
-  filters = buildFilters(yearRange(model), applySettings);
+  filters = buildFilters(yearRange(model), applySettings, resetAll);
   filters.setView(state.view);
   filters.setFilter(initial.filter);
   app.appendChild(filters.bar);

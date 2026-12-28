@@ -101,3 +101,16 @@ test('срез: маскированные живые в публичном ре
       'маскированный живой должен считаться живым в год среза');
   assert.ok(!ids.has('DEAD'), 'умерший в 1950 не жив в 2026');
 });
+
+test('срез: без даты смерти, но старше предельного возраста — не жив', () => {
+  const model = normalize({
+    persons: [
+      {id: 'OLD', name: 'Старый', sex: 'M', birth: '1800', death: ''},
+      {id: 'NOW', name: 'Наш', sex: 'M', birth: '1950', death: ''},
+    ],
+    families: [],
+  });
+  assert.ok(!aliveIn(model, 1912).includes('OLD'), '1800 — не жив в 1912');
+  assert.ok(aliveIn(model, 1850).includes('OLD'), '1800 — жив в 1850');
+  assert.ok(aliveIn(model, 2020).includes('NOW'), '1950 — жив в 2020');
+});

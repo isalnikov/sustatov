@@ -33,6 +33,7 @@ test('yearsOf: в публичном режиме у живого — «жив»
   const model = normalize(FIXTURE);
   const masked = applyPrivacy(model, true);
   assert.equal(yearsOf(masked.person('L')), 'жив (данные скрыты)');
-  assert.equal(yearsOf(masked.person('U')), 'жив (данные скрыты)');
+  assert.ok(!masked.person('U').masked, 'без дат — не живой, не маскируется');
+  assert.equal(yearsOf(masked.person('U')), '');
   assert.equal(yearsOf(masked.person('D')), '1866–1930');
 });

@@ -6,30 +6,18 @@
  * `applyPrivacy(model, on)` возвращает модель-копию, в которой у живых
  * персон скрыты даты и места, но сохранены имя, пол и статус. Исходная
  * модель не меняется. «Живой» — персона без разобранной даты смерти и
- * без непустой «сырой» строки смерти.
+ * без непустой «сырой» строки смерти И разумный возраст (см. engine/alive.js).
  * @module engine/privacy
  */
 
 import {createModel} from './model.js';
+import {aliveLivingSet} from './alive.js';
 
 /**
  * Поля-места, которые очищаются, если присутствуют у персоны.
  * @type {Array<string>}
  */
 const PLACE_FIELDS = ['place', 'places', 'birthPlace', 'deathPlace'];
-
-/**
- * Проверяет, что персона жива (нет корректной даты смерти).
- * @param {Object} person персона модели
- * @return {boolean} true, если персона жива
- */
-function isAlive(person) {
-  if (person.death) {
-    return false;
-  }
-  const raw = person.deathRaw;
-  return !(raw !== null && raw !== undefined && String(raw).trim() !== '');
-}
 
 /**
  * Возвращает маскированную копию персоны.
@@ -74,9 +62,10 @@ export function applyPrivacy(model, on) {
   if (!on || !model || !model.persons) {
     return model;
   }
+  const living = aliveLivingSet(model);
   const persons = new Map();
   for (const [id, person] of model.persons) {
-    persons.set(id, isAlive(person) ? maskPerson(person) : person);
+    persons.set(id, living.has(id) ? maskPerson(person) : person);
   }
   return createModel(persons, model.families);
 }

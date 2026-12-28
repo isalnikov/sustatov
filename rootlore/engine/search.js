@@ -1,5 +1,7 @@
 'use strict';
 
+import {aliveLivingSet} from './alive.js';
+
 /**
  * Поиск и фильтры «Корнеслов».
  *
@@ -61,16 +63,17 @@ function matchStatus(person, status) {
 /**
  * Проверяет признак «только живые».
  *
- * «Живой» — персона без даты смерти (`death` пустой).
+ * «Живой» — нет даты смерти и разумный возраст (см. engine/alive.js).
  * @param {Object} person персона модели
  * @param {?boolean} aliveOnly требовать только живых
+ * @param {Set<string>} living множество идентификаторов живых
  * @return {boolean} true, если персона проходит фильтр
  */
-function matchAlive(person, aliveOnly) {
+function matchAlive(person, aliveOnly, living) {
   if (!aliveOnly) {
     return true;
   }
-  return !person.death;
+  return living.has(person.id);
 }
 
 /**
@@ -124,9 +127,10 @@ export function filterPersons(model, options) {
     return ids;
   }
   const settings = options || {};
+  const living = settings.aliveOnly ? aliveLivingSet(model) : new Set();
   for (const person of model.persons.values()) {
     if (matchStatus(person, settings.status) &&
-        matchAlive(person, settings.aliveOnly) &&
+        matchAlive(person, settings.aliveOnly, living) &&
         matchYears(person, settings.years)) {
       ids.push(person.id);
     }

@@ -1,5 +1,7 @@
 'use strict';
 
+import {ALIVE_AGE} from './alive.js';
+
 /**
  * «Срез» — состояние дерева на заданный год.
  *
@@ -68,6 +70,11 @@ export function aliveIn(model, year) {
     }
     const died = slDeathYear(person);
     if (died !== null && died < at) {
+      continue;
+    }
+    // Дата смерти неизвестна: считаем, что человек прожил не дольше
+    // ALIVE_AGE лет (иначе люди XVIII века «жили» бы до наших дней).
+    if (died === null && born + ALIVE_AGE < at) {
       continue;
     }
     ids.push(person.id);

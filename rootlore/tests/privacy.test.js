@@ -5,8 +5,8 @@ import {createModel} from '../engine/model.js';
 import {applyPrivacy} from '../engine/privacy.js';
 
 // Та же семья, что и в search.test.js:
-// живые (без даты смерти) — I2 (пустые даты), I4, I5.
-// Умершие (с датой смерти) — I1, I3, I6.
+// живые (нет смерти и возраст < 100 лет) — I5, I7.
+// Умершие — I1, I3, I6; без даты смерти, но старые/без дат — I2, I4.
 const FIXTURE = {
   persons: [
     {
@@ -59,6 +59,14 @@ const FIXTURE = {
       death: '1850',
       source: 'ревизская сказка',
     },
+    {
+      id: 'I7',
+      name: 'Ольга Кузнецова',
+      surname: 'Кузнецова',
+      sex: 'F',
+      birth: '1985',
+      death: '',
+    },
   ],
   families: [],
 };
@@ -66,7 +74,7 @@ const FIXTURE = {
 test('on=true: у живых очищены даты и стоит флаг alive', () => {
   const model = normalize(FIXTURE);
   const masked = applyPrivacy(model, true);
-  for (const id of ['I2', 'I4', 'I5']) {
+  for (const id of ['I5', 'I7']) {
     const person = masked.person(id);
     assert.equal(person.birth, null, id + ': дата рождения скрыта');
     assert.equal(person.death, null, id + ': дата смерти скрыта');
@@ -121,15 +129,20 @@ test('маскировка не меняет исходную модель (эт
   assert.equal(origin.note, 'секретное примечание');
 });
 
-test('пустые даты не ломают маскировку', () => {
+test('пустые даты: персона без дат не считается живой', () => {
   const model = normalize(FIXTURE);
   const masked = applyPrivacy(model, true);
   const person = masked.person('I2');
-  assert.equal(person.birth, null);
-  assert.equal(person.death, null);
-  assert.equal(person.birthRaw, '');
-  assert.equal(person.deathRaw, '');
-  assert.equal(person.alive, true);
+  assert.ok(!person.alive, 'без дат — не живой');
+  assert.ok(!person.masked, 'без дат — не маскируется');
+});
+
+test('без даты смерти, но старше 100 лет — не живой', () => {
+  const model = normalize(FIXTURE);
+  const masked = applyPrivacy(model, true);
+  const person = masked.person('I4');
+  assert.ok(!person.alive, '1880 — не живой');
+  assert.equal(person.birth.y, 1880, 'дата не скрыта');
 });
 
 test('связи родства сохраняются в маскированной модели', () => {
@@ -157,7 +170,7 @@ test('места очищаются, если поля есть', () => {
     id: 'P1',
     name: 'Живой Тестов',
     sex: 'M',
-    birth: null,
+    birth: {y: 1985},
     death: null,
     birthRaw: '',
     deathRaw: '',
@@ -216,7 +229,7 @@ test('маскированная персона не делит массивы �
     id: 'P1',
     name: 'Живой Тестов',
     sex: 'M',
-    birth: null,
+    birth: {y: 1985},
     death: null,
     birthRaw: '',
     deathRaw: '',
