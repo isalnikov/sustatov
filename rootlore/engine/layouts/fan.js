@@ -1,27 +1,23 @@
 'use strict';
 
 /**
- * Раскладка вида «Веер» для «Корнеслов».
+ * Вид «Веер предков» для «Корнеслова».
  *
- * Показывает только предков: фокус-персона стоит внизу по центру,
- * поколения предков ложатся концентрическими дугами полукруга — угол
- * каждой карточки лежит в пределах `[0,180]°`, подписи идут вдоль
- * дуги. Отец всегда занимает правую половину слота, мать — левую,
- * поэтому раскладка детерминирована. Радиус кольца подбирается так,
- * что соседние карточки любого поколения отстоят не меньше диагонали
- * карточки — этого достаточно, чтобы прямоугольники не накладывались
- * при любой ориентации. Обход защищён от циклов.
+ * Настоящая веерная диаграмма: фокус-персона — половина круга в центре
+ * внизу, предки — кольцевые сектора полукруга `[0,180]°` (поколение —
+ * своё кольцо). Отец занимает правую половину слота, мать — левую.
+ * Раскладка возвращает геометрию секторов (`a0`,`a1`,`r0`,`r1`), а
+ * `renderFan` рисует их одним SVG: сектора-пути и подписи вдоль дуги.
+ * Обход защищён от циклов.
  * @module engine/layouts/fan
  */
 
-/** Ширина карточки, px. */
-const FAN_CARD_WIDTH = 176;
-/** Высота карточки, px (хватает на две строки имени и годы). */
-const FAN_CARD_HEIGHT = 72;
+import {SVG_NS} from '../render.js';
+
+/** Ширина одного кольца (поколения), px. */
+const FAN_RING = 64;
 /** Число поколений предков по умолчанию. */
 const FAN_GENERATIONS = 5;
-/** Минимальный шаг между кольцами (радиус поколения), px. */
-const FAN_MIN_RING = 210;
 /** Ограничение числа узлов (защита от гигантских деревьев). */
 const FAN_LIMIT = 4000;
 
@@ -42,7 +38,7 @@ function fanCompareId(a, b) {
 }
 
 /**
- * Возвращает вес пола для порядка родителей (отец идёт первым и садится
+ * Вес пола для порядка родителей (отец идёт первым и садится
  * в правую половину слота: угол 0° — крайняя правая точка дуги).
  * @param {string} sex пол персоны
  * @return {number} вес: 0 — мужской, 1 — женский, 2 — иной
@@ -76,24 +72,6 @@ function fanParents(model, id) {
 }
 
 /**
- * Подбирает радиус кольца, при котором карточки не накладываются.
- *
- * Хорда между соседними слотами самого глубокого поколения должна
- * быть не меньше диагонали карточки (достаточное условие отсутствия
- * наложения двух прямоугольников любой ориентации).
- * @param {number} deepest номер самого глубокого размещённого поколения
- * @return {number} радиус кольца, px
- */
-function fanRing(deepest) {
-  const diagonal = Math.sqrt(FAN_CARD_WIDTH * FAN_CARD_WIDTH +
-    FAN_CARD_HEIGHT * FAN_CARD_HEIGHT);
-  const gens = deepest > 0 ? deepest : 1;
-  const factor = gens * Math.PI / Math.pow(2, gens);
-  const need = factor > 0 ? diagonal / factor : FAN_MIN_RING;
-  return Math.max(FAN_MIN_RING, need * 1.15);
-}
-
-/**
  * Обходит предков в глубину, назначая каждому угловой слот.
  *
  * Слот задаётся долей полукруга `[start, end]`; персона садится в
@@ -114,7 +92,7 @@ function fanWalk(model, id, gen, maxGen, start, end, state) {
     return;
   }
   state.seen.add(id);
-  state.out.push({id: id, gen: gen, angle: 180 * (start + end) / 2});
+  state.out.push({id: id, gen: gen, a0: 180 * start, a1: 180 * end});
   if (gen >= maxGen) {
     return;
   }
@@ -129,12 +107,54 @@ function fanWalk(model, id, gen, maxGen, start, end, state) {
 }
 
 /**
- * Раскладывает вид «Веер»: предки фокус-персоны по полукругу.
+ * Точка в координатах веера: угол в градусах (0 — вправо, 90 — вверх,
+ * 180 — влево), радиус в px. Экранная ось Y направлена вниз.
+ * @param {number} radius радиус, px
+ * @param {number} deg угол, градусы
+ * @return {Array<number>} пара [x, y]
+ */
+function fanPoint(radius, deg) {
+  const rad = deg * Math.PI / 180;
+  return [radius * Math.cos(rad), -radius * Math.sin(rad)];
+}
+
+/**
+ * Прямоугольные границы сектора (для обзора, миникарты и отсечения).
+ * @param {number} a0 начальный угол, градусы
+ * @param {number} a1 конечный угол, градусы
+ * @param {number} r0 внутренний радиус, px
+ * @param {number} r1 внешний радиус, px
+ * @return {Object} {x, y, w, h}
+ */
+function fanBox(a0, a1, r0, r1) {
+  const pts = [fanPoint(r0, a0), fanPoint(r1, a0),
+    fanPoint(r0, a1), fanPoint(r1, a1), fanPoint(r1, (a0 + a1) / 2)];
+  if (r0 === 0) {
+    pts.push([0, 0]);
+  } else {
+    pts.push(fanPoint(r0, (a0 + a1) / 2));
+  }
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (const [x, y] of pts) {
+    minX = Math.min(minX, x);
+    minY = Math.min(minY, y);
+    maxX = Math.max(maxX, x);
+    maxY = Math.max(maxY, y);
+  }
+  return {x: minX, y: minY, w: maxX - minX, h: maxY - minY};
+}
+
+/**
+ * Раскладывает вид «Веер»: предки фокус-персоны секторами полукруга.
  * @param {Object} model модель дерева (см. engine/model.js)
  * @param {string} focusId идентификатор фокус-персоны
  * @param {Object=} options настройки: generations — число поколений
  *     предков (по умолчанию 5)
- * @return {Object} {nodes, edges} — координаты узлов и связи
+ * @return {Object} {nodes, edges}: узел — сектор с полями
+ *     {id, depth, gen, a0, a1, r0, r1, x, y, w, h}
  */
 export function layoutFan(model, focusId, options) {
   const source = options || {};
@@ -146,49 +166,184 @@ export function layoutFan(model, focusId, options) {
   }
   const state = {seen: new Set(), out: []};
   fanWalk(model, focus.id, 0, maxGen, 0, 1, state);
-  let deepest = 0;
-  for (const item of state.out) {
-    if (item.gen > deepest) {
-      deepest = item.gen;
-    }
-  }
-  const ring = fanRing(deepest);
   const nodes = [];
-  const places = new Map();
   for (const item of state.out) {
-    let cx = 0;
-    let cy = 0;
-    if (item.gen > 0) {
-      const radius = item.gen * ring;
-      const angle = item.angle * Math.PI / 180;
-      cx = radius * Math.cos(angle);
-      cy = -radius * Math.sin(angle);
-    }
-    const node = {
+    const r0 = item.gen * FAN_RING;
+    const r1 = (item.gen + 1) * FAN_RING;
+    const box = fanBox(item.a0, item.a1, r0, r1);
+    nodes.push({
       id: item.id,
-      x: cx - FAN_CARD_WIDTH / 2,
-      y: cy - FAN_CARD_HEIGHT / 2,
-      w: FAN_CARD_WIDTH,
-      h: FAN_CARD_HEIGHT,
       depth: -item.gen,
-    };
-    nodes.push(node);
-    places.set(item.id, node);
+      gen: item.gen,
+      a0: item.a0,
+      a1: item.a1,
+      r0: r0,
+      r1: r1,
+      x: box.x,
+      y: box.y,
+      w: box.w,
+      h: box.h,
+    });
   }
-  const edges = [];
-  const seenEdge = new Set();
-  for (const item of state.out) {
-    for (const parent of fanParents(model, item.id)) {
-      if (places.has(parent)) {
-        const key = parent + '|' + item.id;
-        if (!seenEdge.has(key)) {
-          seenEdge.add(key);
-          edges.push({from: parent, to: item.id, kind: 'parent'});
-        }
-      }
-    }
-  }
-  nodes.sort((a, b) => a.depth - b.depth || a.x - b.x ||
+  nodes.sort((a, b) => a.depth - b.depth || a.a0 - b.a0 ||
     fanCompareId(a.id, b.id));
-  return {nodes: nodes, edges: edges};
+  return {nodes: nodes, edges: []};
+}
+
+/**
+ * Округляет координату до одного знака (компактный путь).
+ * @param {number} value число
+ * @return {string} строка числа
+ */
+function fanNum(value) {
+  return String(Math.round(value * 10) / 10);
+}
+
+/**
+ * Строит SVG-путь сектора.
+ * @param {Object} node сектор раскладки
+ * @return {string} атрибут `d`
+ */
+function fanSectorPath(node) {
+  const p1 = fanPoint(node.r1, node.a0);
+  const p2 = fanPoint(node.r1, node.a1);
+  if (node.r0 <= 0.001) {
+    return 'M 0 0 L ' + fanNum(p1[0]) + ' ' + fanNum(p1[1]) +
+      ' A ' + node.r1 + ' ' + node.r1 + ' 0 0 0 ' +
+      fanNum(p2[0]) + ' ' + fanNum(p2[1]) + ' Z';
+  }
+  const p3 = fanPoint(node.r0, node.a1);
+  const p4 = fanPoint(node.r0, node.a0);
+  return 'M ' + fanNum(p4[0]) + ' ' + fanNum(p4[1]) +
+    ' L ' + fanNum(p1[0]) + ' ' + fanNum(p1[1]) +
+    ' A ' + node.r1 + ' ' + node.r1 + ' 0 0 0 ' +
+    fanNum(p2[0]) + ' ' + fanNum(p2[1]) +
+    ' L ' + fanNum(p3[0]) + ' ' + fanNum(p3[1]) +
+    ' A ' + node.r0 + ' ' + node.r0 + ' 0 0 1 ' +
+    fanNum(p4[0]) + ' ' + fanNum(p4[1]) + ' Z';
+}
+
+/**
+ * Подбирает угол поворота подписи вдоль дуги (чтобы текст читался).
+ * @param {number} mid средний угол сектора, градусы
+ * @return {number} угол поворота текста, градусы
+ */
+function fanLabelAngle(mid) {
+  let angle = (270 - mid + 360) % 360;
+  if (angle > 90 && angle <= 270) {
+    angle -= 180;
+  } else if (angle > 270) {
+    angle -= 360;
+  }
+  return angle;
+}
+
+/**
+ * Короткая подпись сектора: имя, обрезанное под ширину поколения.
+ * @param {string} name полное имя персоны
+ * @param {number} gen номер поколения
+ * @return {string} подпись
+ */
+function fanShortLabel(name, gen) {
+  const limit = gen <= 1 ? 18 : gen === 2 ? 13 : gen === 3 ? 10 :
+    gen === 4 ? 7 : 5;
+  const text = String(name || '').trim();
+  if (text.length <= limit) {
+    return text;
+  }
+  return text.slice(0, limit - 1) + '…';
+}
+
+/**
+ * Рисует веер: одним SVG (сектора-пути и подписи вдоль дуги).
+ * Сектор несёт класс `node` и `data-id` — на нём работают выбор,
+ * фильтры и отсечение, как у обычных узлов.
+ * @param {Element} container контейнер-вьюпорт
+ * @param {Object} layout результат layoutFan
+ * @param {Object} theme токены темы (не используется: цвета в CSS)
+ * @param {Object} handlers {onNodeClick(id)}
+ * @param {Function=} describe(id) → {name, years, status}
+ * @return {Object} {minX, minY, maxX, maxY, width, height}
+ */
+export function renderFan(container, layout, theme, handlers, describe) {
+  const nodes = layout && Array.isArray(layout.nodes) ? layout.nodes : [];
+  if (container) {
+    container.textContent = '';
+  }
+  if (nodes.length === 0) {
+    return {minX: 0, minY: 0, maxX: 0, maxY: 0, width: 0, height: 0};
+  }
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (const node of nodes) {
+    minX = Math.min(minX, node.x);
+    minY = Math.min(minY, node.y);
+    maxX = Math.max(maxX, node.x + node.w);
+    maxY = Math.max(maxY, node.y + node.h);
+  }
+  const width = Math.max(maxX - minX, 1);
+  const height = Math.max(maxY - minY, 1);
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('class', 'fan-layer');
+  svg.setAttribute('width', fanNum(width));
+  svg.setAttribute('height', fanNum(height));
+  svg.setAttribute('viewBox', fanNum(minX) + ' ' + fanNum(minY) + ' ' +
+    fanNum(width) + ' ' + fanNum(height));
+  svg.style.left = fanNum(minX) + 'px';
+  svg.style.top = fanNum(minY) + 'px';
+  for (const node of nodes) {
+    const info = describe ? describe(node.id) : {};
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', fanSectorPath(node));
+    path.setAttribute('class', 'fan-node node');
+    path.setAttribute('data-id', node.id);
+    path.setAttribute('data-gen', String(node.gen));
+    path.setAttribute('tabindex', '0');
+    path.setAttribute('role', 'button');
+    const label = fanShortLabel(info.name || node.id, node.gen);
+    path.setAttribute('aria-label', (info.name || node.id) +
+        (info.years ? ', ' + info.years : ''));
+    /**
+     * Открывает персону сектора (клик и клавиатура).
+     * @return {void}
+     */
+    const activate = () => {
+      if (handlers && typeof handlers.onNodeClick === 'function') {
+        handlers.onNodeClick(node.id);
+      }
+    };
+    path.addEventListener('click', activate);
+    path.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        activate();
+      }
+    });
+    const title = document.createElementNS(SVG_NS, 'title');
+    title.textContent = info.name || node.id;
+    path.appendChild(title);
+    svg.appendChild(path);
+    const mid = (node.a0 + node.a1) / 2;
+    const rm = node.gen === 0 ? node.r1 * 0.45 : (node.r0 + node.r1) / 2;
+    const pos = fanPoint(rm, mid);
+    const text = document.createElementNS(SVG_NS, 'text');
+    text.setAttribute('class', 'fan-label');
+    text.setAttribute('x', fanNum(pos[0]));
+    text.setAttribute('y', fanNum(pos[1]));
+    text.setAttribute('text-anchor', 'middle');
+    text.setAttribute('dominant-baseline', 'middle');
+    text.setAttribute('data-gen', String(node.gen));
+    text.setAttribute('transform', 'rotate(' +
+        fanNum(node.gen === 0 ? 0 : fanLabelAngle(mid)) + ' ' +
+        fanNum(pos[0]) + ' ' + fanNum(pos[1]) + ')');
+    text.textContent = label;
+    svg.appendChild(text);
+  }
+  if (container) {
+    container.appendChild(svg);
+  }
+  return {minX: minX, minY: minY, maxX: maxX, maxY: maxY,
+    width: width, height: height};
 }

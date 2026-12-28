@@ -317,6 +317,72 @@ body {
   opacity: 0.25;
 }
 
+/* Веер предков: сектора-пути и подписи вдоль дуги */
+.fan-layer {
+  position: absolute;
+  overflow: visible;
+}
+
+.fan-node {
+  fill: var(--surface);
+  stroke: var(--line);
+  stroke-width: 1;
+  cursor: pointer;
+  animation: none;
+  transition: stroke var(--speed) ease-out, opacity var(--speed) ease-out;
+}
+
+.fan-node[data-gen='0'] {
+  fill: var(--accent);
+  fill-opacity: 0.92;
+  stroke: var(--accent);
+}
+
+.fan-node[data-gen='1'] { fill-opacity: 1; }
+.fan-node[data-gen='2'] { fill-opacity: 0.93; }
+.fan-node[data-gen='3'] { fill-opacity: 0.86; }
+.fan-node[data-gen='4'] { fill-opacity: 0.79; }
+.fan-node[data-gen='5'] { fill-opacity: 0.72; }
+
+.fan-node:hover {
+  stroke: var(--accent);
+}
+
+.fan-layer .fan-node.is-selected {
+  transform: none;
+  stroke: var(--gold);
+  stroke-width: 2;
+}
+
+.fan-node.dimmed {
+  opacity: 0.25;
+}
+
+.fan-node:focus-visible {
+  outline: none;
+  stroke: var(--gold);
+  stroke-width: 2.5;
+}
+
+.fan-label {
+  font-family: var(--font-ui);
+  font-size: 11px;
+  fill: var(--ink);
+  pointer-events: none;
+  user-select: none;
+}
+
+.fan-label[data-gen='0'] {
+  font-family: var(--font-title);
+  font-size: 12px;
+  fill: var(--surface);
+}
+
+.fan-label[data-gen='4'],
+.fan-label[data-gen='5'] {
+  font-size: 10px;
+}
+
 .node-name {
   font-family: var(--font-title);
   font-size: 15px;

@@ -11,7 +11,7 @@
 
 import {layoutAncestry} from './layouts/ancestry.js';
 import {layoutHourglass} from './layouts/hourglass.js';
-import {layoutFan} from './layouts/fan.js';
+import {layoutFan, renderFan} from './layouts/fan.js';
 import {layoutDescendants} from './layouts/descendants.js';
 import {layoutRegister, renderRegister} from './layouts/register.js';
 import {layoutTimeline, renderTimeline} from './layouts/timeline.js';
@@ -91,7 +91,8 @@ views.register('hourglass', {
 views.register('fan', {
   title: 'Веер',
   layout: layoutFan,
-  render: renderScene,
+  render: renderFan,
+  fit: true,
 });
 views.register('descendants', {
   title: 'Потомки',

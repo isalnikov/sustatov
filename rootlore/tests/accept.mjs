@@ -182,6 +182,7 @@ async function openView(title, file) {
     activeTab: document.querySelector('.tab.is-active').textContent,
     nodes: document.querySelectorAll('.node').length,
     edges: document.querySelectorAll('.edge').length,
+    sectors: document.querySelectorAll('.fan-node').length,
   })`));
   if (file) {
     await shot(file);
@@ -195,7 +196,7 @@ const results = {};
 const views = [
   {title: 'Родословная', file: '01-rodoslovnaya', nodes: true, edges: true},
   {title: 'Часы', file: '02-chasy', nodes: true, edges: true},
-  {title: 'Веер', file: '03-veer', nodes: true, edges: true},
+  {title: 'Веер', file: '03-veer', nodes: true, edges: false, sectors: true},
   {title: 'Потомки', file: '04-potomki', nodes: true, edges: true},
   {title: 'Роспись', file: '05-rospis', nodes: true, edges: false},
   {title: 'Таймлайн', file: '06-taymlayn', nodes: true, edges: false},
@@ -334,6 +335,9 @@ views.forEach((view, index) => {
   }
   if (view.edges) {
     check(info.edges > 0, `вид «${view.title}»: нет связей (.edge)`);
+  }
+  if (view.sectors) {
+    check(info.sectors > 0, `вид «${view.title}»: нет секторов (.fan-node)`);
   }
 });
 

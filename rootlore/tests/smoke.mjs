@@ -447,6 +447,7 @@ async function openView(title) {
     activeTab: document.querySelector('.tab.is-active').textContent,
     nodes: document.querySelectorAll('.node').length,
     edges: document.querySelectorAll('.edge').length,
+    sectors: document.querySelectorAll('.fan-node').length,
   })`));
   return Object.assign({clicked: clicked}, info);
 }
@@ -455,7 +456,7 @@ async function openView(title) {
 const VIEWS = [
   {title: 'Родословная', nodes: true, edges: true},
   {title: 'Часы', nodes: true, edges: true},
-  {title: 'Веер', nodes: true, edges: true},
+  {title: 'Веер', nodes: true, edges: false, sectors: true},
   {title: 'Потомки', nodes: true, edges: true},
   {title: 'Роспись', nodes: true, edges: false},
   {title: 'Таймлайн', nodes: true, edges: false},
@@ -494,6 +495,9 @@ VIEWS.forEach((view, index) => {
   }
   if (view.edges) {
     check(info.edges > 0, `вид «${view.title}»: нет связей (.edge)`);
+  }
+  if (view.sectors) {
+    check(info.sectors > 0, `вид «${view.title}»: нет секторов (.fan-node)`);
   }
 });
 

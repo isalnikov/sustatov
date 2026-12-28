@@ -158,10 +158,26 @@ test('веер: сектора в пределах [0,180]°, предки вы�
   }
 });
 
-test('веер: узлы не накладываются', () => {
+test('веер: сектора не накладываются по углам', () => {
   const model = normalize(FIXTURE);
   const layout = layoutFan(model, 'F');
-  assertNoOverlap(layout.nodes);
+  const byGen = new Map();
+  for (const node of layout.nodes) {
+    assert.ok(node.a1 > node.a0, `сектор ${node.id}: пустой угол`);
+    assert.ok(node.r1 > node.r0, `сектор ${node.id}: пустое кольцо`);
+    if (!byGen.has(node.gen)) {
+      byGen.set(node.gen, []);
+    }
+    byGen.get(node.gen).push(node);
+  }
+  for (const [gen, list] of byGen) {
+    list.sort((a, b) => a.a0 - b.a0);
+    for (let i = 1; i < list.length; i += 1) {
+      assert.ok(list[i - 1].a1 <= list[i].a0 + 0.001,
+          `поколение ${gen}: сектора ${list[i - 1].id} и ` +
+          `${list[i].id} перекрываются`);
+    }
+  }
 });
 
 test('веер: generations ограничивает число предков', () => {

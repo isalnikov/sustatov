@@ -1321,14 +1321,18 @@ export function boot() {
     minimapApi = renderMinimap(minimapBox, layout, currentViewport());
     // Не все виды дают узлы («Роспись» и «Таймлайн» — списки),
     // поэтому фокус ищем только среди настоящих узлов. В «Связи»
-    // фокус не важен: умещаем весь путь целиком.
+    // фокус не важен: умещаем весь путь целиком. «Веер» — диаграмма:
+    // её тоже умещаем целиком (вид помечен fit), иначе предки уходят
+    // за край экрана. Масштаб при умещении ограничен единицей, чтобы
+    // мелкое содержимое (одна строка списка) не раздувалось.
     const nodes = Array.isArray(layout.nodes) ? layout.nodes : [];
     const focusNode = kinshipView ? null :
       nodes.find((node) => node.id === state.focus);
-    if (focusNode) {
-      camera.center(focusNode, 1);
+    const fitView = Boolean(view.fit) || kinshipView || !focusNode;
+    if (fitView) {
+      camera.fit(lastBounds, 1);
     } else {
-      camera.fit(lastBounds, kinshipView ? 1 : undefined);
+      camera.center(focusNode, 1);
     }
     camera.paint();
     refreshViewport();
@@ -1601,6 +1605,12 @@ export function boot() {
     }
   });
 
+  // Смена хэша в адресной строке (без перезагрузки страницы) применяет
+  // новое состояние: перезагружаемся — boot восстановит всё из адреса.
+  window.addEventListener('hashchange', () => {
+    window.location.reload();
+  });
+
   tabs = buildTabs(state.view, activate);
 
   const legend = buildLegend({
@@ -1609,7 +1619,7 @@ export function boot() {
   }, {
     onZoomIn: () => camera.zoomBy(ZOOM_STEP),
     onZoomOut: () => camera.zoomBy(1 / ZOOM_STEP),
-    onFit: () => camera.fit(lastBounds),
+    onFit: () => camera.fit(lastBounds, 1),
   });
 
   app.textContent = '';
