@@ -254,6 +254,65 @@ console.log('GESTURES', JSON.stringify({
   wheelChanged: beforeWheel !== afterWheel,
 }));
 
+// --- печать: диалог A0/A1, печатный лист со всеми узлами и связями ---
+const printDialog = JSON.parse(await evaluate(`(() => {
+  const btn = Array.from(document.querySelectorAll('.toolbar-actions .button'))
+    .find((b) => b.textContent.trim() === 'Печать');
+  if (btn) btn.click();
+  const box = document.querySelector('.print-dialog');
+  return JSON.stringify({
+    opened: !!box,
+    text: box ? box.textContent : '',
+    checked: box ? (box.querySelector('input[value="A0"]:checked') ||
+      box.querySelector('input[value="A1"]:checked') || {}).value : null,
+  });
+})()`));
+const printA1 = JSON.parse(await evaluate(`(() => {
+  const opt = document.querySelector(
+    '.print-dialog input[name="print-format"][value="A1"]');
+  if (opt) { opt.click(); }
+  const box = document.querySelector('.print-dialog');
+  const info = box ? box.querySelector('.print-metrics') : null;
+  return JSON.stringify({
+    info: info ? info.textContent : '',
+    warning: info ? info.classList.contains('is-warning') : false,
+  });
+})()`));
+const printed = JSON.parse(await evaluate(`(() => {
+  window.__printed = null;
+  window.print = () => {
+    const root = document.getElementById('print-root');
+    const sheet = root ? root.querySelector('.print-sheet') : null;
+    const view = root ? root.querySelector('.print-viewport') : null;
+    const style = document.getElementById('print-page-style');
+    window.__printed = JSON.stringify({
+      nodes: root ? root.querySelectorAll('.node').length : 0,
+      edges: root ? root.querySelectorAll('.edge').length : 0,
+      sheetWidth: sheet ? sheet.style.width : null,
+      sheetHeight: sheet ? sheet.style.height : null,
+      transform: view ? view.style.transform : null,
+      pageRule: style ? style.textContent : null,
+    });
+  };
+  const a0 = document.querySelector(
+    '.print-dialog input[name="print-format"][value="A0"]');
+  if (a0) a0.click();
+  const btn = Array.from(document.querySelectorAll('.print-dialog .button'))
+    .find((b) => b.textContent.includes('Печать'));
+  if (btn) btn.click();
+  return window.__printed || 'null';
+})()`));
+await sleep(450);
+const printedClean = await evaluate(
+    'document.getElementById("print-root") === null && ' +
+    'document.getElementById("print-page-style") === null');
+console.log('PRINT', JSON.stringify({
+  dialog: printDialog,
+  a1: printA1,
+  printed: printed,
+  clean: printedClean,
+}));
+
 // --- поиск: находим «Сустатов Григорий Васильевич» ---
 const search = await searchAndPick('Сустатов Григорий Васильевич');
 
@@ -546,6 +605,20 @@ check(clickTarget && String(clickTarget).includes('node'),
 check(before === afterClick, 'клик по узлу сдвинул камеру');
 check(beforePan !== afterPan, 'перетаскивание не сдвинуло сцену');
 check(beforeWheel !== afterWheel, 'колесо не изменило масштаб');
+check(printDialog.opened === true, 'печать: диалог не открылся');
+check(String(printDialog.text).includes('A0') &&
+    String(printDialog.text).includes('A1'), 'печать: нет выбора A0/A1');
+check(printDialog.checked === 'A0',
+    'печать: для большого дерева не выбран A0');
+check(printA1.warning === true,
+    'печать: на A1 нет предупреждения о мелком тексте');
+check(printed && printed.nodes > 0, 'печать: на листе нет персон');
+check(printed && printed.edges > 0, 'печать: на листе нет связей');
+check(printed && String(printed.pageRule).includes('size: 1189mm 841mm'),
+    'печать: не задан размер A0 альбомный');
+check(printed && String(printed.transform).includes('scale('),
+    'печать: сцена не отмасштабирована');
+check(printedClean === true, 'печать: временный лист не убран');
 check(search.hits > 0, 'поиск «Сустатов Григорий Васильевич»: нет совпадений');
 check(String(search.title).includes('Сустатов'),
     'поиск: панель открыла не ту персону (' + search.title + ')');

@@ -225,6 +225,32 @@ async function openView(title, file) {
 const results = {};
 // Ожидания по видам: какие из них дают узлы и связи. «Роспись» и
 // «Таймлайн» — списки без звеньев, «Связь» пуста, пока не выбрана пара.
+// --- Печать: диалог A0/A1 и рекомендуемый формат ---
+await evaluate(`(() => {
+  const btn = Array.from(document.querySelectorAll('.toolbar-actions .button'))
+    .find((b) => b.textContent.trim() === 'Печать');
+  if (btn) btn.click();
+  return !!btn;
+})()`);
+await sleep(300);
+results.print = JSON.parse(await evaluate(`(() => {
+  const box = document.querySelector('.print-dialog');
+  return JSON.stringify({
+    opened: !!box,
+    text: box ? box.textContent : '',
+    checked: box ? (box.querySelector('input[value="A0"]:checked') ||
+      box.querySelector('input[value="A1"]:checked') || {}).value : null,
+  });
+})()`));
+await shot('15-print');
+await evaluate(`(() => {
+  const cancel = Array.from(document.querySelectorAll('.print-dialog .button'))
+    .find((b) => b.textContent.includes('Отмена'));
+  if (cancel) cancel.click();
+  return !!cancel;
+})()`);
+await sleep(200);
+
 const views = [
   {title: 'Родословная', file: '01-rodoslovnaya', nodes: true, edges: true},
   {title: 'Часы', file: '02-chasy', nodes: true, edges: true},
@@ -409,6 +435,12 @@ views.forEach((view, index) => {
     check(info.sectors > 0, `вид «${view.title}»: нет секторов (.fan-node)`);
   }
 });
+
+const print = results.print || {};
+check(print.opened === true, 'печать: диалог не открылся');
+check(String(print.text).includes('A0') && String(print.text).includes('A1'),
+    'печать: нет выбора A0/A1');
+check(print.checked === 'A0', 'печать: для большого дерева не выбран A0');
 
 const reset = results.reset || {};
 check(reset.beforeDimmed > 0, '«Сбросить всё»: фильтр не приглушил узлы');

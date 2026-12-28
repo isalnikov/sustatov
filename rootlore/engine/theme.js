@@ -972,6 +972,132 @@ body {
 }
 
 /* Уважение к системной настройке «меньше движения». */
+
+/* Диалог печати и печатный лист (A0/A1) */
+.print-root {
+  display: none;
+  --bg: #F6EFE3;
+  --surface: #FFFDF8;
+  --ink: #4A3B2A;
+  --ink-muted: #8A7358;
+  --line: #D8C9AE;
+  --line-soft: #E5D9C2;
+  --accent: #A9713F;
+  --gold: #C9A227;
+  --green: #7C8B6B;
+  --ok: #4E7A5A;
+  --warn: #B07C2A;
+  --hyp: #9A5B4A;
+}
+
+.print-formats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.print-option {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.print-metrics {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+.print-metrics.is-warning {
+  color: var(--hyp);
+  border-color: var(--hyp);
+}
+
+.print-hint {
+  color: var(--ink-muted);
+  line-height: 1.5;
+}
+
+.print-sheet {
+  overflow: hidden;
+  background: var(--bg);
+}
+
+@media print {
+  html,
+  body {
+    height: auto !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+
+  #app {
+    display: none !important;
+  }
+
+  .print-root {
+    display: block !important;
+  }
+
+  .print-root,
+  .print-root * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .print-sheet {
+    position: relative;
+    overflow: hidden;
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+
+  .print-viewport {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0 !important;
+  }
+
+  .print-root .node {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .print-root .node.is-selected {
+    transform: none !important;
+  }
+
+  .print-root .node.is-culled {
+    display: block !important;
+  }
+
+  .print-root .edge {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+    opacity: 0.85 !important;
+  }
+
+  .print-root .fan-node {
+    transition: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .node,
   .viewport.view-in,

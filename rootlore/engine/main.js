@@ -27,6 +27,7 @@ import {cull, lodFor} from './render.js';
 import {readHash, applyHash} from './hash.js';
 import {openDialog} from './dialog.js';
 import {formatYears} from './format.js';
+import {openPrintDialog} from './print.js';
 
 /** Минимальный масштаб сцены (позволяет уместить очень большое дерево). */
 const MIN_SCALE = 0.05;
@@ -381,6 +382,10 @@ function buildToolbar() {
   publicMode.title = t('publicModeHint');
   publicMode.setAttribute('aria-label', t('publicModeHint'));
   publicMode.setAttribute('aria-pressed', 'false');
+  const print = el('button', 'button', t('print'));
+  print.type = 'button';
+  print.title = t('printTitle');
+  print.setAttribute('aria-label', t('printTitle'));
   const stats = el('button', 'button', t('stats'));
   stats.type = 'button';
   stats.setAttribute('aria-label', t('statsTitle'));
@@ -391,12 +396,13 @@ function buildToolbar() {
   actions.appendChild(gedcom);
   actions.appendChild(builtin);
   actions.appendChild(publicMode);
+  actions.appendChild(print);
   actions.appendChild(stats);
   actions.appendChild(theme);
   bar.appendChild(actions);
   return {bar: bar, search: search, results: results,
-    gedcom: gedcom, builtin: builtin, publicMode: publicMode, stats: stats,
-    theme: theme};
+    gedcom: gedcom, builtin: builtin, publicMode: publicMode, print: print,
+    stats: stats, theme: theme};
 }
 
 /**
@@ -1638,6 +1644,20 @@ export function boot() {
   // «Статистика» — модалка со счётчиками текущего дерева.
   toolbar.stats.addEventListener('click', () => {
     openStats(model);
+  });
+
+  // «Печать» — диалог выбора A0/A1 и печать текущего вида целиком.
+  toolbar.print.addEventListener('click', () => {
+    const view = views.get(state.view);
+    if (!view || !view.render) {
+      return;
+    }
+    openPrintDialog({
+      view: view,
+      layout: lastLayout,
+      bounds: lastBounds,
+      describe: describePerson,
+    });
   });
 
   // «Тема» — переключение светлой и тёмной темы.
