@@ -1018,6 +1018,7 @@ export function boot() {
     linkLength: initial.filter.layout.linkLength,
     slice: initial.filter.slice,
     sliceSet: null,
+    duplicates: new Set(),
   };
   // «Веер» — диаграмма предков фокуса. Если вид открыт без явной
   // персоны, берём того, у кого предков больше всего: фокус по
@@ -1362,6 +1363,7 @@ export function boot() {
     }, describePerson);
     nodeElements = Array.from(viewport.querySelectorAll('.node'));
     markSelected();
+    paintDuplicates();
     cullActive = false;
     const kinshipView = view.id === 'kinship';
     // Панель «Связь» живёт поверх холста; подпись родства обновляем
@@ -1391,6 +1393,18 @@ export function boot() {
     camera.paint();
     refreshViewport();
     paintDim();
+  }
+
+  /**
+   * Подсвечивает узлы, попавшие в предупреждение о возможных дублях
+   * (после загрузки GEDCOM).
+   * @return {void}
+   */
+  function paintDuplicates() {
+    for (const element of nodeElements) {
+      element.classList.toggle('is-duplicate',
+          state.duplicates.has(element.dataset.id));
+    }
   }
 
   /**
@@ -1512,10 +1526,17 @@ export function boot() {
    * применяет публичный режим, обновляет счётчики легенды, закрывает
    * карточку персоны и перерисовывает текущий вид.
    * @param {Object} next новая «сырая» модель дерева
+   * @param {Array<Object>=} duplicates пары возможных дублей из отчёта
    * @return {void}
    */
-  function setDataset(next) {
+  function setDataset(next, duplicates) {
     raw = next;
+    state.duplicates = new Set();
+    for (const pair of duplicates || []) {
+      for (const id of (pair.ids || [])) {
+        state.duplicates.add(id);
+      }
+    }
     model = state.privacy ? applyPrivacy(raw, true) : raw;
     state.focus = pickFocus(model);
     state.selected = null;
@@ -1698,7 +1719,8 @@ export function boot() {
   // (сброс через app.textContent = '' иначе отцепил бы его).
   const upload = mountUpload(app, {
     onLoad: (next, report) => {
-      setDataset(pickupDataset(raw, {ok: true, model: next, report: report}));
+      setDataset(pickupDataset(raw, {ok: true, model: next, report: report}),
+          report && report.duplicates);
       toolbar.builtin.hidden = false;
     },
     onError: () => {
@@ -1707,7 +1729,7 @@ export function boot() {
   });
   toolbar.gedcom.addEventListener('click', () => upload.open());
   toolbar.builtin.addEventListener('click', () => {
-    setDataset(builtinModel(window.__ROOTLORE__));
+    setDataset(builtinModel(window.__ROOTLORE__), []);
     toolbar.builtin.hidden = true;
   });
 

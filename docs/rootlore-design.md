@@ -14,7 +14,7 @@
 
 **Критерии готовности.**
 1. `index.html` открывается офлайн; **0 ошибок консоли**; нет внешних `<script src>`/`<link>`/сетевых запросов.
-2. Работают **все 7 видов** на нашем дереве (208 персон, 72 семьи) и на загруженном GEDCOM.
+2. Работают **все 7 видов** на нашем дереве (192 персоны, 75 семей) и на загруженном GEDCOM.
 3. **Загрузка GEDCOM**: валидный файл отображается, битый — отклоняется с понятным отчётом.
 4. **Юнит-тесты** (`node --test`) — зелёные; **браузерный смоук** пройден (все виды, поиск, загрузка, публичный режим).
 5. Стиль и удобство — не хуже референсов (MacFamilyTree 11 / пример Tilda), со своей айдентикой.
@@ -77,6 +77,7 @@ rootlore/
 │   ├── search.js        поиск и фильтры (имя/годы/статус/место)
 │   ├── theme.js         токены темы «Архивная классика» (+ тёмная)
 │   ├── alive.js         признак «живой»: нет смерти и возраст < 85 (оценка по родне)
+│   ├── duplicates.js    поиск возможных дублей при загрузке GEDCOM
 │   ├── privacy.js       «Публичный режим» — маскировка живых
 │   ├── labels.js        русские подписи интерфейса
 │   └── main.js          старт, hash-роутинг, состояние, горячие клавиши
@@ -106,7 +107,7 @@ rootlore/
 
 **Внутренняя модель** (в памяти): `id → {name, sex, birth{Y,M,D,raw}, death{...}, status, source, parents[], children[], spouses[]}`. Статус выводится из наличия источника: есть архивный источник → CONFIRMED, иначе HYPOTHESIS (как в текущей презентации).
 
-**Формат `data/tree.json`** — как `tree/tree_corrected.json`: `{persons:[{id,name,birth,death,sex,note,source,parents,fams}], families:[{id,h,w,ch,mdate}]}`.
+**Формат `data/tree.json`** — как `tree/tree_corrected.json`: `{persons:[{id,name,surn,marnm,given,sex,birth,death,dead,note,source,parents,fams,xref}], families:[{id,h,w,ch,mdate}]}`. Признак `dead` — явная смерть (GEDCOM `DEAT`/`DEAT Y`, mp.world `is_dead`); при загрузке GEDCOM возможные дубли имени/даты показываются в отчёте и подсвечиваются на холсте пунктиром.
 
 **GEDCOM (вход).** Поддержка 5.5.1: `INDI`, `FAM`, `NAME/GIVN/SURN/_MARNM`, `SEX`, `BIRT/DEAT` + `DATE`, `NOTE/CONC/CONT`, `FAMS/FAMC/HUSB/WIFE/CHIL`, `MARR`. Кодировки: **UTF-8 и CP1251** (определение по `1 CHAR` и эвристике).
 

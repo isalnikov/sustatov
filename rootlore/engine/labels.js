@@ -23,6 +23,7 @@ export const ru = {
   uploadFailed: 'не удалось загрузить',
   uploadErrors: 'Причины',
   uploadWarnings: 'Предупреждения',
+  uploadDup: 'возможный дубль',
   uploadShow: 'Показать',
   uploadCancel: 'Отмена',
   uploadType: 'это не файл GEDCOM (.ged или .gedcom)',

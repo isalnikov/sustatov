@@ -44,7 +44,7 @@ for rec in records:
     if not m: continue
     xref = m.group(1)
     p = {'xref': xref, 'name_line': '', 'givn': '', 'surn': '', 'marnm': '',
-         'sex': '', 'birt': '', 'deat': '', 'note': '', 'famc': [], 'fams': []}
+         'sex': '', 'birt': '', 'deat': '', 'dead': False, 'note': '', 'famc': [], 'fams': []}
     ctx = None
     i = 1
     note_started = False
@@ -61,7 +61,10 @@ for rec in records:
                 p['note'] = v
                 note_started = True
             elif tag == 'BIRT': ctx = 'BIRT'
-            elif tag == 'DEAT': ctx = 'DEAT'
+            elif tag == 'DEAT':
+                ctx = 'DEAT'
+                # Явный признак смерти: DEAT Y без даты (mp.world is_dead).
+                p['dead'] = True
         elif lvl == 2:
             if   tag == 'GIVN':  p['givn'] = v
             elif tag == 'SURN':  p['surn'] = v
@@ -242,6 +245,7 @@ for p in persons:
         'sex': p['sex'],
         'birth': from_gdate(p['birt']),
         'death': from_gdate(p['deat']),
+        'dead': bool(p['dead']),
         'note': note_txt,
         'source': src_txt,
         'parents': parents,
@@ -350,6 +354,7 @@ for p in persons_out:
     if b: lines.append('1 BIRT'); lines.append(f'2 DATE {b}')
     d = gdate(p['death'])
     if d: lines.append('1 DEAT'); lines.append(f'2 DATE {d}')
+    elif p.get('dead'): lines.append('1 DEAT Y')
     if p['note']: lines.append(f"1 NOTE {p['note']}")
 for f in families_out:
     lines.append(f"0 @{f['id']}@ FAM")

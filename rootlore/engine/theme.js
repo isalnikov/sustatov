@@ -317,6 +317,18 @@ body {
   opacity: 0.25;
 }
 
+/* Возможный дубль из загруженного GEDCOM: пунктирная рамка */
+.node.is-duplicate {
+  outline: 2px dashed var(--accent);
+  outline-offset: 3px;
+}
+
+.fan-node.is-duplicate {
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-dasharray: 5 3;
+}
+
 /* Веер предков: сектора-пути и подписи вдоль дуги */
 .fan-layer {
   position: absolute;

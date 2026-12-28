@@ -183,9 +183,11 @@ await evaluate(`(() => {
 
 const before = await transform();
 
-// --- настоящий клик по узлу I3 ---
+// --- настоящий клик по узлу фокуса (Сывель Савелий) ---
 const node = await evaluate(`(() => {
-  const el = document.querySelector('.node[data-id="I3"]');
+  const all = Array.from(document.querySelectorAll('.node'));
+  const el = all.find((n) => n.textContent.includes('Сывель Савелий')) ||
+    all[0];
   const r = el.getBoundingClientRect();
   return {x: r.left + r.width / 2, y: r.top + r.height / 2};
 })()`);

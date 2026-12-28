@@ -131,6 +131,7 @@ function normalizePerson(person) {
     sex: String(person.sex || ''),
     birth: dateValue(birthText, person.birth),
     death: dateValue(deathText, person.death),
+    dead: person.dead === true || deathText !== '',
     birthRaw: birthText,
     deathRaw: deathText,
     note: String(person.note || ''),

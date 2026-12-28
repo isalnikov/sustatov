@@ -12,7 +12,8 @@
  *     `ALIVE_PARENT_GAP`) или супругу (его год рождения); если и
  *     оценки нет — не живой (нет данных о том, что человек жив);
  *   • явный флаг `alive` (маскированная копия публичного режима) — живой;
- *   • есть дата смерти — всегда не живой.
+ *   • есть дата смерти или явный флаг `dead` (GEDCOM DEAT / mp.world
+ *     is_dead) — всегда не живой;
  *
  * Порог `ALIVE_AGE` = 85 лет: без даты смерти старше этого возраста
  * человек считается умершим. Так в живых остаются примерно три
@@ -120,7 +121,7 @@ export function aliveLivingSet(model, nowYear) {
       living.add(person.id);
       continue;
     }
-    if (aliveHasDeath(person)) {
+    if (person.dead === true || aliveHasDeath(person)) {
       continue;
     }
     const year = aliveEstimateYear(model, person.id);

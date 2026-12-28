@@ -10,6 +10,32 @@ const URL_FILE = 'file://' + ROOT + '/rootlore/index.html';
 const SHOTS_DIR = ROOT + '/rootlore/tests/shots';
 const VALID_GED = readFileSync(ROOT + '/tree/export.ged', 'utf-8');
 const BAD_GED = 'hello';
+const DUP_GED = [
+  '0 HEAD',
+  '1 GEDC',
+  '2 VERS 5.5.1',
+  '1 CHAR UTF-8',
+  '0 @I0@ INDI',
+  '1 NAME Пётр /Сустатов/',
+  '1 SEX M',
+  '1 BIRT',
+  '2 DATE 1880',
+  '0 @I1@ INDI',
+  '1 NAME Иван /Сустатов/',
+  '1 SEX M',
+  '1 BIRT',
+  '2 DATE 1900',
+  '0 @I2@ INDI',
+  '1 NAME Иван /Сустатов/',
+  '1 SEX M',
+  '1 BIRT',
+  '2 DATE 1900',
+  '0 @F1@ FAM',
+  '1 HUSB @I0@',
+  '1 CHIL @I1@',
+  '1 CHIL @I2@',
+  '0 TRLR',
+].join('\n');
 const PORT = 9226;
 
 mkdirSync(SHOTS_DIR, {recursive: true});
@@ -311,6 +337,21 @@ results.afterBad = JSON.parse(await evaluate(`JSON.stringify({
   nodes: document.querySelectorAll('.node').length,
 })`));
 
+// --- Контроль дублей при загрузке GEDCOM ---
+await loadGedcomFile('duplicates.ged', DUP_GED);
+results.duplicates = JSON.parse(await evaluate(`JSON.stringify({
+  warnings: Array.from(document.querySelectorAll('.report-list li'))
+    .map((li) => li.textContent),
+  title: (document.querySelector('.report-title') || {}).textContent || null,
+})`));
+await clickText('Показать');
+await sleep(400);
+results.duplicates.highlighted = await evaluate(
+    'document.querySelectorAll(".node.is-duplicate").length');
+results.duplicates.nodes = await evaluate(
+    'document.querySelectorAll(".node").length');
+await shot('14-duplicates');
+
 // Вернуться к встроенному дереву перед проверкой hash.
 await clickText('Наше дерево');
 
@@ -408,6 +449,13 @@ const afterBad = results.afterBad || {};
 check(afterBad.reportOpen === false, 'битый GEDCOM: отчёт не закрылся');
 check(afterBad.nodes === afterLoad.nodes,
     'битый GEDCOM: подменил открытое дерево');
+
+const dups = results.duplicates || {};
+check(Array.isArray(dups.warnings) &&
+    dups.warnings.some((row) => row.includes('возможный дубль')),
+'контроль дублей: нет предупреждения в отчёте');
+check(dups.highlighted === 2,
+    'контроль дублей: узлы не подсвечены (' + dups.highlighted + ')');
 
 const restore = results.restore || {};
 check(restore.theme === 'dark', 'восстановление: тема не вернулась');

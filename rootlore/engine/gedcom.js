@@ -256,6 +256,7 @@ function gedReadPerson(rec) {
     sex: gedText(gedChild(rec, 'SEX')),
     birthRaw: gedText(gedChild(birth, 'DATE')),
     deathRaw: gedText(gedChild(death, 'DATE')),
+    dead: death !== null,
     note: gedText(gedChild(rec, 'NOTE')),
     fams: gedChildren(rec, 'FAMS').map(gedRef),
     famc: gedChildren(rec, 'FAMC').map(gedRef),

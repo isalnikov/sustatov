@@ -42,3 +42,17 @@ test('живые: год рождения оценивается по детям
   assert.ok(living.has('SPOUSE'), 'супруг 1985 года — живой');
   assert.ok(living.has('WIFE'));
 });
+
+test('живые: явный флаг dead исключает даже молодого', () => {
+  const model = normalize({
+    persons: [
+      {id: 'D', name: 'Явно Мёртвый', sex: 'M', birth: '1990',
+        death: '', dead: true},
+      {id: 'L', name: 'Живой', sex: 'F', birth: '1990', death: ''},
+    ],
+    families: [],
+  });
+  const living = aliveLivingSet(model, 2026);
+  assert.ok(!living.has('D'), 'dead=true — не живой');
+  assert.ok(living.has('L'));
+});

@@ -12,6 +12,7 @@
  */
 
 import {parseGedcom, validateGedcom} from './gedcom.js';
+import {findDuplicates} from './duplicates.js';
 import {normalize} from './dataset.js';
 import {openDialog} from './dialog.js';
 import {t} from './labels.js';
@@ -187,7 +188,14 @@ export function loadGedcom(input) {
   if (!check.ok) {
     return {ok: false, report: report};
   }
-  return {ok: true, model: normalize(parsed), report: report};
+  const model = normalize(parsed);
+  const duplicates = findDuplicates(model.persons.values());
+  report.duplicates = duplicates;
+  for (const pair of duplicates) {
+    report.warnings.push(t('uploadDup') + ': ' + pair.names.join(' / ') +
+      ' (' + pair.ids.join(', ') + ')');
+  }
+  return {ok: true, model: model, report: report};
 }
 
 /**
