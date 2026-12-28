@@ -15,7 +15,7 @@ import {TOKENS} from './theme.js';
 import {views} from './views.js';
 import {openPanel} from './panel.js';
 import {filterPersons, find} from './search.js';
-import {pickFocus} from './focus.js';
+import {pickFocus, pickUploadFocus} from './focus.js';
 import {pickFanFocus} from './layouts/fan.js';
 import {applyPrivacy} from './privacy.js';
 import {mountUpload, builtinModel, pickupDataset} from './upload.js';
@@ -1527,9 +1527,10 @@ export function boot() {
    * карточку персоны и перерисовывает текущий вид.
    * @param {Object} next новая «сырая» модель дерева
    * @param {Array<Object>=} duplicates пары возможных дублей из отчёта
+   * @param {?string=} focusId желаемый фокус (для загруженного GEDCOM)
    * @return {void}
    */
-  function setDataset(next, duplicates) {
+  function setDataset(next, duplicates, focusId) {
     raw = next;
     state.duplicates = new Set();
     for (const pair of duplicates || []) {
@@ -1538,7 +1539,8 @@ export function boot() {
       }
     }
     model = state.privacy ? applyPrivacy(raw, true) : raw;
-    state.focus = pickFocus(model);
+    state.focus = focusId && model.person(focusId) ?
+      focusId : pickFocus(model);
     state.selected = null;
     state.pair = {a: null, b: null};
     state.allowed = null;
@@ -1719,8 +1721,10 @@ export function boot() {
   // (сброс через app.textContent = '' иначе отцепил бы его).
   const upload = mountUpload(app, {
     onLoad: (next, report) => {
-      setDataset(pickupDataset(raw, {ok: true, model: next, report: report}),
-          report && report.duplicates);
+      const loaded = pickupDataset(raw,
+          {ok: true, model: next, report: report});
+      setDataset(loaded, report && report.duplicates,
+          pickUploadFocus(loaded));
       toolbar.builtin.hidden = false;
     },
     onError: () => {

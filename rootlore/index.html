@@ -1732,6 +1732,65 @@ function pickFocus(model) {
   }
   return best ? best.id : null;
 }
+
+
+/**
+ * Считает число уникальных предков персоны (без неё самой).
+ * @param {Object} model модель дерева
+ * @param {string} id идентификатор персоны
+ * @return {number} число предков
+ */
+function ancestorsCount(model, id) {
+  const seen = new Set([id]);
+  const stack = [id];
+  while (stack.length > 0) {
+    const current = stack.pop();
+    for (const parent of model.parents(current)) {
+      if (!seen.has(parent)) {
+        seen.add(parent);
+        stack.push(parent);
+      }
+    }
+  }
+  return seen.size - 1;
+}
+
+/**
+ * Выбирает фокус для загруженного GEDCOM: самого младшего потомка в
+ * самой глубокой ветви (лист с наибольшим числом предков).
+ *
+ * Нужен, чтобы школьное дерево (например, для Анны) открывалось на
+ * ребёнке, а не на древнем корне рода. При равенстве предков берётся
+ * более поздний год рождения, затем меньший id.
+ * @param {Object} model модель дерева
+ * @return {?string} идентификатор персоны или null
+ */
+function pickUploadFocus(model) {
+  if (!model || !model.persons ||
+      typeof model.persons.values !== 'function') {
+    return null;
+  }
+  let best = null;
+  let bestAncestors = -1;
+  let bestYear = -Infinity;
+  for (const person of model.persons.values()) {
+    if (model.children(person.id).length > 0) {
+      continue;
+    }
+    const count = ancestorsCount(model, person.id);
+    const year = person.birth && person.birth.y ? person.birth.y : -Infinity;
+    const better = best === null || count > bestAncestors ||
+      (count === bestAncestors && year > bestYear) ||
+      (count === bestAncestors && year === bestYear &&
+        person.id < best.id);
+    if (better) {
+      best = person;
+      bestAncestors = count;
+      bestYear = year;
+    }
+  }
+  return best ? best.id : null;
+}
 // --- format.js ---
 'use strict';
 
@@ -4288,9 +4347,10 @@ function boot() {
    * карточку персоны и перерисовывает текущий вид.
    * @param {Object} next новая «сырая» модель дерева
    * @param {Array<Object>=} duplicates пары возможных дублей из отчёта
+   * @param {?string=} focusId желаемый фокус (для загруженного GEDCOM)
    * @return {void}
    */
-  function setDataset(next, duplicates) {
+  function setDataset(next, duplicates, focusId) {
     raw = next;
     state.duplicates = new Set();
     for (const pair of duplicates || []) {
@@ -4299,7 +4359,8 @@ function boot() {
       }
     }
     model = state.privacy ? applyPrivacy(raw, true) : raw;
-    state.focus = pickFocus(model);
+    state.focus = focusId && model.person(focusId) ?
+      focusId : pickFocus(model);
     state.selected = null;
     state.pair = {a: null, b: null};
     state.allowed = null;
@@ -4480,8 +4541,10 @@ function boot() {
   // (сброс через app.textContent = '' иначе отцепил бы его).
   const upload = mountUpload(app, {
     onLoad: (next, report) => {
-      setDataset(pickupDataset(raw, {ok: true, model: next, report: report}),
-          report && report.duplicates);
+      const loaded = pickupDataset(raw,
+          {ok: true, model: next, report: report});
+      setDataset(loaded, report && report.duplicates,
+          pickUploadFocus(loaded));
       toolbar.builtin.hidden = false;
     },
     onError: () => {

@@ -87,3 +87,62 @@ export function pickFocus(model) {
   }
   return best ? best.id : null;
 }
+
+
+/**
+ * Считает число уникальных предков персоны (без неё самой).
+ * @param {Object} model модель дерева
+ * @param {string} id идентификатор персоны
+ * @return {number} число предков
+ */
+function ancestorsCount(model, id) {
+  const seen = new Set([id]);
+  const stack = [id];
+  while (stack.length > 0) {
+    const current = stack.pop();
+    for (const parent of model.parents(current)) {
+      if (!seen.has(parent)) {
+        seen.add(parent);
+        stack.push(parent);
+      }
+    }
+  }
+  return seen.size - 1;
+}
+
+/**
+ * Выбирает фокус для загруженного GEDCOM: самого младшего потомка в
+ * самой глубокой ветви (лист с наибольшим числом предков).
+ *
+ * Нужен, чтобы школьное дерево (например, для Анны) открывалось на
+ * ребёнке, а не на древнем корне рода. При равенстве предков берётся
+ * более поздний год рождения, затем меньший id.
+ * @param {Object} model модель дерева
+ * @return {?string} идентификатор персоны или null
+ */
+export function pickUploadFocus(model) {
+  if (!model || !model.persons ||
+      typeof model.persons.values !== 'function') {
+    return null;
+  }
+  let best = null;
+  let bestAncestors = -1;
+  let bestYear = -Infinity;
+  for (const person of model.persons.values()) {
+    if (model.children(person.id).length > 0) {
+      continue;
+    }
+    const count = ancestorsCount(model, person.id);
+    const year = person.birth && person.birth.y ? person.birth.y : -Infinity;
+    const better = best === null || count > bestAncestors ||
+      (count === bestAncestors && year > bestYear) ||
+      (count === bestAncestors && year === bestYear &&
+        person.id < best.id);
+    if (better) {
+      best = person;
+      bestAncestors = count;
+      bestYear = year;
+    }
+  }
+  return best ? best.id : null;
+}

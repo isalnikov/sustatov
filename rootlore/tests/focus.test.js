@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {normalize} from '../engine/dataset.js';
-import {pickFocus} from '../engine/focus.js';
+import {pickFocus, pickUploadFocus} from '../engine/focus.js';
 
 // Основная фикстура: гипотеза «H» многодетнее всех, но её выбирать
 // нельзя. Среди подтверждённых больше всех потомков у «A» (3).
@@ -155,4 +155,21 @@ test('фокус: без предков у подтверждённых — пр
 
 test('фокус: пустая модель даёт null', () => {
   assert.equal(pickFocus(normalize({persons: [], families: []})), null);
+});
+
+test('фокус загрузки: самый младший лист в самой глубокой ветви', () => {
+  const model = normalize({
+    persons: [
+      {id: 'R', name: 'Корень', sex: 'M', birth: '1900'},
+      {id: 'P', name: 'Отец', sex: 'M', birth: '1950', parents: ['R']},
+      {id: 'A', name: 'Мать', sex: 'F', birth: '1980', parents: ['P']},
+      {id: 'K1', name: 'Старший', sex: 'M', birth: '2015',
+        parents: ['A']},
+      {id: 'K2', name: 'Младшая', sex: 'F', birth: '2017',
+        parents: ['A']},
+      {id: 'B', name: 'Другой', sex: 'M', birth: '2020', parents: ['P']},
+    ],
+    families: [],
+  });
+  assert.equal(pickUploadFocus(model), 'K2');
 });
