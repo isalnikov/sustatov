@@ -45,3 +45,16 @@ test('дубли: та же дата и имя при смене фамилии'
 test('дубли: пустой список без персон', () => {
   assert.deepEqual(findDuplicates([]), []);
 });
+
+test('дубли: разные отчества не считаются дублем без общей даты', () => {
+  const model = normalize({
+    persons: [
+      {id: 'A', name: 'Сустатова Анна', surname: 'Сустатова',
+        given: 'Анна', birth: '1934'},
+      {id: 'B', name: 'Сустатова Анна Тимофеевна',
+        surname: 'Сустатова', given: 'Анна Тимофеевна', birth: ''},
+    ],
+    families: [],
+  });
+  assert.deepEqual(findDuplicates(model.persons.values()), []);
+});

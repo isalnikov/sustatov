@@ -62,16 +62,25 @@ function dupReason(left, right) {
   if (left.first === '' || left.first !== right.first) {
     return null;
   }
-  const samePatronymic = left.rest === right.rest ||
-    left.rest === '' || right.rest === '';
-  const sameBirth = left.birth === right.birth ||
-    left.birth === '' || right.birth === '';
-  if (dupStem(left.surname) === dupStem(right.surname) &&
-      samePatronymic && sameBirth) {
-    return 'name';
+  const sameSurname = dupStem(left.surname) === dupStem(right.surname);
+  if (sameSurname) {
+    // полное ФИО (включая отчество) должно совпадать, если одной из дат нет
+    if (left.rest === right.rest) {
+      const bothEmpty = left.birth === '' && right.birth === '';
+      const sameKnown = left.birth !== '' && left.birth === right.birth;
+      const oneEmpty = (left.birth === '') !== (right.birth === '');
+      if (bothEmpty || sameKnown || oneEmpty) {
+        return 'name';
+      }
+    }
+    // оба отчества известны и равны, дата рождения совпала или у одной пуста
+    const samePatronymic = left.rest !== '' && left.rest === right.rest;
+    if (samePatronymic && left.birth !== '' &&
+        (left.birth === right.birth || right.birth === '')) {
+      return 'name';
+    }
   }
-  if (left.birth !== '' && left.birth === right.birth &&
-      dupStem(left.surname) !== dupStem(right.surname)) {
+  if (left.birth !== '' && left.birth === right.birth && !sameSurname) {
     return 'birth';
   }
   return null;
