@@ -107,6 +107,64 @@ function fanWalk(model, id, gen, maxGen, start, end, state) {
 }
 
 /**
+ * Считает число персон в веере: сама персона и её предки до
+ * `FAN_GENERATIONS` поколений (без повторений).
+ * @param {Object} model модель дерева
+ * @param {string} id идентификатор персоны
+ * @return {number} число персон в веере
+ */
+function fanCount(model, id) {
+  const seen = new Set();
+  const stack = [[id, 0]];
+  while (stack.length > 0 && seen.size < FAN_LIMIT) {
+    const pair = stack.pop();
+    const current = pair[0];
+    const gen = pair[1];
+    if (!current || gen > FAN_GENERATIONS || seen.has(current)) {
+      continue;
+    }
+    seen.add(current);
+    for (const parent of model.parents(current)) {
+      stack.push([parent, gen + 1]);
+    }
+  }
+  return seen.size;
+}
+
+/**
+ * Выбирает фокус для вида «Веер»: персону с самым большим числом
+ * предков в пределах `FAN_GENERATIONS`. Нужен, когда фокус по
+ * умолчанию (самый многопотомственный) — почти корень рода и веер из
+ * него вырождается в одну-две карточки.
+ *
+ * При равенстве берётся старшая по году рождения, затем меньший id.
+ * @param {Object} model модель дерева
+ * @return {?string} идентификатор персоны или null
+ */
+export function pickFanFocus(model) {
+  if (!model || !model.persons ||
+      typeof model.persons.values !== 'function') {
+    return null;
+  }
+  let best = null;
+  let bestCount = -1;
+  let bestYear = 0;
+  for (const person of model.persons.values()) {
+    const count = fanCount(model, person.id);
+    const year = person.birth && person.birth.y ? person.birth.y : Infinity;
+    const better = best === null || count > bestCount ||
+      (count === bestCount && year < bestYear) ||
+      (count === bestCount && year === bestYear && person.id < best.id);
+    if (better) {
+      best = person;
+      bestCount = count;
+      bestYear = year;
+    }
+  }
+  return best ? best.id : null;
+}
+
+/**
  * Точка в координатах веера: угол в градусах (0 — вправо, 90 — вверх,
  * 180 — влево), радиус в px. Экранная ось Y направлена вниз.
  * @param {number} radius радиус, px

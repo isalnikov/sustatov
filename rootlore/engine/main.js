@@ -16,6 +16,7 @@ import {views} from './views.js';
 import {openPanel} from './panel.js';
 import {filterPersons, find} from './search.js';
 import {pickFocus} from './focus.js';
+import {pickFanFocus} from './layouts/fan.js';
 import {applyPrivacy} from './privacy.js';
 import {mountUpload, builtinModel, pickupDataset} from './upload.js';
 import {t} from './labels.js';
@@ -1018,6 +1019,12 @@ export function boot() {
     slice: initial.filter.slice,
     sliceSet: null,
   };
+  // «Веер» — диаграмма предков фокуса. Если вид открыт без явной
+  // персоны, берём того, у кого предков больше всего: фокус по
+  // умолчанию (корень рода) дал бы одну-две карточки.
+  if (state.view === 'fan' && !initialPerson) {
+    state.focus = pickFanFocus(model) || state.focus;
+  }
   const filter = {
     years: initial.filter.years,
     status: initial.filter.status,
@@ -1412,6 +1419,13 @@ export function boot() {
       return;
     }
     state.view = id;
+    // «Веер» с фокусом по умолчанию: выбираем персону с самым богатым
+    // набором предков, иначе от корня рода останутся две карточки.
+    // Явный выбор персоны (state.selected) не трогаем.
+    if (id === 'fan' && !state.selected &&
+        state.focus === pickFocus(model)) {
+      state.focus = pickFanFocus(model) || state.focus;
+    }
     markTabs();
     if (filters) {
       filters.setView(id);

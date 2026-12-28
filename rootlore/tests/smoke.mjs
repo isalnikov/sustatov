@@ -470,11 +470,21 @@ for (const view of VIEWS) {
 console.log('VIEWS', JSON.stringify(viewResults));
 
 // --- «Сбросить всё»: из другого вида с фильтром — к полному дереву ---
+// Публичный режим скрывает годы, поэтому сначала выключаем маскировку.
+await evaluate(`(() => {
+  const btn = Array.from(document.querySelectorAll('.button'))
+    .find((b) => b.textContent.includes('Публичный режим'));
+  if (btn && btn.getAttribute('aria-pressed') === 'true') {
+    btn.click();
+  }
+})()`);
 await openView('Потомки');
 await evaluate(`(() => {
   const years = document.querySelectorAll('.filter-year');
-  years[0].value = '1900';
+  years[0].value = '1800';
   years[0].dispatchEvent(new Event('input', {bubbles: true}));
+  years[1].value = '1850';
+  years[1].dispatchEvent(new Event('input', {bubbles: true}));
 })()`);
 await sleep(150);
 const resetBefore = await evaluate(

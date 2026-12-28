@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {normalize} from '../engine/dataset.js';
 import {layoutHourglass} from '../engine/layouts/hourglass.js';
-import {layoutFan} from '../engine/layouts/fan.js';
+import {layoutFan, pickFanFocus} from '../engine/layouts/fan.js';
 import {layoutDescendants} from '../engine/layouts/descendants.js';
 import {layoutRegister} from '../engine/layouts/register.js';
 import {layoutTimeline} from '../engine/layouts/timeline.js';
@@ -178,6 +178,12 @@ test('веер: сектора не накладываются по углам',
           `${list[i].id} перекрываются`);
     }
   }
+});
+
+test('веер: фокус по умолчанию — самая глубокая ветвь предков', () => {
+  const model = normalize(FIXTURE);
+  // Больше всего предков у C1/C2 (дети F), при равенстве — старший.
+  assert.equal(pickFanFocus(model), 'C1');
 });
 
 test('веер: generations ограничивает число предков', () => {

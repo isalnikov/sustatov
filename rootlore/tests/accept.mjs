@@ -212,8 +212,10 @@ for (const view of views) {
 await openView('Потомки', null);
 await evaluate(`(() => {
   const years = document.querySelectorAll('.filter-year');
-  years[0].value = '1900';
+  years[0].value = '1800';
   years[0].dispatchEvent(new Event('input', {bubbles: true}));
+  years[1].value = '1850';
+  years[1].dispatchEvent(new Event('input', {bubbles: true}));
 })()`);
 await sleep(150);
 const resetBefore = await evaluate(
