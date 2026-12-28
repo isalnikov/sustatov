@@ -9,6 +9,7 @@
 Результат: ``rootlore/index.html``.
 """
 
+import base64
 import json
 import os
 import re
@@ -19,6 +20,9 @@ ENGINE_DIR = os.path.join(ROOT, 'engine')
 LAYOUTS_DIR = os.path.join(ENGINE_DIR, 'layouts')
 THEME_FILE = os.path.join(ENGINE_DIR, 'theme.js')
 DATA_FILE = os.path.join(ROOT, 'data', 'tree.json')
+ICON_SVG = os.path.join(ROOT, 'icon.svg')
+ICON_PNG = os.path.join(ROOT, 'icon-32.png')
+ICON_APPLE = os.path.join(ROOT, 'icon-180.png')
 OUT_FILE = os.path.join(ROOT, 'index.html')
 
 # Строки импорта модулей и префикс export убираем: в браузере всё
@@ -34,6 +38,9 @@ HTML = """<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Корнеслов</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,{icon_svg}">
+<link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,{icon_png}">
+<link rel="apple-touch-icon" href="data:image/png;base64,{icon_apple}">
 <style>
 {css}
 </style>
@@ -58,6 +65,18 @@ def read_text(path):
     """
     with open(path, encoding='utf-8') as handle:
         return handle.read()
+
+
+def read_base64(path):
+    """Читает двоичный файл и возвращает base64 (для data-URI иконок).
+
+    :param path: путь к файлу
+    :return: строка base64 (пустая, если файла нет)
+    """
+    if not os.path.isfile(path):
+        return ''
+    with open(path, 'rb') as handle:
+        return base64.b64encode(handle.read()).decode('ascii')
 
 
 def js_modules(directory):
@@ -136,7 +155,10 @@ def build():
         parts.append(flatten(read_text(path)).strip('\n'))
     bundle = '\n'.join(parts)
 
-    html = HTML.format(css=css, data=embed_data(DATA_FILE), bundle=bundle)
+    html = HTML.format(css=css, data=embed_data(DATA_FILE), bundle=bundle,
+                       icon_svg=read_base64(ICON_SVG),
+                       icon_png=read_base64(ICON_PNG),
+                       icon_apple=read_base64(ICON_APPLE))
     return html
 
 
