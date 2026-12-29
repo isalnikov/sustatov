@@ -249,23 +249,14 @@ function addGenerationLabels(sheet, layout, metrics, ty) {
 }
 
 /**
- * Готовит печатный лист: шапка с эмблемой, рамка, сцена и подпись.
+ * Собирает печатный лист (шапка, рамка, сцена и подпись) без вставки в DOM.
  * @param {Object} options {view, layout, bounds, describe, metrics,
  *     subtitle, focusId}
- * @return {Element} корень печатного листа
+ * @return {Element} элемент .print-sheet
  */
-function renderPrintSheet(options) {
-  cleanupPrint();
+function buildPrintSheet(options) {
   const metrics = options.metrics;
   const bounds = options.bounds || {minX: 0, minY: 0, width: 1, height: 1};
-  const style = document.createElement('style');
-  style.id = 'print-page-style';
-  style.textContent = '@page { size: ' + metrics.paperWidthMm + 'mm ' +
-    metrics.paperHeightMm + 'mm; margin: ' + metrics.marginMm + 'mm; }';
-  document.head.appendChild(style);
-
-  const root = printEl('div', 'print-root');
-  root.id = 'print-root';
   const sheet = printEl('div', 'print-sheet');
   sheet.style.width = metrics.sheetWidthMm + 'mm';
   sheet.style.height = metrics.sheetHeightMm + 'mm';
@@ -358,18 +349,39 @@ function renderPrintSheet(options) {
       metrics.paperHeightMm + ' ' + t('printMm') + ' · ' +
       new Date().getFullYear()));
   sheet.appendChild(foot);
+  return sheet;
+}
 
-  root.appendChild(sheet);
+/**
+ * Готовит печатный лист: добавляет правило @page и вставляет лист в body.
+ * @param {Object} options {view, layout, bounds, describe, metrics,
+ *     subtitle, focusId}
+ * @return {Element} корень печатного листа
+ */
+function renderPrintSheet(options) {
+  cleanupPrint();
+  const metrics = options.metrics;
+  const style = document.createElement('style');
+  style.id = 'print-page-style';
+  style.textContent = '@page { size: ' + metrics.paperWidthMm + 'mm ' +
+    metrics.paperHeightMm + 'mm; margin: ' + metrics.marginMm + 'mm; }';
+  document.head.appendChild(style);
+
+  const root = printEl('div', 'print-root');
+  root.id = 'print-root';
+  root.appendChild(buildPrintSheet(options));
   document.body.appendChild(root);
   return root;
 }
 
 /**
- * Открывает диалог печати с выбором A0/A1 и запускает window.print().
+ * Открывает диалог печати с выбором A0/A1, предпросмотром и запуском
+ * window.print().
  *
  * Диалог показывает рекомендуемый формат, ориентацию, масштаб и
- * примерный размер шрифта. Печать выполняется через системный диалог
- * браузера с правилом @page на выбранный формат.
+ * примерный размер шрифта, а также миниатюру печатного листа в
+ * шаблоне постера. Печать выполняется через системный диалог браузера
+ * с правилом @page на выбранный формат.
  * @param {Object} options {view, layout, bounds, describe, subtitle,
  *     focusId}
  * @return {Function} функция закрытия диалога
@@ -387,12 +399,13 @@ export function openPrintDialog(options) {
   dialog.setAttribute('aria-modal', 'true');
   dialog.setAttribute('aria-label', t('printTitle'));
   dialog.appendChild(printEl('h2', 'report-title', t('printTitle')));
-  if (count === 0) {
-    dialog.appendChild(printEl('p', 'print-hint', t('printEmpty')));
-  }
 
-  const info = printEl('p', 'print-metrics');
-  dialog.appendChild(printEl('h3', 'report-heading', t('printFormat')));
+  const layoutBox = printEl('div', 'print-layout');
+  const controls = printEl('div', 'print-controls');
+  if (count === 0) {
+    controls.appendChild(printEl('p', 'print-hint', t('printEmpty')));
+  }
+  controls.appendChild(printEl('h3', 'report-heading', t('printFormat')));
   const choices = printEl('div', 'print-formats');
   const radios = [];
   for (const format of ['A1', 'A0']) {
@@ -413,11 +426,57 @@ export function openPrintDialog(options) {
     radios.push(radio);
     choices.appendChild(label);
   }
-  dialog.appendChild(choices);
-  dialog.appendChild(info);
+  controls.appendChild(choices);
+  const info = printEl('p', 'print-metrics');
+  controls.appendChild(info);
+  layoutBox.appendChild(controls);
+
+  const previewWrap = printEl('div', 'print-preview-wrap');
+  previewWrap.appendChild(printEl('h3', 'report-heading', t('printPreview')));
+  const previewFrame = printEl('div', 'print-preview-frame');
+  previewWrap.appendChild(previewFrame);
+  previewWrap.appendChild(printEl('p', 'print-preview-note',
+      t('printPreviewNote')));
+  layoutBox.appendChild(previewWrap);
+  dialog.appendChild(layoutBox);
 
   /**
-   * Обновляет сводку по выбранному формату.
+   * Рисует уменьшенную копию печатного листа в рамке предпросмотра.
+   * @param {Object} metrics метрики печати выбранного формата
+   * @return {void}
+   */
+  function updatePreview(metrics) {
+    previewFrame.textContent = '';
+    const previewRoot = printEl('div', 'print-root print-preview');
+    const sheet = buildPrintSheet({
+      view: source.view,
+      layout: source.layout,
+      bounds: bounds,
+      describe: source.describe,
+      metrics: metrics,
+      subtitle: source.subtitle,
+      focusId: source.focusId,
+    });
+    previewRoot.appendChild(sheet);
+    const sheetWidthPx = metrics.sheetWidthMm * PRINT_PX_PER_MM;
+    const sheetHeightPx = metrics.sheetHeightMm * PRINT_PX_PER_MM;
+    const frameWidth = previewFrame.clientWidth || 700;
+    const frameHeight = previewFrame.clientHeight || 480;
+    const pad = 24;
+    const fit = Math.min((frameWidth - pad) / sheetWidthPx,
+        (frameHeight - pad) / sheetHeightPx);
+    const holder = printEl('div', 'print-preview-holder');
+    holder.style.width = (sheetWidthPx * fit).toFixed(2) + 'px';
+    holder.style.height = (sheetHeightPx * fit).toFixed(2) + 'px';
+    previewRoot.style.width = sheetWidthPx.toFixed(2) + 'px';
+    previewRoot.style.height = sheetHeightPx.toFixed(2) + 'px';
+    previewRoot.style.transform = 'scale(' + fit + ')';
+    holder.appendChild(previewRoot);
+    previewFrame.appendChild(holder);
+  }
+
+  /**
+   * Обновляет сводку и предпросмотр по выбранному формату.
    * @return {Object} метрики печати
    */
   function refresh() {
@@ -437,6 +496,9 @@ export function openPrintDialog(options) {
     }
     info.textContent = text;
     info.classList.toggle('is-warning', !metrics.readable);
+    if (source.view && count > 0) {
+      updatePreview(metrics);
+    }
     return metrics;
   }
   for (const radio of radios) {
@@ -447,7 +509,6 @@ export function openPrintDialog(options) {
       }
     });
   }
-  refresh();
 
   const actions = printEl('div', 'report-actions');
   const cancel = printEl('button', 'button', t('uploadCancel'));
@@ -461,6 +522,7 @@ export function openPrintDialog(options) {
   dialog.appendChild(actions);
   backdrop.appendChild(dialog);
   document.body.appendChild(backdrop);
+  refresh();
   let closeDialog = function() {};
   printButton.addEventListener('click', () => {
     const metrics = refresh();

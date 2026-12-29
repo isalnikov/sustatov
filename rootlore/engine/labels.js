@@ -92,6 +92,8 @@ export const ru = {
   printFootLeft: 'Родословное древо',
   printFootRight: 'формат',
   printMm: 'мм',
+  printPreview: 'Предпросмотр листа',
+  printPreviewNote: 'Так древо будет выглядеть на печатном листе',
   zoomIn: 'Увеличить',
   zoomOut: 'Уменьшить',
   fit: 'Уместить всё',

@@ -1201,6 +1201,76 @@ body {
   color: #8a7358;
 }
 
+
+/* Широкий диалог печати с предпросмотром листа */
+.print-dialog {
+  width: min(1160px, 94vw);
+  max-width: none;
+  max-height: 92vh;
+  padding: 22px 24px 18px;
+}
+
+.print-layout {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+  margin-top: 6px;
+}
+
+.print-controls .report-heading {
+  margin-top: 0;
+}
+
+.print-preview-wrap {
+  min-width: 0;
+}
+
+.print-preview-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 500px;
+  max-height: 56vh;
+  padding: 12px;
+  overflow: hidden;
+  background: #ece3d3;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.print-preview-holder {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(74, 59, 42, 0.16);
+}
+
+.print-root.print-preview {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.print-preview-note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+@media (max-width: 900px) {
+  .print-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .print-preview-frame {
+    height: 360px;
+  }
+}
+
 /* Карточки и связи в стиле постера */
 .print-root .node {
   display: flex;

@@ -265,6 +265,11 @@ const printDialog = JSON.parse(await evaluate(`(() => {
     text: box ? box.textContent : '',
     checked: box ? (box.querySelector('input[value="A0"]:checked') ||
       box.querySelector('input[value="A1"]:checked') || {}).value : null,
+    previewSheets: document.querySelectorAll(
+      '.print-preview .print-sheet').length,
+    previewNodes: document.querySelectorAll(
+      '.print-preview .print-sheet .node').length,
+    previewFrame: !!document.querySelector('.print-preview-frame'),
   });
 })()`));
 const printA1 = JSON.parse(await evaluate(`(() => {
@@ -276,6 +281,11 @@ const printA1 = JSON.parse(await evaluate(`(() => {
   return JSON.stringify({
     info: info ? info.textContent : '',
     warning: info ? info.classList.contains('is-warning') : false,
+    previewNodes: document.querySelectorAll(
+      '.print-preview .print-sheet .node').length,
+    sheetWidth: (document.querySelector('.print-preview .print-sheet') || {})
+      .style ? document.querySelector('.print-preview .print-sheet')
+        .style.width : null,
   });
 })()`));
 const printed = JSON.parse(await evaluate(`(() => {
@@ -617,8 +627,14 @@ check(String(printDialog.text).includes('A0') &&
     String(printDialog.text).includes('A1'), 'печать: нет выбора A0/A1');
 check(printDialog.checked === 'A0',
     'печать: для большого дерева не выбран A0');
+check(printDialog.previewSheets === 1 && printDialog.previewFrame === true,
+    'печать: в диалоге нет предпросмотра листа');
+check(printDialog.previewNodes === 75,
+    'печать: в предпросмотре не все персоны');
 check(printA1.warning === true,
     'печать: на A1 нет предупреждения о мелком тексте');
+check(printA1.previewNodes > 0,
+    'печать: предпросмотр не обновился для A1');
 check(printed && printed.nodes > 0, 'печать: на листе нет персон');
 check(printed && printed.edges > 0, 'печать: на листе нет связей');
 check(printed && String(printed.pageRule).includes('size: 1189mm 841mm'),
