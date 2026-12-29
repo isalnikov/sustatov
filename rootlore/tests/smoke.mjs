@@ -323,11 +323,38 @@ await sleep(450);
 const printedClean = await evaluate(
     'document.getElementById("print-root") === null && ' +
     'document.getElementById("print-page-style") === null');
+const printA4 = JSON.parse(await evaluate(`(() => {
+  const btn = Array.from(document.querySelectorAll('.toolbar-actions .button'))
+    .find((b) => b.textContent.trim() === 'Печать');
+  if (btn) btn.click();
+  const opt = document.querySelector(
+    '.print-dialog input[name="print-format"][value="A4"]');
+  if (opt) opt.click();
+  const box = document.querySelector('.print-dialog');
+  const info = box ? box.querySelector('.print-metrics') : null;
+  const note = box ? box.querySelector('.print-preview-note') : null;
+  const out = {
+    formats: Array.from(document.querySelectorAll('.print-option'))
+      .map((l) => l.textContent),
+    info: info ? info.textContent : '',
+    note: note ? note.textContent : '',
+    tiles: document.querySelectorAll('.print-preview-tile').length,
+    gridV: document.querySelectorAll('.print-preview-grid-v').length,
+    gridH: document.querySelectorAll('.print-preview-grid-h').length,
+    previewNodes: document.querySelectorAll(
+      '.print-preview .print-sheet .node').length,
+  };
+  const cancel = Array.from(document.querySelectorAll('.print-dialog .button'))
+    .find((b) => b.textContent.includes('Отмена'));
+  if (cancel) cancel.click();
+  return JSON.stringify(out);
+})()`));
 console.log('PRINT', JSON.stringify({
   dialog: printDialog,
   a1: printA1,
   printed: printed,
   clean: printedClean,
+  a4: printA4,
 }));
 
 // --- поиск: находим «Сустатов Григорий Васильевич» ---
@@ -635,6 +662,18 @@ check(printA1.warning === true,
     'печать: на A1 нет предупреждения о мелком тексте');
 check(printA1.previewNodes > 0,
     'печать: предпросмотр не обновился для A1');
+check(printA4.formats.some((f) => String(f).includes('A4')),
+    'печать: нет варианта A4');
+check(String(printA4.info).includes('листов') &&
+    String(printA4.info).includes('перекрытие'),
+'печать: для A4 не показана мозаика и перекрытие');
+check(String(printA4.info).includes('100%') &&
+    String(printA4.info).includes('колонтитулов'),
+'печать: нет подсказки для печати A4');
+check(printA4.tiles === 10 && printA4.gridV === 4 && printA4.gridH === 1,
+    'печать: сетка листов A4 в предпросмотре неверная');
+check(printA4.previewNodes === 75,
+    'печать: в предпросмотре A4 не все персоны');
 check(printed && printed.nodes > 0, 'печать: на листе нет персон');
 check(printed && printed.edges > 0, 'печать: на листе нет связей');
 check(printed && String(printed.pageRule).includes('size: 1189mm 841mm'),

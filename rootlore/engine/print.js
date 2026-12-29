@@ -1,15 +1,17 @@
 'use strict';
 
 /**
- * Печать дерева «Корнеслов» на листах A0 или A1.
+ * Печать дерева «Корнеслов» на листах A0, A1 или A4.
  *
  * Печатный лист оформляется как постер семейного архива: белый фон,
  * двойная рамка, эмблема, заголовок «Родословное древо», подзаголовок
  * с персоной, легенда, номера поколений и подпись внизу. Дерево
  * целиком (все узлы и связи текущего вида) умещается в рамке на одном
- * листе. Формат подбирается по размерам раскладки: если на A1 подписи
- * остаются читаемыми (шрифт не мельче `PRINT_MIN_FONT_PT`),
+ * листе A0/A1. Формат A0/A1 подбирается по размерам раскладки: если на
+ * A1 подписи остаются читаемыми (шрифт не мельче `PRINT_MIN_FONT_PT`),
  * рекомендуется A1, иначе A0. Ориентация выбирается автоматически.
+ * Для обычного принтера A4 тот же постер режется на мозаику листов
+ * A4 с перекрытием, поля и масштаб у всех листов одинаковые.
  * @module engine/print
  */
 
@@ -22,6 +24,7 @@ import {SVG_NS} from './render.js';
 export const PRINT_FORMATS = {
   A0: {width: 841, height: 1189},
   A1: {width: 594, height: 841},
+  A4: {width: 210, height: 297},
 };
 
 /** Поле печати по краям листа, мм. */
@@ -41,6 +44,13 @@ const PRINT_TREE_LEFT_MM = 12;
 const PRINT_TREE_RIGHT_MM = 12;
 const PRINT_TREE_TOP_MM = 46;
 const PRINT_TREE_BOTTOM_MM = 15;
+
+/** Поля и перекрытие листов при печати мозаикой на A4, мм. */
+const PRINT_A4_MARGIN_MM = 10;
+const PRINT_A4_OVERLAP_MM = 8;
+/** Минимальная ширина/высота постера для шапки и подписи, мм. */
+const PRINT_POSTER_MIN_WIDTH_MM = 250;
+const PRINT_POSTER_MIN_HEIGHT_MM = 150;
 
 /**
  * Создаёт элемент с классом и текстом.
@@ -150,12 +160,95 @@ function printOrientation(bounds, paper, orientation) {
 }
 
 /**
- * Считает метрики печати для формата A0 или A1 (лучшая ориентация).
+ * Считает параметры мозаики A4: несколько листов с перекрытием.
+ *
+ * Дерево печатается в масштабе, при котором шрифт не мельче
+ * `PRINT_MIN_FONT_PT`; постер-шаблон разрезается на листы A4 с полями
+ * `PRINT_A4_MARGIN_MM` и перекрытием `PRINT_A4_OVERLAP_MM`, чтобы
+ * соседние листы можно было совместить по линиям и именам.
  * @param {Object} bounds границы раскладки {minX, minY, width, height}
- * @param {string} format 'A0' | 'A1'
+ * @param {string} orientation 'portrait' | 'landscape'
+ * @return {Object} метрики мозаики A4
+ */
+function printA4Orientation(bounds, orientation) {
+  const paper = PRINT_FORMATS.A4;
+  const landscape = orientation === 'landscape';
+  const paperWidthMm = landscape ? paper.height : paper.width;
+  const paperHeightMm = landscape ? paper.width : paper.height;
+  const tileWidthMm = paperWidthMm - 2 * PRINT_A4_MARGIN_MM;
+  const tileHeightMm = paperHeightMm - 2 * PRINT_A4_MARGIN_MM;
+  const width = Math.max(1, bounds && bounds.width ? bounds.width : 1);
+  const height = Math.max(1, bounds && bounds.height ? bounds.height : 1);
+  const minScale = (PRINT_MIN_FONT_PT * 96 / 72) / PRINT_FONT_PX;
+  const fitW = (tileWidthMm - PRINT_TREE_LEFT_MM -
+      PRINT_TREE_RIGHT_MM) * PRINT_PX_PER_MM / width;
+  const fitH = (tileHeightMm - PRINT_TREE_TOP_MM -
+      PRINT_TREE_BOTTOM_MM) * PRINT_PX_PER_MM / height;
+  const scale = Math.min(1, Math.max(minScale, Math.min(fitW, fitH)));
+  const treeWidthPx = width * scale;
+  const treeHeightPx = height * scale;
+  const treeWidthMm = treeWidthPx / PRINT_PX_PER_MM;
+  const treeHeightMm = treeHeightPx / PRINT_PX_PER_MM;
+  const sheetWidthMm = Math.max(
+      treeWidthMm + PRINT_TREE_LEFT_MM + PRINT_TREE_RIGHT_MM,
+      PRINT_POSTER_MIN_WIDTH_MM);
+  const sheetHeightMm = Math.max(
+      treeHeightMm + PRINT_TREE_TOP_MM + PRINT_TREE_BOTTOM_MM,
+      PRINT_POSTER_MIN_HEIGHT_MM);
+  const bodyWidthMm = sheetWidthMm - PRINT_TREE_LEFT_MM - PRINT_TREE_RIGHT_MM;
+  const bodyHeightMm = sheetHeightMm - PRINT_TREE_TOP_MM - PRINT_TREE_BOTTOM_MM;
+  const stepWidthMm = tileWidthMm - PRINT_A4_OVERLAP_MM;
+  const stepHeightMm = tileHeightMm - PRINT_A4_OVERLAP_MM;
+  const cols = Math.max(1, Math.ceil(
+      (sheetWidthMm - PRINT_A4_OVERLAP_MM) / stepWidthMm));
+  const rows = Math.max(1, Math.ceil(
+      (sheetHeightMm - PRINT_A4_OVERLAP_MM) / stepHeightMm));
+  const fontPt = PRINT_FONT_PX * scale * 72 / 96;
+  return {
+    format: 'A4',
+    multipage: true,
+    orientation: orientation,
+    paperWidthMm: paperWidthMm,
+    paperHeightMm: paperHeightMm,
+    marginMm: PRINT_A4_MARGIN_MM,
+    printableWidthMm: tileWidthMm,
+    printableHeightMm: tileHeightMm,
+    sheetWidthMm: sheetWidthMm,
+    sheetHeightMm: sheetHeightMm,
+    treeLeftMm: PRINT_TREE_LEFT_MM,
+    treeTopMm: PRINT_TREE_TOP_MM,
+    treeWidthMm: bodyWidthMm,
+    treeHeightMm: bodyHeightMm,
+    treeWidthPx: bodyWidthMm * PRINT_PX_PER_MM,
+    treeHeightPx: bodyHeightMm * PRINT_PX_PER_MM,
+    scale: scale,
+    fontPt: fontPt,
+    readable: fontPt >= PRINT_MIN_FONT_PT,
+    tileWidthMm: tileWidthMm,
+    tileHeightMm: tileHeightMm,
+    tileStepWidthMm: stepWidthMm,
+    tileStepHeightMm: stepHeightMm,
+    tileOverlapMm: PRINT_A4_OVERLAP_MM,
+    tileCols: cols,
+    tileRows: rows,
+    tileCount: cols * rows,
+  };
+}
+
+/**
+ * Считает метрики печати для формата A0, A1 или A4.
+ * @param {Object} bounds границы раскладки {minX, minY, width, height}
+ * @param {string} format 'A0' | 'A1' | 'A4'
  * @return {Object} метрики: формат, ориентация, масштаб, шрифт и др.
  */
 export function computePrintMetrics(bounds, format) {
+  if (format === 'A4') {
+    const portrait = printA4Orientation(bounds, 'portrait');
+    const landscape = printA4Orientation(bounds, 'landscape');
+    const best = landscape.tileCount <= portrait.tileCount ?
+      landscape : portrait;
+    return best;
+  }
   const paper = PRINT_FORMATS[format] || PRINT_FORMATS.A1;
   const portrait = printOrientation(bounds, paper, 'portrait');
   const landscape = printOrientation(bounds, paper, 'landscape');
@@ -369,7 +462,25 @@ function renderPrintSheet(options) {
 
   const root = printEl('div', 'print-root');
   root.id = 'print-root';
-  root.appendChild(buildPrintSheet(options));
+  if (metrics.multipage) {
+    const base = buildPrintSheet(options);
+    for (let row = 0; row < metrics.tileRows; row += 1) {
+      for (let col = 0; col < metrics.tileCols; col += 1) {
+        const page = printEl('div', 'print-a4-page');
+        page.style.width = metrics.tileWidthMm + 'mm';
+        page.style.height = metrics.tileHeightMm + 'mm';
+        const clip = printEl('div', 'print-a4-clip');
+        const sheet = base.cloneNode(true);
+        sheet.style.left = (-(col * metrics.tileStepWidthMm)) + 'mm';
+        sheet.style.top = (-(row * metrics.tileStepHeightMm)) + 'mm';
+        clip.appendChild(sheet);
+        page.appendChild(clip);
+        root.appendChild(page);
+      }
+    }
+  } else {
+    root.appendChild(buildPrintSheet(options));
+  }
   document.body.appendChild(root);
   return root;
 }
@@ -408,7 +519,7 @@ export function openPrintDialog(options) {
   controls.appendChild(printEl('h3', 'report-heading', t('printFormat')));
   const choices = printEl('div', 'print-formats');
   const radios = [];
-  for (const format of ['A1', 'A0']) {
+  for (const format of ['A4', 'A1', 'A0']) {
     const label = printEl('label', 'print-option');
     const radio = document.createElement('input');
     radio.type = 'radio';
@@ -421,8 +532,12 @@ export function openPrintDialog(options) {
     if (format === recommended) {
       suffix = ' — ' + t('printRecommended');
     }
+    let formatHint = '';
+    if (format === 'A4') {
+      formatHint = ' — ' + t('printA4TileHint');
+    }
     label.appendChild(printEl('span', null, format + ' (' +
-        paper.width + '×' + paper.height + ' мм)' + suffix));
+        paper.width + '×' + paper.height + ' мм)' + formatHint + suffix));
     radios.push(radio);
     choices.appendChild(label);
   }
@@ -435,8 +550,9 @@ export function openPrintDialog(options) {
   previewWrap.appendChild(printEl('h3', 'report-heading', t('printPreview')));
   const previewFrame = printEl('div', 'print-preview-frame');
   previewWrap.appendChild(previewFrame);
-  previewWrap.appendChild(printEl('p', 'print-preview-note',
-      t('printPreviewNote')));
+  const previewNote = printEl('p', 'print-preview-note',
+      t('printPreviewNote'));
+  previewWrap.appendChild(previewNote);
   layoutBox.appendChild(previewWrap);
   dialog.appendChild(layoutBox);
 
@@ -458,6 +574,46 @@ export function openPrintDialog(options) {
       focusId: source.focusId,
     });
     previewRoot.appendChild(sheet);
+    if (metrics.multipage) {
+      const grid = printEl('div', 'print-preview-grid');
+      for (let col = 1; col < metrics.tileCols; col += 1) {
+        const line = printEl('div', 'print-preview-grid-v');
+        line.style.left = (col * metrics.tileStepWidthMm /
+          metrics.sheetWidthMm * 100) + '%';
+        grid.appendChild(line);
+      }
+      for (let row = 1; row < metrics.tileRows; row += 1) {
+        const line = printEl('div', 'print-preview-grid-h');
+        line.style.top = (row * metrics.tileStepHeightMm /
+          metrics.sheetHeightMm * 100) + '%';
+        grid.appendChild(line);
+      }
+      for (let row = 0; row < metrics.tileRows; row += 1) {
+        for (let col = 0; col < metrics.tileCols; col += 1) {
+          const startX = col * metrics.tileStepWidthMm;
+          const endX = Math.min((col + 1) * metrics.tileStepWidthMm,
+              metrics.sheetWidthMm);
+          const startY = row * metrics.tileStepHeightMm;
+          const endY = Math.min((row + 1) * metrics.tileStepHeightMm,
+              metrics.sheetHeightMm);
+          const label = printEl('div', 'print-preview-tile',
+              String(row * metrics.tileCols + col + 1));
+          label.style.left = ((startX + endX) / 2 /
+            metrics.sheetWidthMm * 100) + '%';
+          label.style.top = ((startY + endY) / 2 /
+            metrics.sheetHeightMm * 100) + '%';
+          grid.appendChild(label);
+        }
+      }
+      previewRoot.appendChild(grid);
+      previewNote.textContent = t('printPreviewTiles') + ': ' +
+        metrics.tileCols + '×' + metrics.tileRows + ' (' +
+        metrics.tileCount + ' ' + t('printSheets') + '), ' +
+        t('printOverlap') + ' ' + metrics.tileOverlapMm + ' ' + t('printMm') +
+        ', ' + t('printOrder');
+    } else {
+      previewNote.textContent = t('printPreviewNote');
+    }
     const sheetWidthPx = metrics.sheetWidthMm * PRINT_PX_PER_MM;
     const sheetHeightPx = metrics.sheetHeightMm * PRINT_PX_PER_MM;
     const frameWidth = previewFrame.clientWidth || 700;
@@ -483,18 +639,33 @@ export function openPrintDialog(options) {
     const metrics = computePrintMetrics(bounds, selected);
     const orientation = metrics.orientation === 'landscape' ?
       t('printLandscape') : t('printPortrait');
-    let text = source.view && source.view.title ?
-      source.view.title + '\n' : '';
-    text += t('countPersons') + ': ' + count + ' · ' + t('countLinks') +
-      ': ' + (source.layout && Array.isArray(source.layout.edges) ?
-        source.layout.edges.length : 0) + '\n';
-    text += selected + ', ' + orientation + ': ' + t('printScale') + ' ' +
-      Math.round(metrics.scale * 100) + '%, ' + t('printFont') + ' ~' +
-      metrics.fontPt.toFixed(1) + ' ' + t('printPt');
-    if (!metrics.readable) {
-      text += '\n' + t('printWarningSmall');
+    const lines = [];
+    if (source.view && source.view.title) {
+      lines.push(source.view.title);
     }
-    info.textContent = text;
+    const edges = source.layout && Array.isArray(source.layout.edges) ?
+      source.layout.edges.length : 0;
+    lines.push(t('countPersons') + ': ' + count + ' · ' +
+      t('countLinks') + ': ' + edges);
+    if (metrics.multipage) {
+      lines.push(selected + ' (' + metrics.tileCols + '×' +
+        metrics.tileRows + ' = ' + metrics.tileCount + ' ' +
+        t('printSheets') + ', ' + t('printOverlap') + ' ' +
+        metrics.tileOverlapMm + ' ' + t('printMm') + '), ' +
+        orientation + ': ' + t('printScale') + ' ' +
+        Math.round(metrics.scale * 100) + '%, ' + t('printFont') + ' ~' +
+        metrics.fontPt.toFixed(1) + ' ' + t('printPt'));
+      lines.push(t('printA4Hint'));
+    } else {
+      lines.push(selected + ', ' + orientation + ': ' +
+        t('printScale') + ' ' + Math.round(metrics.scale * 100) +
+        '%, ' + t('printFont') + ' ~' + metrics.fontPt.toFixed(1) + ' ' +
+        t('printPt'));
+    }
+    if (!metrics.readable) {
+      lines.push(t('printWarningSmall'));
+    }
+    info.textContent = lines.join('\n');
     info.classList.toggle('is-warning', !metrics.readable);
     if (source.view && count > 0) {
       updatePreview(metrics);

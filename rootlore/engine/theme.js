@@ -1271,6 +1271,69 @@ body {
   }
 }
 
+.print-preview-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.print-preview-grid-v {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 0.25mm dashed rgba(169, 113, 63, 0.85);
+}
+
+.print-preview-grid-h {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 0.25mm dashed rgba(169, 113, 63, 0.85);
+}
+
+.print-preview-tile {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26mm;
+  height: 26mm;
+  transform: translate(-50%, -50%);
+  font-family: "DejaVu Sans", sans-serif;
+  font-weight: bold;
+  font-size: 14mm;
+  line-height: 1;
+  color: #fff;
+  background: rgba(169, 113, 63, 0.82);
+  border-radius: 50%;
+}
+
+/* Мозаика A4: каждый лист — вырезка общего постера */
+.print-a4-page {
+  position: relative;
+  overflow: hidden;
+  contain: strict;
+  background: #fff;
+  page-break-after: always;
+  break-after: page;
+}
+
+.print-a4-page:last-child {
+  page-break-after: auto;
+  break-after: auto;
+}
+
+.print-a4-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  contain: strict;
+}
+
+.print-a4-clip .print-sheet {
+  position: absolute;
+}
+
 /* Карточки и связи в стиле постера */
 .print-root .node {
   display: flex;

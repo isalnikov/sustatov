@@ -43,3 +43,37 @@ test('печать: A0 даёт больший масштаб, чем A1', () =>
   assert.equal(PRINT_FORMATS.A0.width, 841);
   assert.equal(PRINT_FORMATS.A1.height, 841);
 });
+
+
+test('печать: A4 — мозаика листов с перекрытием и читаемым шрифтом', () => {
+  const m = computePrintMetrics(BIG, 'A4');
+  assert.equal(m.format, 'A4');
+  assert.equal(m.multipage, true);
+  assert.equal(m.orientation, 'landscape');
+  assert.equal(m.marginMm, 10);
+  assert.ok(m.fontPt >= PRINT_MIN_FONT_PT, 'шрифт ' + m.fontPt);
+  assert.equal(m.tileCols, 5);
+  assert.equal(m.tileRows, 2);
+  assert.equal(m.tileCount, 10);
+  assert.ok(m.tileOverlapMm > 0, 'есть перекрытие листов');
+  const coverW = (m.tileCols - 1) * m.tileStepWidthMm + m.tileWidthMm;
+  const coverH = (m.tileRows - 1) * m.tileStepHeightMm + m.tileHeightMm;
+  assert.ok(coverW >= m.sheetWidthMm, 'листы покрывают постер по ширине');
+  assert.ok(coverH >= m.sheetHeightMm, 'листы покрывают постер по высоте');
+  assert.equal(PRINT_FORMATS.A4.width, 210);
+  assert.equal(PRINT_FORMATS.A4.height, 297);
+});
+
+test('печать: маленькое дерево на A4 — один лист', () => {
+  const m = computePrintMetrics(SMALL, 'A4');
+  assert.equal(m.tileCount, 1);
+  assert.equal(m.tileCols, 1);
+  assert.equal(m.tileRows, 1);
+  assert.equal(m.readable, true);
+});
+
+test('печать: высокая раскладка на A4 — мозаика по вертикали', () => {
+  const m = computePrintMetrics(TALL, 'A4');
+  assert.ok(m.tileRows > m.tileCols, 'листов по вертикали больше');
+  assert.equal(m.tileCols, 1);
+});
