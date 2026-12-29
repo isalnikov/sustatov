@@ -973,17 +973,17 @@ body {
 
 /* Уважение к системной настройке «меньше движения». */
 
-/* Диалог печати и печатный лист (A0/A1) */
+/* Диалог печати и печатный лист (шаблон постера A0/A1) */
 .print-root {
   display: none;
-  --bg: #F6EFE3;
-  --surface: #FFFDF8;
-  --ink: #4A3B2A;
-  --ink-muted: #8A7358;
-  --line: #D8C9AE;
-  --line-soft: #E5D9C2;
-  --accent: #A9713F;
-  --gold: #C9A227;
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --ink: #2b2118;
+  --ink-muted: #7a654d;
+  --line: #b99a6b;
+  --line-soft: #e3d7c4;
+  --accent: #a9713f;
+  --gold: #c9a227;
   --green: #7C8B6B;
   --ok: #4E7A5A;
   --warn: #B07C2A;
@@ -1030,9 +1030,255 @@ body {
   line-height: 1.5;
 }
 
+/* Лист-постер: белый фон, рамка, эмблема, заголовок и подписи */
 .print-sheet {
+  position: relative;
   overflow: hidden;
-  background: var(--bg);
+  background: #fff;
+  color: #2b2118;
+  font-family: "Linux Libertine O", Georgia, "Times New Roman", serif;
+}
+
+.print-frame {
+  position: absolute;
+  inset: 3mm;
+  border: 0.45mm solid #2b2118;
+}
+
+.print-frame:after {
+  content: "";
+  position: absolute;
+  inset: 1.4mm;
+  border: 0.25mm solid #c9a227;
+  pointer-events: none;
+}
+
+.print-head {
+  position: absolute;
+  left: 11mm;
+  right: 11mm;
+  top: 7mm;
+  height: 31mm;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 8mm;
+}
+
+.print-brand {
+  display: flex;
+  align-items: center;
+  gap: 6mm;
+  min-width: 0;
+}
+
+.print-emblem {
+  width: 27mm;
+  height: 27mm;
+  flex: none;
+}
+
+.print-titles {
+  min-width: 0;
+}
+
+.print-kicker {
+  margin-bottom: 1mm;
+  font-family: "DejaVu Sans", sans-serif;
+  font-size: 7.5pt;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #a9713f;
+}
+
+.print-poster-title {
+  margin: 0;
+  font-family: "Linux Libertine O", Georgia, "Times New Roman", serif;
+  font-size: 31pt;
+  font-weight: normal;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  color: #2b2118;
+}
+
+.print-poster-sub {
+  margin-top: 2.4mm;
+  font-size: 15pt;
+  line-height: 1.1;
+  color: #4a3b2a;
+}
+
+.print-poster-note {
+  margin-top: 1.3mm;
+  font-family: "DejaVu Sans", sans-serif;
+  font-size: 9pt;
+  color: #7a654d;
+}
+
+.print-legend {
+  flex: none;
+  text-align: right;
+  font-family: "DejaVu Sans", sans-serif;
+  font-size: 8pt;
+  line-height: 1.65;
+  color: #7a654d;
+}
+
+.print-legend-line {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2mm;
+}
+
+.print-swatch {
+  display: inline-block;
+  width: 7mm;
+  height: 1.2mm;
+  border-radius: 1mm;
+}
+
+.print-swatch.brown {
+  background: #a9713f;
+}
+
+.print-swatch.gold {
+  background: #c9a227;
+}
+
+.print-rule {
+  position: absolute;
+  left: 11mm;
+  right: 11mm;
+  top: 41mm;
+  height: 0;
+  border-top: 0.5mm solid #2b2118;
+}
+
+.print-rule:after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 1.2mm;
+  border-top: 0.22mm solid #c9a227;
+}
+
+.print-body {
+  position: absolute;
+  overflow: hidden;
+  background: #fff;
+}
+
+.print-viewport {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0 !important;
+}
+
+.print-gen {
+  position: absolute;
+  left: 4.2mm;
+  width: 4.5mm;
+  transform: translateY(-50%);
+  font-family: "DejaVu Sans", sans-serif;
+  font-size: 8pt;
+  text-align: center;
+  letter-spacing: 0.03em;
+  color: #a9713f;
+}
+
+.print-foot {
+  position: absolute;
+  left: 11mm;
+  right: 11mm;
+  bottom: 4.5mm;
+  display: flex;
+  justify-content: space-between;
+  font-family: "DejaVu Sans", sans-serif;
+  font-size: 7.5pt;
+  color: #8a7358;
+}
+
+/* Карточки и связи в стиле постера */
+.print-root .node {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 7px 9px;
+  background: #fff;
+  color: #2b2118;
+  border: 0.32mm solid #b99a6b;
+  border-radius: 2.2mm;
+  box-shadow: none;
+  text-align: center;
+  overflow: hidden;
+  cursor: default;
+  animation: none !important;
+  transition: none !important;
+  transform: none !important;
+  opacity: 1 !important;
+}
+
+.print-root .node-name {
+  font-family: "Linux Libertine O", Georgia, "Times New Roman", serif;
+  font-weight: normal;
+  line-height: 1.08;
+  color: #2b2118;
+}
+
+.print-root .node-years {
+  font-family: "DejaVu Sans", sans-serif;
+  color: #7a654d;
+}
+
+.print-root .node-badge {
+  display: none !important;
+}
+
+.print-root .node.print-focus {
+  background: #fbf3e3;
+  border-color: #a9713f;
+  border-width: 0.55mm;
+}
+
+.print-root .node.is-selected {
+  transform: none !important;
+  box-shadow: none;
+  border-color: #a9713f;
+}
+
+.print-root .node.dimmed {
+  opacity: 1 !important;
+}
+
+.print-root .node.is-duplicate {
+  outline: none !important;
+}
+
+.print-root .node.is-culled {
+  display: flex !important;
+}
+
+.print-root .edge {
+  fill: none;
+  stroke: #9a7b52 !important;
+  stroke-width: 1.5px !important;
+  opacity: 0.9 !important;
+  animation: none !important;
+  stroke-dashoffset: 0 !important;
+  vector-effect: non-scaling-stroke;
+}
+
+.print-root .edge-spouse {
+  stroke: #c9a227 !important;
+  stroke-width: 1.7px !important;
+}
+
+.print-root .fan-node {
+  transition: none !important;
 }
 
 @media print {
@@ -1059,42 +1305,8 @@ body {
   }
 
   .print-sheet {
-    position: relative;
-    overflow: hidden;
     page-break-after: avoid;
     break-after: avoid;
-  }
-
-  .print-viewport {
-    position: absolute;
-    top: 0;
-    left: 0;
-    transform-origin: 0 0 !important;
-  }
-
-  .print-root .node {
-    animation: none !important;
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
-  }
-
-  .print-root .node.is-selected {
-    transform: none !important;
-  }
-
-  .print-root .node.is-culled {
-    display: block !important;
-  }
-
-  .print-root .edge {
-    animation: none !important;
-    stroke-dashoffset: 0 !important;
-    opacity: 0.85 !important;
-  }
-
-  .print-root .fan-node {
-    transition: none !important;
   }
 }
 

@@ -3,17 +3,20 @@
 /**
  * Печать дерева «Корнеслов» на листах A0 или A1.
  *
- * Дерево целиком (все узлы и связи текущего вида) умещается на одном
- * листе выбранного формата. Формат подбирается по размерам раскладки:
- * если на A1 подписи остаются читаемыми (шрифт не мельче
- * `PRINT_MIN_FONT_PT`), рекомендуется A1, иначе A0. Ориентация листа
- * выбирается автоматически по соотношению сторон дерева.
+ * Печатный лист оформляется как постер семейного архива: белый фон,
+ * двойная рамка, эмблема, заголовок «Родословное древо», подзаголовок
+ * с персоной, легенда, номера поколений и подпись внизу. Дерево
+ * целиком (все узлы и связи текущего вида) умещается в рамке на одном
+ * листе. Формат подбирается по размерам раскладки: если на A1 подписи
+ * остаются читаемыми (шрифт не мельче `PRINT_MIN_FONT_PT`),
+ * рекомендуется A1, иначе A0. Ориентация выбирается автоматически.
  * @module engine/print
  */
 
 import {openDialog} from './dialog.js';
 import {TOKENS} from './theme.js';
 import {t} from './labels.js';
+import {SVG_NS} from './render.js';
 
 /** Форматы листа в миллиметрах (портретная ориентация). */
 export const PRINT_FORMATS = {
@@ -33,8 +36,11 @@ const PRINT_FONT_PX = 15;
 /** CSS-пикселей в миллиметре (96 dpi). */
 const PRINT_PX_PER_MM = 96 / 25.4;
 
-/** Безопасный отступ от краёв листа, px. */
-const PRINT_PADDING_PX = 20;
+/** Геометрия шаблона листа (мм от края области печати). */
+const PRINT_TREE_LEFT_MM = 12;
+const PRINT_TREE_RIGHT_MM = 12;
+const PRINT_TREE_TOP_MM = 46;
+const PRINT_TREE_BOTTOM_MM = 15;
 
 /**
  * Создаёт элемент с классом и текстом.
@@ -55,34 +61,88 @@ function printEl(tag, className, text) {
 }
 
 /**
+ * Строит эмблему «ветвь родословного древа» для шапки листа.
+ * @return {Element} SVG-элемент эмблемы
+ */
+function printEmblem() {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('class', 'print-emblem');
+  svg.setAttribute('viewBox', '0 0 64 64');
+  const add = (tag, attrs) => {
+    const node = document.createElementNS(SVG_NS, tag);
+    for (const key of Object.keys(attrs)) {
+      node.setAttribute(key, attrs[key]);
+    }
+    svg.appendChild(node);
+  };
+  add('rect', {'x': 3, 'y': 3, 'width': 58, 'height': 58, 'rx': 15,
+    'fill': '#ffffff', 'stroke': '#a9713f', 'stroke-width': 3});
+  add('path', {'d': 'M32 51V34M32 40L20 28M32 40L44 28M32 34V20',
+    'fill': 'none', 'stroke': '#2b2118', 'stroke-width': 4,
+    'stroke-linecap': 'round', 'stroke-linejoin': 'round'});
+  add('circle', {cx: 32, cy: 17, r: 5, fill: '#a9713f'});
+  add('circle', {cx: 18, cy: 26, r: 5, fill: '#c9a227'});
+  add('circle', {cx: 46, cy: 26, r: 5, fill: '#c9a227'});
+  add('circle', {cx: 32, cy: 50, r: 6.5, fill: '#2b2118'});
+  return svg;
+}
+
+/**
+ * Переводит число в римскую запись (для номеров поколений).
+ * @param {number} value положительное целое
+ * @return {string} римская запись
+ */
+function printRoman(value) {
+  const pairs = [
+    [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'],
+    [1, 'I'],
+  ];
+  let n = Math.max(1, Math.floor(value));
+  let out = '';
+  for (const pair of pairs) {
+    while (n >= pair[0]) {
+      out += pair[1];
+      n -= pair[0];
+    }
+  }
+  return out;
+}
+
+/**
  * Считает параметры печати для одного формата и ориентации.
  * @param {Object} bounds границы раскладки {minX, minY, width, height}
  * @param {Object} paper размеры листа {width, height} в мм
  * @param {string} orientation 'portrait' | 'landscape'
- * @return {Object} метрики печати
+ * @return {Object} метрики печати и геометрия шаблона
  */
 function printOrientation(bounds, paper, orientation) {
   const landscape = orientation === 'landscape';
   const paperWidthMm = landscape ? paper.height : paper.width;
   const paperHeightMm = landscape ? paper.width : paper.height;
-  const printableWidthMm = paperWidthMm - 2 * PRINT_MARGIN_MM;
-  const printableHeightMm = paperHeightMm - 2 * PRINT_MARGIN_MM;
-  const printableWidthPx = printableWidthMm * PRINT_PX_PER_MM;
-  const printableHeightPx = printableHeightMm * PRINT_PX_PER_MM;
+  const sheetWidthMm = paperWidthMm - 2 * PRINT_MARGIN_MM;
+  const sheetHeightMm = paperHeightMm - 2 * PRINT_MARGIN_MM;
+  const treeWidthMm = sheetWidthMm - PRINT_TREE_LEFT_MM - PRINT_TREE_RIGHT_MM;
+  const treeHeightMm = sheetHeightMm - PRINT_TREE_TOP_MM - PRINT_TREE_BOTTOM_MM;
+  const treeWidthPx = treeWidthMm * PRINT_PX_PER_MM;
+  const treeHeightPx = treeHeightMm * PRINT_PX_PER_MM;
   const width = Math.max(1, bounds && bounds.width ? bounds.width : 1);
   const height = Math.max(1, bounds && bounds.height ? bounds.height : 1);
-  const usableWidth = printableWidthPx - 2 * PRINT_PADDING_PX;
-  const usableHeight = printableHeightPx - 2 * PRINT_PADDING_PX;
-  const scale = Math.min(1, usableWidth / width, usableHeight / height);
+  const scale = Math.min(1, treeWidthPx / width, treeHeightPx / height);
   const fontPt = PRINT_FONT_PX * scale * 72 / 96;
   return {
     orientation: orientation,
     paperWidthMm: paperWidthMm,
     paperHeightMm: paperHeightMm,
-    printableWidthMm: printableWidthMm,
-    printableHeightMm: printableHeightMm,
-    printableWidthPx: printableWidthPx,
-    printableHeightPx: printableHeightPx,
+    printableWidthMm: sheetWidthMm,
+    printableHeightMm: sheetHeightMm,
+    sheetWidthMm: sheetWidthMm,
+    sheetHeightMm: sheetHeightMm,
+    treeLeftMm: PRINT_TREE_LEFT_MM,
+    treeTopMm: PRINT_TREE_TOP_MM,
+    treeWidthMm: treeWidthMm,
+    treeHeightMm: treeHeightMm,
+    treeWidthPx: treeWidthPx,
+    treeHeightPx: treeHeightPx,
     scale: scale,
     fontPt: fontPt,
     readable: fontPt >= PRINT_MIN_FONT_PT,
@@ -150,9 +210,48 @@ export function cleanupPrint() {
 }
 
 /**
- * Готовит печатный лист: рендерит весь вид в скрытый контейнер и
- * задаёт правило @page с размерами выбранного формата.
- * @param {Object} options {view, layout, bounds, describe, metrics}
+ * Строит номер поколения для каждой строки раскладки (если есть depth).
+ * @param {Element} sheet лист, куда добавляются номера
+ * @param {Object} layout раскладка вида
+ * @param {Object} metrics метрики печати
+ * @param {number} ty вертикальное смещение сцены внутри области, px
+ * @return {void}
+ */
+function addGenerationLabels(sheet, layout, metrics, ty) {
+  const nodes = layout && Array.isArray(layout.nodes) ? layout.nodes : [];
+  const rows = new Map();
+  for (const node of nodes) {
+    if (typeof node.depth !== 'number' || !Number.isFinite(node.depth)) {
+      continue;
+    }
+    if (!rows.has(node.depth)) {
+      rows.set(node.depth, []);
+    }
+    rows.get(node.depth).push(node);
+  }
+  if (rows.size < 2) {
+    return;
+  }
+  const depths = Array.from(rows.keys()).sort((a, b) => b - a);
+  depths.forEach((depth, index) => {
+    const row = rows.get(depth);
+    let sum = 0;
+    for (const node of row) {
+      sum += node.y + node.h / 2;
+    }
+    const yWorld = sum / row.length;
+    const ySheet = metrics.treeTopMm + (ty + yWorld * metrics.scale) /
+      PRINT_PX_PER_MM;
+    const label = printEl('div', 'print-gen', printRoman(index + 1));
+    label.style.top = ySheet.toFixed(2) + 'mm';
+    sheet.appendChild(label);
+  });
+}
+
+/**
+ * Готовит печатный лист: шапка с эмблемой, рамка, сцена и подпись.
+ * @param {Object} options {view, layout, bounds, describe, metrics,
+ *     subtitle, focusId}
  * @return {Element} корень печатного листа
  */
 function renderPrintSheet(options) {
@@ -168,25 +267,100 @@ function renderPrintSheet(options) {
   const root = printEl('div', 'print-root');
   root.id = 'print-root';
   const sheet = printEl('div', 'print-sheet');
-  sheet.style.width = metrics.printableWidthMm + 'mm';
-  sheet.style.height = metrics.printableHeightMm + 'mm';
+  sheet.style.width = metrics.sheetWidthMm + 'mm';
+  sheet.style.height = metrics.sheetHeightMm + 'mm';
+
+  const frame = printEl('div', 'print-frame');
+  sheet.appendChild(frame);
+
+  const count = printNodeCount(options.layout);
+  const edges = options.layout && Array.isArray(options.layout.edges) ?
+    options.layout.edges.length : 0;
+  const viewTitle = options.view && options.view.title ?
+    options.view.title : '';
+
+  const head = printEl('div', 'print-head');
+  const brand = printEl('div', 'print-brand');
+  brand.appendChild(printEmblem());
+  const titles = printEl('div', 'print-titles');
+  titles.appendChild(printEl('div', 'print-kicker', t('printKicker')));
+  titles.appendChild(printEl('h1', 'print-poster-title', t('printDocTitle')));
+  const subtitle = options.subtitle || viewTitle;
+  if (subtitle) {
+    titles.appendChild(printEl('div', 'print-poster-sub', subtitle));
+  }
+  let note = viewTitle;
+  if (note) {
+    note += ' · ';
+  }
+  note += t('countPersons') + ': ' + count;
+  if (edges > 0) {
+    note += ' · ' + t('countLinks') + ': ' + edges;
+  }
+  titles.appendChild(printEl('div', 'print-poster-note', note));
+  brand.appendChild(titles);
+  head.appendChild(brand);
+
+  const legend = printEl('div', 'print-legend');
+  const lineKin = printEl('div', 'print-legend-line');
+  lineKin.appendChild(printEl('span', 'print-swatch brown'));
+  lineKin.appendChild(printEl('span', null, t('printLegendKin')));
+  legend.appendChild(lineKin);
+  const lineWed = printEl('div', 'print-legend-line');
+  lineWed.appendChild(printEl('span', 'print-swatch gold'));
+  lineWed.appendChild(printEl('span', null, t('printLegendMarriage')));
+  legend.appendChild(lineWed);
+  legend.appendChild(printEl('div', null, t('printLegendDates')));
+  head.appendChild(legend);
+  sheet.appendChild(head);
+
+  sheet.appendChild(printEl('div', 'print-rule'));
+
+  const body = printEl('div', 'print-body');
+  body.style.left = metrics.treeLeftMm + 'mm';
+  body.style.top = metrics.treeTopMm + 'mm';
+  body.style.width = metrics.treeWidthMm + 'mm';
+  body.style.height = metrics.treeHeightMm + 'mm';
   const viewport = printEl('div', 'viewport print-viewport');
-  sheet.appendChild(viewport);
-  root.appendChild(sheet);
-  document.body.appendChild(root);
+  body.appendChild(viewport);
+  sheet.appendChild(body);
 
   if (options.view && typeof options.view.render === 'function') {
     options.view.render(viewport, options.layout, TOKENS,
         {onNodeClick: function() {}}, options.describe);
   }
+  if (options.focusId) {
+    for (const nodeEl of viewport.querySelectorAll('.node')) {
+      if (nodeEl.dataset.id === options.focusId) {
+        nodeEl.classList.add('print-focus');
+      }
+    }
+  }
   const worldWidth = bounds.width || 1;
   const worldHeight = bounds.height || 1;
-  const tx = (metrics.printableWidthPx - worldWidth * metrics.scale) / 2 -
+  const tx = (metrics.treeWidthPx - worldWidth * metrics.scale) / 2 -
     (bounds.minX || 0) * metrics.scale;
-  const ty = (metrics.printableHeightPx - worldHeight * metrics.scale) / 2 -
+  const ty = (metrics.treeHeightPx - worldHeight * metrics.scale) / 2 -
     (bounds.minY || 0) * metrics.scale;
   viewport.style.transform = 'translate(' + tx + 'px, ' + ty + 'px) scale(' +
     metrics.scale + ')';
+  addGenerationLabels(sheet, options.layout, metrics, ty);
+
+  const foot = printEl('div', 'print-foot');
+  let footLeft = t('printFootLeft');
+  if (viewTitle) {
+    footLeft += ' · ' + viewTitle;
+  }
+  footLeft += ' · ' + count + ' ' + t('countPersons');
+  foot.appendChild(printEl('span', null, footLeft));
+  foot.appendChild(printEl('span', null, t('printFootRight') + ' ' +
+      metrics.format + ' · ' + metrics.paperWidthMm + ' × ' +
+      metrics.paperHeightMm + ' ' + t('printMm') + ' · ' +
+      new Date().getFullYear()));
+  sheet.appendChild(foot);
+
+  root.appendChild(sheet);
+  document.body.appendChild(root);
   return root;
 }
 
@@ -196,7 +370,8 @@ function renderPrintSheet(options) {
  * Диалог показывает рекомендуемый формат, ориентацию, масштаб и
  * примерный размер шрифта. Печать выполняется через системный диалог
  * браузера с правилом @page на выбранный формат.
- * @param {Object} options {view, layout, bounds, describe}
+ * @param {Object} options {view, layout, bounds, describe, subtitle,
+ *     focusId}
  * @return {Function} функция закрытия диалога
  */
 export function openPrintDialog(options) {
@@ -296,6 +471,8 @@ export function openPrintDialog(options) {
       bounds: bounds,
       describe: source.describe,
       metrics: metrics,
+      subtitle: source.subtitle,
+      focusId: source.focusId,
     });
     window.print();
     setTimeout(cleanupPrint, 300);

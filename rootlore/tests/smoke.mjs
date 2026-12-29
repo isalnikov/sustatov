@@ -292,6 +292,13 @@ const printed = JSON.parse(await evaluate(`(() => {
       sheetHeight: sheet ? sheet.style.height : null,
       transform: view ? view.style.transform : null,
       pageRule: style ? style.textContent : null,
+      emblem: root ? root.querySelectorAll('.print-emblem').length : 0,
+      frame: root ? root.querySelectorAll('.print-frame').length : 0,
+      posterTitle: root && root.querySelector('.print-poster-title') ?
+        root.querySelector('.print-poster-title').textContent : '',
+      gens: root ? root.querySelectorAll('.print-gen').length : 0,
+      foot: root && root.querySelector('.print-foot') ?
+        root.querySelector('.print-foot').textContent : '',
     });
   };
   const a0 = document.querySelector(
@@ -618,6 +625,13 @@ check(printed && String(printed.pageRule).includes('size: 1189mm 841mm'),
     'печать: не задан размер A0 альбомный');
 check(printed && String(printed.transform).includes('scale('),
     'печать: сцена не отмасштабирована');
+check(printed.emblem === 1, 'печать: на листе нет эмблемы');
+check(printed.frame === 1, 'печать: на листе нет рамки');
+check(printed.posterTitle === 'РОДОСЛОВНОЕ ДРЕВО',
+    'печать: неверный заголовок постера');
+check(printed.gens > 1, 'печать: нет номеров поколений');
+check(String(printed.foot).includes('формат A0'),
+    'печать: нет подписи формата внизу');
 check(printedClean === true, 'печать: временный лист не убран');
 check(search.hits > 0, 'поиск «Сустатов Григорий Васильевич»: нет совпадений');
 check(String(search.title).includes('Сустатов'),

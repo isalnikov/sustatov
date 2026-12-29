@@ -1652,11 +1652,18 @@ export function boot() {
     if (!view || !view.render) {
       return;
     }
+    const focus = state.focus ? describePerson(state.focus) : null;
+    let subtitle = focus && focus.name ? focus.name : '';
+    if (subtitle && focus.years) {
+      subtitle += ' · ' + focus.years;
+    }
     openPrintDialog({
       view: view,
       layout: lastLayout,
       bounds: lastBounds,
       describe: describePerson,
+      subtitle: subtitle,
+      focusId: state.focus,
     });
   });
 
