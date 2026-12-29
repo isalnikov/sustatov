@@ -206,6 +206,10 @@ def from_gdate(d):
     m = re.match(r'^(\d{1,2})\s+([A-Z]{3})\s+(\d{4})$', d)
     if m and m.group(2) in MON:
         return f"{int(m.group(1)):02d}.{MON[m.group(2)]:02d}.{m.group(3)}"
+    # неполная дата GEDCOM вида «APR 1878» (месяц и год)
+    m = re.match(r'^([A-Z]{3})\s+(\d{4})$', d)
+    if m and m.group(1) in MON:
+        return f"{MON[m.group(1)]:02d}.{m.group(2)}"
     return d
 
 # ---------- разделение примечания на текст и источник ----------
