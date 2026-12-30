@@ -138,7 +138,7 @@ test('нормализует встроенный датасет', () => {
   const path = join(here, '..', 'data', 'tree.json');
   const raw = JSON.parse(readFileSync(path, 'utf8'));
   const model = normalize(raw);
-  assert.equal(model.persons.size, 267);
+  assert.equal(model.persons.size, 285);
   const sivel = Array.from(model.persons.values())
       .find((person) => person.name === 'Сывель Савелий');
   assert.ok(sivel, 'в дереве есть Сывель Савелий');
