@@ -63,7 +63,7 @@ test('артефакт содержит данные дерева', () => {
   const actual = embeddedData(text);
   assert.equal(actual.persons.length, expected.persons.length);
   assert.equal(actual.families.length, expected.families.length);
-  assert.equal(actual.persons.length, 250);
+  assert.equal(actual.persons.length, 267);
 });
 
 // Сборщик склеивает модули в один классический скрипт, поэтому
